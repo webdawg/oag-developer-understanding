@@ -2918,3 +2918,14 @@ permission through a signed event. No key was generated.
 Unknown: exact REST/MCP key authentication path.
 
 Next: trace `oag_graph::service::GraphService::authenticate`.
+
+## 2026-11-22 — finding 0240: API key authentication
+
+All six source branches fetched successfully; heads unchanged. Examined service
+authentication, active-key lookup, REST/MCP extraction, and revocation path.
+
+Learned: presenters' keys are BLAKE3-hashed and compared to active actor_keys.
+Unknown strings are dropped from stored permissions; admin bypasses require.
+Revoked keys stop matching via revoked_at. No key was presented.
+
+Unknown: re-fetch next invocation and choose the largest remaining gap.
