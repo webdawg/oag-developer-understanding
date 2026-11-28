@@ -2929,3 +2929,15 @@ Unknown strings are dropped from stored permissions; admin bypasses require.
 Revoked keys stop matching via revoked_at. No key was presented.
 
 Unknown: re-fetch next invocation and choose the largest remaining gap.
+
+## 2026-11-22 — finding 0241: signed key revocation
+
+All six source branches fetched successfully; heads unchanged. Examined service
+revocation, projection update, audit listing, and auth filtering.
+
+Learned: revocation is an ACTOR_KEY_REVOKE event that sets revoked_at on an
+active key row. The key remains in list_keys; auth stops accepting it. Bad hashes
+and inactive keys are service errors; projection tolerates no-op replay. No key
+was revoked.
+
+Unknown: re-fetch next invocation and choose the largest remaining gap.
