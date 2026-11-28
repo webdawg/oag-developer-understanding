@@ -2893,3 +2893,14 @@ are process-local shared atomics; omission would make metrics read zero. No
 server was run.
 
 Unknown: re-fetch next invocation and choose the largest remaining gap.
+
+## 2026-11-22 — finding 0238: MCP rate-limit mount
+
+All six source branches fetched successfully; heads unchanged. Examined build_app,
+MCP router mount, shared AppState limiter, and serve diff.
+
+Learned: /mcp is a separate one-route router with its own rate-limit layer using
+a cloned AppState, so REST and MCP share the same 120/min per-key budget. Prior
+layering bypass is documented intent, not reproduced. No app or MCP call was run.
+
+Unknown: re-fetch next invocation and choose the largest remaining gap.
