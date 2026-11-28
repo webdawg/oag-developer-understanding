@@ -2904,3 +2904,17 @@ a cloned AppState, so REST and MCP share the same 120/min per-key budget. Prior
 layering bypass is documented intent, not reproduced. No app or MCP call was run.
 
 Unknown: re-fetch next invocation and choose the largest remaining gap.
+
+## 2026-11-22 — finding 0239: first-run admin key
+
+All six source branches fetched successfully; heads unchanged. Examined the
+bootstrap trigger, random key creation, ACTOR_KEY_ADD projection, hash-only
+storage, and one-time stdout print.
+
+Learned: bootstrap runs only when no actors exist. It creates a Service admin
+actor and oagk_ key, prints the raw key once, stores only BLAKE3 hash and admin
+permission through a signed event. No key was generated.
+
+Unknown: exact REST/MCP key authentication path.
+
+Next: trace `oag_graph::service::GraphService::authenticate`.
