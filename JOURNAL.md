@@ -2941,3 +2941,15 @@ and inactive keys are service errors; projection tolerates no-op replay. No key
 was revoked.
 
 Unknown: re-fetch next invocation and choose the largest remaining gap.
+
+## 2026-11-22 — finding 0242: local key CLI
+
+All six source branches fetched successfully; heads unchanged. Examined key
+command definitions, create/list/revoke implementations, and service calls.
+
+Learned: key commands open the data directory directly, not REST/MCP. They parse
+actor/permission strings strictly, require public-key+proof pairs, print raw keys
+once, list hashes, and revoke by shown hash. Keyless actors are event-scoped.
+No key command was run.
+
+Unknown: re-fetch next invocation and choose the largest remaining gap.
