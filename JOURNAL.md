@@ -3709,3 +3709,17 @@ key mismatches. No wire message was sent.
 Unknown: ingest remote event verification and projection outcomes.
 
 Next: trace `ingest_remote_event`.
+
+## 2026-11-29 — finding 0298: remote ingest transaction
+
+All six source branches fetched successfully; heads unchanged. Examined
+signature/ID verification, key binding, fork/duplicate paths, chain validation,
+and BEGIN IMMEDIATE change.
+
+Learned: ingest derives the event ID, rejects key/chain errors, records forks
+without projection, and commits event/projection/head atomically. No event was
+ingested.
+
+Unknown: local commit path and sequence assignment.
+
+Next: trace `commit_local_event`.
