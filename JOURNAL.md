@@ -3245,3 +3245,18 @@ to no CID. No event was projected.
 Unknown: which evidence fields the REST response exposes.
 
 Next: trace REST assertion/evidence response DTOs.
+
+## 2026-11-29 — finding 0263: REST evidence metadata exposure
+
+All six source branches fetched successfully; heads unchanged. Examined the
+evidence request DTO, authenticated assertion handler, evidence query, and
+serialized evidence shape.
+
+Learned: REST returns full evidence rows with hashes, times, and merged JSON
+metadata; there is no typed `pinned_cid` in the response, so the CID appears
+under `metadata.ipfs_cid`. The request DTO fields are unchanged since the
+explained commit. No request was sent.
+
+Unknown: MCP tool coverage of the same assertion and evidence surface.
+
+Next: trace MCP assertion tool definitions.
