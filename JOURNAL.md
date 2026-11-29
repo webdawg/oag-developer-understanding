@@ -3045,3 +3045,19 @@ executed.
 Unknown: CLI hop defaults, output handling, and local client-side graph writes.
 
 Next: trace `oag_cli::commands::peer_fetch`.
+
+## 2026-11-29 — finding 0249: peer-fetch CLI boundary
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current fetch subcommand, `peer_fetch`, its HTTP timeout change, and the shared
+client verification path.
+
+Learned: default `--max-hops` is 8, the caller's local graph/identity is opened
+before any network call, and `--out` is written only after full-body hash and
+receipt verification plus the client-side graph record. Added timeouts are
+10s connect / 120s total; no byte cap was found. No command was run.
+
+Unknown: the manually invoked gateway query command's peer resolution and
+graph writes.
+
+Next: trace `oag_cli::commands::gateway_query`.
