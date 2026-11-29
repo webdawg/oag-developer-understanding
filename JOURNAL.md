@@ -3737,3 +3737,16 @@ serialized one layer up. No event was committed.
 Unknown: GraphService mutex scope and failed projection state.
 
 Next: re-audit `GraphService::commit_event`.
+
+## 2026-11-29 — finding 0300: commit serialization remains
+
+All six source branches fetched successfully; heads unchanged. Examined the
+service mutex, commit_event wrapper, and updated lock rationale.
+
+Learned: the mutex still spans the entire local commit, but BEGIN IMMEDIATE
+fixed the original SQLite snapshot hazard; the lock is defence in depth. A
+projection error rolls back in the same transaction. No commit was run.
+
+Unknown: re-fetch and choose the next largest remaining source gap.
+
+Next: re-fetch all branches and review the journal/revision table.
