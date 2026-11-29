@@ -3397,3 +3397,16 @@ with a clamped offset. No page was rendered.
 Unknown: actual template key placement and escaping.
 
 Next: read the four Askama templates.
+
+## 2026-11-29 — finding 0274: Askama template boundary
+
+All six source branches fetched successfully; heads unchanged. Read all four
+human-UI templates and compared the search template diff.
+
+Learned: raw query keys are echoed into forms and links; graph-controlled text
+uses default Askama escaping with no `|safe`. Node/assertion field selections
+match the Rust view structs. No template was rendered.
+
+Unknown: how roadmap signals are assembled from graph queries.
+
+Next: trace `oag_api::human::roadmap_page`.
