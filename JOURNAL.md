@@ -3423,3 +3423,16 @@ No hub yields an empty list. No page was rendered.
 Unknown: exact corroboration computation and active-assertion criteria.
 
 Next: trace `get_edge_corroboration`.
+
+## 2026-11-29 — finding 0276: corroboration connected components
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current scoring function and the diff from the explained commit.
+
+Learned: evidence is grouped by transitive union of content-hash and source
+keys; each component contributes its strongest evidence type weight. The old
+source-only grouping changed. No scoring was run.
+
+Unknown: REST/CLI corroboration surface fields and caching.
+
+Next: trace the REST and CLI corroboration commands.
