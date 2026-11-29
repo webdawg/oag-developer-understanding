@@ -3219,3 +3219,16 @@ list limit while the handler echoes the raw value. No query was run.
 Unknown: exact migration table and backfill statement.
 
 Next: read `0015_pinned_cids.sql`.
+
+## 2026-11-29 — finding 0261: pinned-CID migration
+
+All six source branches fetched successfully; heads unchanged. Examined the
+migration runner, migration 0015 schema, backfill SQL, and later upsert.
+
+Learned: migration creates one row per CID and backfills only legacy evidence
+metadata `ipfs_cid`, using max evidence retrieval time and `INSERT OR IGNORE`.
+Missing operator-pin history cannot be recovered. No migration was run.
+
+Unknown: how current evidence metadata merges CID and caller-provided JSON.
+
+Next: trace `oag_events::projector::build_evidence_metadata`.
