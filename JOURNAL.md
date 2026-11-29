@@ -3565,3 +3565,16 @@ evidence_fts is unused in current source. No SQL was run.
 Unknown: evidence redaction filtering in storage queries.
 
 Next: trace `assertions::list_evidence`.
+
+## 2026-11-29 — finding 0287: evidence redaction projection boundary
+
+All six source branches fetched successfully; heads unchanged. Examined
+evidence listing, blanking SQL, tombstone transaction, and rebuild replay.
+
+Learned: redaction sets projected title/excerpt to NULL and records a local
+tombstone; URI, hash, and event log remain intact. Transaction now uses
+BEGIN IMMEDIATE. No redaction was run.
+
+Unknown: REST/MCP redaction wrappers and audit listing.
+
+Next: trace redaction wrappers.
