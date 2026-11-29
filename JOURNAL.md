@@ -3357,3 +3357,17 @@ do not become events. No verification was run.
 Unknown: which REST/MCP parse failures stop before the service counter.
 
 Next: trace REST and MCP verification request parsing.
+
+## 2026-11-29 — finding 0271: verification counter pre-boundary
+
+All six source branches fetched successfully; heads unchanged. Examined REST
+and MCP verification parsing, the closed result vocabulary, and the service
+call boundary.
+
+Learned: bad auth, IDs, timestamps, and result strings are rejected before
+`verify_assertion`, so they leave no event and no counter. MCP always uses the
+current clock; REST accepts an observed-at string. No request was sent.
+
+Unknown: exact bearer authentication and permission-error path.
+
+Next: trace `authenticate` and `GraphService::authenticate`.
