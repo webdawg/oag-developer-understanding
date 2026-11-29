@@ -3273,3 +3273,17 @@ but MCP evidence writes cannot set timestamps or free-form metadata. The new
 Unknown: transport mounting, sessions, and rate-limit sharing.
 
 Next: trace `oag_mcp::transport::streamable_http_service`.
+
+## 2026-11-29 — finding 0265: MCP transport mount boundary
+
+All six source branches fetched successfully; heads unchanged. Examined the
+Streamable HTTP factory, conditional serve mount, rate-limit wrapper, and shared
+listener/shutdown path.
+
+Learned: per-session MCP servers clone shared service Arcs, `/mcp` is mounted
+only when enabled with its own rate-limit router layer, and tools still do
+bearer auth. No server or session was run.
+
+Unknown: exact rate-limiter keying and window behavior.
+
+Next: trace `oag_api::rate_limit::rate_limit_middleware`.
