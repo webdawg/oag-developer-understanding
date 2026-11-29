@@ -3134,3 +3134,18 @@ loop silently kept the last address. No request was run.
 Unknown: the full `safe_fetch` redirect, content-type, and byte-cap path.
 
 Next: re-audit `oag_crawler::fetch::safe_fetch` at the current head.
+
+## 2026-11-29 — finding 0255: safe-fetch redirect and body gates
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current `safe_fetch` loop, redirect revalidation, status/content-type gates,
+streaming byte cap, and returned hash.
+
+Learned: at most five manual redirects are followed, each revalidated and
+pinned; final statuses and content types are rejected before body acceptance;
+and declared/streamed oversize bodies fail. Returned BLAKE3 is over accepted
+bytes only. No fetch was run.
+
+Unknown: which robots.txt directives and user-agent matches are honored.
+
+Next: trace `oag_crawler::robots::RobotsRules::parse`.
