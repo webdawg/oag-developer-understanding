@@ -2980,3 +2980,17 @@ read env. data_dir/listen overrides win; serve forces private-network flag off.
 No CLI command was run.
 
 Unknown: re-fetch next invocation and choose the largest remaining gap.
+
+## 2026-11-22 — finding 0245: config can start embedded IPFS
+
+All six source branches fetched successfully; heads unchanged. Examined pinning
+provider selection, embedded listen defaults, resolver call sites, and doctor
+use.
+
+Learned: config resolution can start a real embedded libp2p node with blockstore
+at <data_dir>/ipfs. Default listens on 0.0.0.0 with ephemeral port. Kubo without
+base URL and unknown providers degrade to disabled. No node was started.
+
+Unknown: how EmbeddedIpfsProvider handles bind, blockstore, and shutdown.
+
+Next: trace `oag_ipfs::EmbeddedIpfsProvider::new`.
