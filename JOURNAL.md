@@ -3696,3 +3696,16 @@ endpoint was called.
 Unknown: wire DTO shapes and signed versus informational fields.
 
 Next: trace `oag_sync::wire`.
+
+## 2026-11-29 — finding 0297: sync wire claim boundaries
+
+All six source branches fetched successfully; heads unchanged. Examined wire
+DTOs, peer/key derivation, discovery caps, and event-signature handling.
+
+Learned: only SignedEvents are envelope-signed; hello/peer fields are
+self-certifying or plain claims. Discovery caps records/addresses and rejects
+key mismatches. No wire message was sent.
+
+Unknown: ingest remote event verification and projection outcomes.
+
+Next: trace `ingest_remote_event`.
