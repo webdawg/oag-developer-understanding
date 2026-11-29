@@ -3670,3 +3670,16 @@ as sync errors. No sync was run.
 Unknown: client wire endpoints and byte counters.
 
 Next: trace `SyncClient::hello` and `fetch_events`.
+
+## 2026-11-29 — finding 0295: sync client wire bounds
+
+All six source branches fetched successfully; heads unchanged. Examined sync
+endpoints, 429 classification, body streaming cap, and byte counters.
+
+Learned: GET bodies are streamed under 4 MiB and counted even on rejection;
+POST bodies are counted as bytes out; default client bounds are 10s/120s.
+No request was sent.
+
+Unknown: sync server routes and request-side limits.
+
+Next: trace `oag_sync::server`.
