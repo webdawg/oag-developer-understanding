@@ -2994,3 +2994,21 @@ base URL and unknown providers degrade to disabled. No node was started.
 Unknown: how EmbeddedIpfsProvider handles bind, blockstore, and shutdown.
 
 Next: trace `oag_ipfs::EmbeddedIpfsProvider::new`.
+
+## 2026-11-29 — finding 0246: embedded IPFS libp2p identity
+
+All six source branches fetched successfully; heads unchanged. Examined
+`EmbeddedIpfsProvider::new`, key persistence, bind ordering, config call order,
+and provider/shutdown ownership.
+
+Learned: `new` loads or creates a 32-byte `<repo>/libp2p.key`, refuses a
+wrong-length key, builds with that key and repository path, then enables TCP,
+WebSocket, and mDNS with only caller-supplied listen addresses. Explicit
+`shutdown(self)` calls `exit_daemon`, but the CLI stores the provider as
+`Arc<dyn PinningProvider>` and never calls it; the config path also passes
+`<data_dir>/ipfs` without creating it first. No node or command was run.
+
+Unknown: whether `with_default` adds listener addresses when the supplied list
+is empty, and whether the current public IPFS bootstrap page changed.
+
+Next: trace `oag_api::ipfs_site::bootstrap_page` at the current head.
