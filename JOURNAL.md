@@ -3803,3 +3803,16 @@ prune was run.
 Unknown: responder subscription/inbox persistence and capabilities.
 
 Next: trace `ResponderSubscriptionRegistry` and `ResponderInbox`.
+
+## 2026-11-29 — finding 0305: blinded dispatch persistence
+
+All six source branches fetched successfully; heads unchanged. Examined blinded
+subscription/inbox operations and the seven-store snapshot code.
+
+Learned: subscriptions and inboxes are capability-keyed and unauthenticated,
+but are saved/restored by explicit snapshots. The module's blanket non-durable
+comment is stale. No endpoint or save was run.
+
+Unknown: responder acknowledgment binding and replacement.
+
+Next: trace `ResponderAcknowledgmentLog`.
