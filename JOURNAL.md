@@ -3163,3 +3163,16 @@ No crawl was run.
 Unknown: crawler actor authentication and assertion failure handling.
 
 Next: trace `CrawlerService::crawler_auth`.
+
+## 2026-11-29 — finding 0257: crawler local named actors
+
+All six source branches fetched successfully; heads unchanged. Examined the
+crawler and model actor helpers, graph find/declare path, and auth call order.
+
+Learned: the crawler finds or declares a local `crawler` actor and constructs
+`GraphAssert` in process; LLM candidates use `llm-extractor:<model>` Model
+actors. No API key or remote permission check is involved. No actor was written.
+
+Unknown: which crawler fetches now receive best-effort IPFS pins.
+
+Next: document `pin_best_effort` across the crawler's side fetches.
