@@ -3463,3 +3463,16 @@ was run.
 Unknown: semantic search ranking inputs and provider boundary.
 
 Next: trace `oag_graph::semantic_search`.
+
+## 2026-11-29 — finding 0279: brute-force semantic search
+
+All six source branches fetched successfully; heads unchanged. Examined batch
+embedding regeneration, query ranking, cosine helper, and latency addition.
+
+Learned: semantic search loads all stored vectors, ranks by stable cosine
+sort, clamps the limit to 1000, and ignores authority. The only recent change
+is latency instrumentation. No provider was called.
+
+Unknown: embedding provider selection and malformed response handling.
+
+Next: trace `to_embedding_provider` and `oag_embeddings::provider`.
