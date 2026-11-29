@@ -3384,3 +3384,16 @@ permission strings are dropped, and Admin satisfies checks. No key was used.
 Unknown: how human UI routes authenticate.
 
 Next: trace `oag_api::human::authenticate_query`.
+
+## 2026-11-29 — finding 0273: human UI query key
+
+All six source branches fetched successfully; heads unchanged. Examined query
+authentication, error HTML, link construction, and new search pagination.
+
+Learned: `/ui/*` accepts a raw `?key=` resolved through the same active-key
+service, then echoes it into links and templates. Search is fixed at 50 rows
+with a clamped offset. No page was rendered.
+
+Unknown: actual template key placement and escaping.
+
+Next: read the four Askama templates.
