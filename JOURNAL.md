@@ -3316,3 +3316,16 @@ head. No scrape was run.
 Unknown: histogram bucket and recording boundaries.
 
 Next: trace `oag_graph::latency::LatencyHistogram`.
+
+## 2026-11-29 — finding 0268: fixed latency buckets
+
+All six source branches fetched successfully; heads unchanged. Examined the
+new latency module, REST and search recording sites, and exposition renderer.
+
+Learned: 12 fixed finite bounds plus `+Inf`, inclusive upper boundaries,
+shared atomic counters, and cumulative snapshots. REST records whole requests;
+GraphService records keyword/cursor/semantic searches. No timing was run.
+
+Unknown: how `MetricsSnapshot` derives its SQL-backed values.
+
+Next: trace `oag_graph::metrics::MetricsSnapshot`.
