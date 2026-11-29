@@ -3868,3 +3868,17 @@ stated gap. No report was submitted.
 Unknown: anonymous report PoW escalation.
 
 Next: trace `difficulty_bits_for_report_number`.
+
+## 2026-11-29 — finding 0310: anonymous proof-of-work
+
+All six source branches fetched successfully; heads unchanged. Examined
+structural validation, BLAKE3 proof hash, escalating difficulty, and record-time
+checks.
+
+Learned: first report needs 16 bits, each additional report under the nonce adds
+4; proof binds event ID/time/location/nonce, not kind/severity. No proof was
+solved.
+
+Unknown: anonymous event receive/relay/dispatch order.
+
+Next: trace `receive_anonymous_event`.
