@@ -2953,3 +2953,17 @@ once, list hashes, and revoke by shown hash. Keyless actors are event-scoped.
 No key command was run.
 
 Unknown: re-fetch next invocation and choose the largest remaining gap.
+
+## 2026-11-22 — finding 0243: doctor side effects
+
+All six source branches fetched successfully; heads unchanged. Examined doctor
+checks, config resolution, directory/identity/database side effects, and diff.
+
+Learned: doctor reuses serve's config resolver but creates the data dir,
+generates identity.key if absent, and runs DB migrations via open_pool. Actor
+presence errors are swallowed as "fresh peer". No bootstrap key is created. No
+doctor command was run.
+
+Unknown: how config resolve merges TOML sections and defaults.
+
+Next: trace `oag_cli::config::resolve`.
