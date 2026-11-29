@@ -3829,3 +3829,16 @@ are advisory. No ack was submitted.
 Unknown: membership attestation registry semantics.
 
 Next: trace `MembershipRegistry`.
+
+## 2026-11-29 — finding 0307: membership distinct attesters
+
+All six source branches fetched successfully; heads unchanged. Examined signed
+attestations, proof-of-work escalation, HashSet counting, and snapshot union.
+
+Learned: distinct attesters count toward membership; repeats are free and add
+nothing; no expiry exists; snapshot merges union sets without re-verification.
+No attestation was submitted.
+
+Unknown: bridge MeshTree corroboration and snapshot merge.
+
+Next: trace `MeshTree` corroboration.
