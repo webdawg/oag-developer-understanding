@@ -3176,3 +3176,18 @@ actors. No API key or remote permission check is involved. No actor was written.
 Unknown: which crawler fetches now receive best-effort IPFS pins.
 
 Next: document `pin_best_effort` across the crawler's side fetches.
+
+## 2026-11-29 — finding 0258: crawler side-fetch pinning
+
+All six source branches fetched successfully; heads unchanged. Examined the
+pin helper, main-page evidence, three side-fetch evidence blocks, and the diff
+from the explained commit.
+
+Learned: main page, `llms.txt`, ARD, and agent card bodies are all pinned
+best-effort and their CIDs stored in evidence. Disabled or failing providers
+log a warning and leave `pinned_cid` absent; extraction and assertions continue.
+No provider was run.
+
+Unknown: assertion validation and error-to-summary behavior for crawler facts.
+
+Next: trace `GraphService::assert` from the crawler path.
