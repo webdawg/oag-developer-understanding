@@ -3855,3 +3855,16 @@ reverification. No query was run.
 Unknown: claim corroboration grouping and cross-check levels.
 
 Next: trace `ClaimCorroboration`.
+
+## 2026-11-29 — finding 0309: claim distinct-cluster corroboration
+
+All six source branches fetched successfully; heads unchanged. Examined signed
+reports, PoW escalation, value grouping, two cross-checks, and snapshot merge.
+
+Learned: distinct reporting clusters outrank message count; repeat cluster
+reports are free; cross-check drops are counted; attester standing remains a
+stated gap. No report was submitted.
+
+Unknown: anonymous report PoW escalation.
+
+Next: trace `difficulty_bits_for_report_number`.
