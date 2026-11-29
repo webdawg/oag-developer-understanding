@@ -3489,3 +3489,16 @@ No endpoint was called.
 Unknown: embedding storage columns and stale-row handling.
 
 Next: trace `oag_storage::repo::node_embeddings`.
+
+## 2026-11-29 — finding 0281: embedding vector cache
+
+All six source branches fetched successfully; heads unchanged. Examined vector
+encoding, upsert/clear, decoded full scan, and rebuild survival.
+
+Learned: vectors are little-endian f32 blobs with provider/model/dim metadata;
+ranking loads all rows without filtering, so stale vectors persist until a full
+recompute. No database operation was run.
+
+Unknown: node-source evidence sweep at the current head.
+
+Next: trace `oag_graph::node_source` and its REST route.
