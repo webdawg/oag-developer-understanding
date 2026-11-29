@@ -3287,3 +3287,17 @@ bearer auth. No server or session was run.
 Unknown: exact rate-limiter keying and window behavior.
 
 Next: trace `oag_api::rate_limit::rate_limit_middleware`.
+
+## 2026-11-29 — finding 0266: rate-limiter key and Retry-After
+
+All six source branches fetched successfully; heads unchanged. Examined the
+fixed-window map, raw-header key, sweep threshold, and new rejection header.
+
+Learned: the complete Authorization header or `anonymous` is the key before
+authentication; 120 requests per 60s pass, the next gets 429 with a computed
+`Retry-After`. Transfer/gateway use separate peer-ID-keyed limiters. No request
+was sent.
+
+Unknown: metrics counters and live wiring boundaries.
+
+Next: trace `oag_api::metrics`.
