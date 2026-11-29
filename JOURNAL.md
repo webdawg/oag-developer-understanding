@@ -3449,3 +3449,17 @@ command or request was run.
 Unknown: authority cache construction and invalidation.
 
 Next: trace `oag_graph::authority`.
+
+## 2026-11-29 — finding 0278: authority batch cache
+
+All six source branches fetched successfully; heads unchanged. Examined the
+PageRank implementation, recompute command, stored table, REST read, and rebuild
+exclusion.
+
+Learned: authority is an operator-run batch score over all edges; clear-all
+then upsert replaces the table, and REST reads the cached value. No recompute
+was run.
+
+Unknown: semantic search ranking inputs and provider boundary.
+
+Next: trace `oag_graph::semantic_search`.
