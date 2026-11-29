@@ -3476,3 +3476,16 @@ is latency instrumentation. No provider was called.
 Unknown: embedding provider selection and malformed response handling.
 
 Next: trace `to_embedding_provider` and `oag_embeddings::provider`.
+
+## 2026-11-29 — finding 0280: embedding provider boundary
+
+All six source branches fetched successfully; heads unchanged. Examined config
+selection, disabled behavior, OpenAI-compatible request shape, and new timeouts.
+
+Learned: only disabled and OpenAI-compatible providers are effective; first
+response vector wins, empty data is a typed error, and timeouts are 10s/60s.
+No endpoint was called.
+
+Unknown: embedding storage columns and stale-row handling.
+
+Next: trace `oag_storage::repo::node_embeddings`.
