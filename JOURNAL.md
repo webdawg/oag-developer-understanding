@@ -3012,3 +3012,20 @@ Unknown: whether `with_default` adds listener addresses when the supplied list
 is empty, and whether the current public IPFS bootstrap page changed.
 
 Next: trace `oag_api::ipfs_site::bootstrap_page` at the current head.
+
+## 2026-11-29 — finding 0247: IPFS site browser bootstrap
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current router, `bootstrap_page`, serve's dial-address selection, and the
+bundled browser client source.
+
+Learned: the route accepts only a 100-character ASCII-alphanumeric CID-shaped
+path, writes the CID and optional dial multiaddr into browser globals, and
+serves a Helia/bitswap bundle that does all retrieval and site rendering in the
+browser. The page and assets are unchanged since the explained commit; only
+serve gained selection of the embedded provider's real address. No HTTP
+request or browser was run.
+
+Unknown: how the transfer receipt route selects IPFS state and binds failures.
+
+Next: trace `oag_api::transfer::fetch_with_receipt`.

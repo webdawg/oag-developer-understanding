@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0246`.
+2. [findings/](findings/) — mechanism findings `0001` through `0247`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -46,7 +46,7 @@ integration.
   type vocabularies, canonical identifiers, schema constraints, actor identity,
   types, permissions, key issue and revocation, doctor side effects, config
   resolution, embedded IPFS startup, persisted libp2p identity and shutdown
-  ownership, transfer
+  ownership, public browser-side IPFS site bootstrap, transfer
   receipt assertions and verification,
   roadmap proposals,
   crawl,
