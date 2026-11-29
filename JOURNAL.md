@@ -3643,3 +3643,16 @@ was run.
 Unknown: where gossip applies the gravity delay.
 
 Next: trace `apply_slowdown` in the gossip loop.
+
+## 2026-11-29 — finding 0293: gossip gravity and backoff order
+
+All six source branches fetched successfully; heads unchanged. Examined shared
+sync_round, global/cluster address sources, backoff skip, and gravity delay.
+
+Learned: backed-off addresses are skipped before gravity; each remaining
+address gets one <=500us delay and a sequential sync attempt. Backoff is
+process-local. No gossip was run.
+
+Unknown: sync_with_peer protocol order and summary counters.
+
+Next: trace `SyncService::sync_with_peer`.
