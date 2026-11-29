@@ -3630,3 +3630,16 @@ re-signs old events. No key file was touched.
 Unknown: tensor and gravity operator views.
 
 Next: trace `tensor_show` and `gravity_show`.
+
+## 2026-11-29 — finding 0292: tensor and gravity read views
+
+All six source branches fetched successfully; heads unchanged. Examined CLI
+show commands, tensor helpers, gravity persistence, and rebuild exclusion.
+
+Learned: tensor show prints stored values or 32 zero defaults without writing;
+gravity show rolls and persists an OS-random level on first use. No command
+was run.
+
+Unknown: where gossip applies the gravity delay.
+
+Next: trace `apply_slowdown` in the gossip loop.
