@@ -3617,3 +3617,16 @@ migration chains. No command was run.
 Unknown: identity backup/restore file and overwrite rules.
 
 Next: trace `identity_backup` and `identity_restore`.
+
+## 2026-11-29 — finding 0291: identity backup and restore
+
+All six source branches fetched successfully; heads unchanged. Examined raw
+key copy, restore force gate, permissions, and load validation order.
+
+Learned: backup copies raw identity.key without tightening backup permissions;
+restore refuses overwrite without --force, chmods 0600 on Unix, and never
+re-signs old events. No key file was touched.
+
+Unknown: tensor and gravity operator views.
+
+Next: trace `tensor_show` and `gravity_show`.
