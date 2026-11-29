@@ -3329,3 +3329,17 @@ GraphService records keyword/cursor/semantic searches. No timing was run.
 Unknown: how `MetricsSnapshot` derives its SQL-backed values.
 
 Next: trace `oag_graph::metrics::MetricsSnapshot`.
+
+## 2026-11-29 — finding 0269: metrics snapshot sources
+
+All six source branches fetched successfully; heads unchanged. Examined the
+snapshot assembly, table-count SQL, PRAGMA size, dangling-chain self-join, and
+process atomics.
+
+Learned: six counts, PRAGMA product, missing-predecessor join, verification
+attempt counters, and search histogram are combined without an enclosing
+transaction. No query was run.
+
+Unknown: exactly which verification attempts count as jobs and failures.
+
+Next: trace `GraphService::record_verification`.
