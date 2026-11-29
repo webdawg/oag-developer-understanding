@@ -3090,3 +3090,17 @@ exact body-hash group and returns one member's metadata. No query was run.
 Unknown: the UDP NTP front-end wire behavior and failure responses.
 
 Next: trace `oag_api::gateway::run_ntp_front_end`.
+
+## 2026-11-29 — finding 0252: NTP front-end silence policy
+
+All six source branches fetched successfully; heads unchanged. Examined the
+serve wiring, UDP receive loop, packet gate, task spawning, and failure path.
+
+Learned: a configured NTP listener requires enough query peers, prints before
+it binds, and answers valid mode-3 packets from verified time only. Any
+resolution failure sends no packet and logs a warning; no unverified local
+clock fallback exists. No UDP packet was sent.
+
+Unknown: HTTP reverse-proxy path reconstruction and visible failure statuses.
+
+Next: trace `oag_api::gateway::http_front_end_handler`.
