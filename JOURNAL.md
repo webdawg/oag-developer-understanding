@@ -3149,3 +3149,17 @@ bytes only. No fetch was run.
 Unknown: which robots.txt directives and user-agent matches are honored.
 
 Next: trace `oag_crawler::robots::RobotsRules::parse`.
+
+## 2026-11-29 — finding 0256: robots subset and fail-open boundary
+
+All six source branches fetched successfully; heads unchanged. Examined the
+parser, fail-open fetch wrapper, and crawler call site.
+
+Learned: only exact-agent-or-wildcard `Disallow` prefixes are enforced; any
+fetch failure allows the crawl; `Allow`, delay, and sitemap are ignored. The
+caller checks only `url.path()`, although the parser documents path plus query.
+No crawl was run.
+
+Unknown: crawler actor authentication and assertion failure handling.
+
+Next: trace `CrawlerService::crawler_auth`.
