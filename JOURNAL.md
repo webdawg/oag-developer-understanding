@@ -3436,3 +3436,16 @@ source-only grouping changed. No scoring was run.
 Unknown: REST/CLI corroboration surface fields and caching.
 
 Next: trace the REST and CLI corroboration commands.
+
+## 2026-11-29 — finding 0277: corroboration adapters
+
+All six source branches fetched successfully; heads unchanged. Examined the
+REST route/handler and CLI command against the full result struct.
+
+Learned: both surfaces return the complete live `EdgeCorroboration` with no
+cache or field filtering; only the human roadmap page shows a subset. No
+command or request was run.
+
+Unknown: authority cache construction and invalidation.
+
+Next: trace `oag_graph::authority`.
