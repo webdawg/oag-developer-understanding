@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0300`.
+2. [findings/](findings/) — mechanism findings `0001` through `0301`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -94,7 +94,8 @@ integration.
   corroboration thresholds, committed JSON snapshot persistence, route
   limiters, blinded responder dispatch, onion relays, liveness-ordered peers,
   membership attestations, advisory responder acknowledgments, distributed
-  route search, per-store sync, and the base-to-mesh node adapter.
+  route search, per-store sync, bounded HTTP pulls, and the base-to-mesh node
+  adapter.
 - Imagination's one-shot storage read, seed-dependent routing, plain URL
   resolver, separate framed Reticulum carrier, verified file-sharding pads,
   and fan-out pad gathering.

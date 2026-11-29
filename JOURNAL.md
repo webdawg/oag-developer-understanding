@@ -3750,3 +3750,17 @@ projection error rolls back in the same transaction. No commit was run.
 Unknown: re-fetch and choose the next largest remaining source gap.
 
 Next: re-fetch all branches and review the journal/revision table.
+
+## 2026-11-29 — finding 0301: mesh HTTP bounds
+
+All six source branches fetched successfully; heads unchanged. Compared mesh
+9f5d89e9 to 45f9fa8a and examined bounded client construction, pull failure
+classification, and tick ordering.
+
+Learned: outbound requests use 5s connect / 30s total timeouts; connect or
+timeout on heads skips the five-store fallback, while HTTP rejection still uses
+it. No request was run.
+
+Unknown: token bucket implementation and endpoint use.
+
+Next: trace `oag_mesh::rate_limit::TokenBucket`.
