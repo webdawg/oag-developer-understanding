@@ -3656,3 +3656,17 @@ process-local. No gossip was run.
 Unknown: sync_with_peer protocol order and summary counters.
 
 Next: trace `SyncService::sync_with_peer`.
+
+## 2026-11-29 — finding 0294: sync hello durability before events
+
+All six source branches fetched successfully; heads unchanged. Examined hello
+verification, peer/head writes, discovery, event fetch, summary, and tensor
+observation.
+
+Learned: hello-derived peer and replication-head rows persist before event
+pull; partial failures live in the summary, while only whole-call errors count
+as sync errors. No sync was run.
+
+Unknown: client wire endpoints and byte counters.
+
+Next: trace `SyncClient::hello` and `fetch_events`.
