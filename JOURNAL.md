@@ -3206,3 +3206,16 @@ follow a durable relation event. No crawl was run.
 Unknown: what `GET /api/v1/pins` proves and stores.
 
 Next: trace `GraphService::record_pin` and the REST pin list.
+
+## 2026-11-29 — finding 0260: pin discovery index
+
+All six source branches fetched successfully; heads unchanged. Examined the
+pinned-CID repository, graph service methods, REST handler, and query type.
+
+Learned: one row per CID, first source retained, timestamp updated on re-pin;
+`holds` and lists are SQLite reads, not provider checks. Service clamps the
+list limit while the handler echoes the raw value. No query was run.
+
+Unknown: exact migration table and backfill statement.
+
+Next: read `0015_pinned_cids.sql`.
