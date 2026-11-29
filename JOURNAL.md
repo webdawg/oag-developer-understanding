@@ -3191,3 +3191,18 @@ No provider was run.
 Unknown: assertion validation and error-to-summary behavior for crawler facts.
 
 Next: trace `GraphService::assert` from the crawler path.
+
+## 2026-11-29 — finding 0259: crawler fact failures are counters
+
+All six source branches fetched successfully; heads unchanged. Examined the
+crawler summary counters, per-fact assertion loop, alias skipping, graph
+assert commits, and evidence pin-index write.
+
+Learned: only baseline/crawl-level errors make the crawl fail; individual
+facts increment `facts_asserted`/`facts_skipped`, and alias failures are
+silent. Relation and evidence commits are separate, so a counted skip can
+follow a durable relation event. No crawl was run.
+
+Unknown: what `GET /api/v1/pins` proves and stores.
+
+Next: trace `GraphService::record_pin` and the REST pin list.

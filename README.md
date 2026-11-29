@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0258`.
+2. [findings/](findings/) — mechanism findings `0001` through `0259`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -53,7 +53,7 @@ integration.
   roadmap proposals,
   crawl,
   search, embeddings, authority cache lifecycle, exact rebuild wipe boundary,
-  insertion-order replay,
+  insertion-order replay, crawler fact-failure counters,
   projection-time target checks, crawler body acceptance, content hashing,
   narrow extraction, redirect-revalidated bounded fetch, fail-open robots subset,
   best-effort evidence pinning, optional LLM fallback,
