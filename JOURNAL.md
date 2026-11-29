@@ -3371,3 +3371,16 @@ current clock; REST accepts an observed-at string. No request was sent.
 Unknown: exact bearer authentication and permission-error path.
 
 Next: trace `authenticate` and `GraphService::authenticate`.
+
+## 2026-11-29 — finding 0272: bearer authentication path
+
+All six source branches fetched successfully; heads unchanged. Examined REST
+and MCP bearer extraction, key hashing, active-key SQL, permission parsing,
+and error mapping.
+
+Learned: only BLAKE3 hashes are compared, revoked rows are excluded, unknown
+permission strings are dropped, and Admin satisfies checks. No key was used.
+
+Unknown: how human UI routes authenticate.
+
+Next: trace `oag_api::human::authenticate_query`.

@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0271`.
+2. [findings/](findings/) — mechanism findings `0001` through `0272`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -66,7 +66,7 @@ integration.
   scoring,
   closed evidence types and weights, verification result weights, visibility,
   heuristic source control groups, and corroboration scoring.
-- REST and MCP authorization, first-run admin key, and shared rate budget,
+- REST and MCP bearer authorization, first-run admin key, and shared rate budget,
   REST write DTO boundaries, router-wide body and rate limits, human-UI query
   keys,
   unauthenticated status and
