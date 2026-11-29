@@ -3790,3 +3790,16 @@ No interaction was recorded.
 Unknown: anonymous event retention and pruning.
 
 Next: trace `AnonymousEventLog` retention.
+
+## 2026-11-29 — finding 0304: anonymous event prune
+
+All six source branches fetched successfully; heads unchanged. Examined prune
+logic, operator endpoint, resolved state, and anti-entropy merge.
+
+Learned: prune removes old local events, bumps sequence, leaves resolved nonces,
+and is never scheduled automatically. Peers can reintroduce pruned events. No
+prune was run.
+
+Unknown: responder subscription/inbox persistence and capabilities.
+
+Next: trace `ResponderSubscriptionRegistry` and `ResponderInbox`.
