@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0302`.
+2. [findings/](findings/) — mechanism findings `0001` through `0303`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -92,8 +92,9 @@ integration.
   event provenance with three-state UI display.
 - Mesh signing reuse, self-certified bridge declarations, caller-selected
   corroboration thresholds, committed JSON snapshot persistence, route
-  limiters, blinded responder dispatch, onion relays, liveness-ordered peers,
-  membership attestations, advisory responder acknowledgments, distributed
+  limiters, blinded responder dispatch, onion relays, liveness-ordered peers
+  with a non-persistent EMA, membership attestations, advisory responder
+  acknowledgments, distributed
   route search, per-store sync, bounded HTTP pulls, inbound rate limiters, and
   the base-to-mesh node adapter.
 - Imagination's one-shot storage read, seed-dependent routing, plain URL

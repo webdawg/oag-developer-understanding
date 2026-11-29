@@ -3777,3 +3777,16 @@ was sent.
 Unknown: link-quality ledger update and persistence.
 
 Next: trace `LinkQualityLedger`.
+
+## 2026-11-29 — finding 0303: mesh link-quality ledger
+
+All six source branches fetched successfully; heads unchanged. Examined the
+EMA record, neutral unseen score, stable ordering, and in-memory boundary.
+
+Learned: quality starts at 0.5, updates with alpha 0.1, orders peers without
+dropping them, and is forgotten on restart. It measures liveness, not honesty.
+No interaction was recorded.
+
+Unknown: anonymous event retention and pruning.
+
+Next: trace `AnonymousEventLog` retention.
