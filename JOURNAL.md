@@ -3723,3 +3723,17 @@ ingested.
 Unknown: local commit path and sequence assignment.
 
 Next: trace `commit_local_event`.
+
+## 2026-11-29 — finding 0299: local event commit
+
+All six source branches fetched successfully; heads unchanged. Examined local
+sequence assignment, immediate transaction, signing, projection, and head
+advance.
+
+Learned: local writes assign the next own sequence inside BEGIN IMMEDIATE,
+then insert/project/advance atomically; direct concurrency is unsafe and is
+serialized one layer up. No event was committed.
+
+Unknown: GraphService mutex scope and failed projection state.
+
+Next: re-audit `GraphService::commit_event`.
