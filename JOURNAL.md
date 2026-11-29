@@ -3029,3 +3029,19 @@ request or browser was run.
 Unknown: how the transfer receipt route selects IPFS state and binds failures.
 
 Next: trace `oag_api::transfer::fetch_with_receipt`.
+
+## 2026-11-29 — finding 0248: transfer relay failure boundary
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current transfer handler, verification and rate-limit order, provider branch,
+relay loop, receipt construction, and status mapping.
+
+Learned: only a verified, within-budget caller reaches IPFS. A local fetch
+error with no usable relay maps to 404; a permitted relay set that wholly fails
+maps to 502; disabled pinning maps to 503. Success records a local server-side
+assertion before returning bytes and a signed receipt header. No transfer was
+executed.
+
+Unknown: CLI hop defaults, output handling, and local client-side graph writes.
+
+Next: trace `oag_cli::commands::peer_fetch`.
