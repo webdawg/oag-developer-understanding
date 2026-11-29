@@ -3232,3 +3232,16 @@ Missing operator-pin history cannot be recovered. No migration was run.
 Unknown: how current evidence metadata merges CID and caller-provided JSON.
 
 Next: trace `oag_events::projector::build_evidence_metadata`.
+
+## 2026-11-29 — finding 0262: evidence metadata merge order
+
+All six source branches fetched successfully; heads unchanged. Examined the
+AddEvidence payload, projection merge, and the migration key it produces.
+
+Learned: caller metadata is cloned only if it is an object; typed `pinned_cid`
+is then inserted as `ipfs_cid`, overwriting collisions. Legacy events default
+to no CID. No event was projected.
+
+Unknown: which evidence fields the REST response exposes.
+
+Next: trace REST assertion/evidence response DTOs.
