@@ -3591,3 +3591,16 @@ checks and durable writes stay in GraphService. No redaction tool was called.
 Unknown: CLI redaction commands and synthetic local admin context.
 
 Next: trace `oag_cli::commands::redact_*`.
+
+## 2026-11-29 — finding 0289: CLI synthetic admin redaction
+
+All six source branches fetched successfully; heads unchanged. Examined CLI
+redaction commands, synthetic admin context, force gates, and audit output.
+
+Learned: CLI trusts filesystem access and supplies an unpersisted derived
+Admin context; irreversible commands require `--force`, and all commands call
+the same graph methods as REST/MCP. No command was run.
+
+Unknown: artifact migrate commands and force gates.
+
+Next: trace `oag migrate *`.
