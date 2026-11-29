@@ -3104,3 +3104,18 @@ clock fallback exists. No UDP packet was sent.
 Unknown: HTTP reverse-proxy path reconstruction and visible failure statuses.
 
 Next: trace `oag_api::gateway::http_front_end_handler`.
+
+## 2026-11-29 — finding 0253: HTTP gateway front-end adapter
+
+All six source branches fetched successfully; heads unchanged. Examined the
+separate listener, catch-all route, URL reconstruction, status forwarding, and
+error mapping.
+
+Learned: the request path plus query is the target URL for the normal gateway
+resolver. The external client gets the selected status and body but not the
+hash, cache-control, or served-from metadata. The listener has no REST auth or
+rate-limit layer, and bind failure aborts serve. No request was sent.
+
+Unknown: shared SSRF validation, DNS pinning, and redirect handling.
+
+Next: trace `oag_crawler::fetch` resolver and client helpers.
