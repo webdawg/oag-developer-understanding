@@ -3514,3 +3514,16 @@ without status filters, deduplication, sorting, or a cap. No query was run.
 Unknown: subgraph bounds and ordering at the current head.
 
 Next: trace `GraphService::get_subgraph`.
+
+## 2026-11-29 — finding 0283: subgraph soft node cap
+
+All six source branches fetched successfully; heads unchanged. Examined BFS
+cap placement, REST defaults, sorted outputs, and assertion collection.
+
+Learned: `max_nodes` is checked at hop and edge boundaries, not between the
+two endpoints of an edge, so the visited set can exceed it by one. REST defaults
+are depth 1 and 200 nodes. No traversal was run.
+
+Unknown: resolve candidate comparison and confidence.
+
+Next: trace `GraphService::resolve`.
