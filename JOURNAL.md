@@ -3816,3 +3816,16 @@ comment is stale. No endpoint or save was run.
 Unknown: responder acknowledgment binding and replacement.
 
 Next: trace `ResponderAcknowledgmentLog`.
+
+## 2026-11-29 — finding 0306: responder ack current state
+
+All six source branches fetched successfully; heads unchanged. Examined signed
+ack fields, verification, latest-wins log, and snapshot merge.
+
+Learned: one current record per nonce/responder; strictly stale messages are
+ignored, snapshots keep newest state without re-verification, and active claims
+are advisory. No ack was submitted.
+
+Unknown: membership attestation registry semantics.
+
+Next: trace `MembershipRegistry`.
