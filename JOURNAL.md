@@ -3527,3 +3527,15 @@ are depth 1 and 200 nodes. No traversal was run.
 Unknown: resolve candidate comparison and confidence.
 
 Next: trace `GraphService::resolve`.
+
+## 2026-11-29 — finding 0284: resolve exact ID then FTS
+
+All six source branches fetched successfully; heads unchanged. Examined
+canonicalization, exact lookup, FTS sanitization, candidate cap, and REST shape.
+
+Learned: exact canonical IDs return confidence 1.0; misses return up to ten
+sanitized FTS candidates with no authority scoring. No query was run.
+
+Unknown: node search SQL ordering and cursor/suppression behavior.
+
+Next: trace `nodes::search` and `search_after`.
