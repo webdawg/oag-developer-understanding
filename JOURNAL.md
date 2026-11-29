@@ -3260,3 +3260,16 @@ explained commit. No request was sent.
 Unknown: MCP tool coverage of the same assertion and evidence surface.
 
 Next: trace MCP assertion tool definitions.
+
+## 2026-11-29 — finding 0264: MCP evidence read/write asymmetry
+
+All six source branches fetched successfully; heads unchanged. Examined MCP
+assertion reads, evidence writes, pin discovery, and the shared auth wrapper.
+
+Learned: `graph_get_assertion` returns the same five-key structure as REST,
+but MCP evidence writes cannot set timestamps or free-form metadata. The new
+`graph_pins` tool mirrors REST's recorded-CID query. No MCP call was run.
+
+Unknown: transport mounting, sessions, and rate-limit sharing.
+
+Next: trace `oag_mcp::transport::streamable_http_service`.
