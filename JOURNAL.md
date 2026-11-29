@@ -3683,3 +3683,16 @@ No request was sent.
 Unknown: sync server routes and request-side limits.
 
 Next: trace `oag_sync::server`.
+
+## 2026-11-29 — finding 0296: sync server boundaries
+
+All six source branches fetched successfully; heads unchanged. Examined router,
+event caps, signed writes, global limiter, and new Retry-After header.
+
+Learned: sync HTTP is unauthenticated but globally rate-limited and body/event
+capped; accepted signed data persists, unknown-key pushes are skipped. No
+endpoint was called.
+
+Unknown: wire DTO shapes and signed versus informational fields.
+
+Next: trace `oag_sync::wire`.
