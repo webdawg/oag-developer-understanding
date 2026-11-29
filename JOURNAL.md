@@ -3604,3 +3604,16 @@ the same graph methods as REST/MCP. No command was run.
 Unknown: artifact migrate commands and force gates.
 
 Next: trace `oag migrate *`.
+
+## 2026-11-29 — finding 0290: migrate force gates
+
+All six source branches fetched successfully; heads unchanged. Examined five
+migrate commands, force ordering, synthetic admin, version traits, and outcomes.
+
+Learned: every migrate command requires `--force` before opening the graph,
+then calls Admin-checked no-op conversions; all rows are version 1 with empty
+migration chains. No command was run.
+
+Unknown: identity backup/restore file and overwrite rules.
+
+Next: trace `identity_backup` and `identity_restore`.
