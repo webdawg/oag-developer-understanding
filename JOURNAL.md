@@ -3061,3 +3061,17 @@ Unknown: the manually invoked gateway query command's peer resolution and
 graph writes.
 
 Next: trace `oag_cli::commands::gateway_query`.
+
+## 2026-11-29 — finding 0250: gateway query CLI guard boundary
+
+All six source branches fetched successfully; heads unchanged. Examined the
+gateway subcommand, throwaway AppState, front-end resolver, and quorum guard.
+
+Learned: `gateway query` invokes the same four-step resolver as a real front
+end but does not call `require_quorum_capable`. It prints metadata only, drops
+the HTTP body and in-memory cache, writes no graph receipt, and still opens
+the data directory and resolves full config. No query was run.
+
+Unknown: exact quorum agreement counting for NTP and HTTP.
+
+Next: trace `oag_api::gateway::aggregate_quorum`.
