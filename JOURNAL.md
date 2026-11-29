@@ -3764,3 +3764,16 @@ it. No request was run.
 Unknown: token bucket implementation and endpoint use.
 
 Next: trace `oag_mesh::rate_limit::TokenBucket`.
+
+## 2026-11-29 — finding 0302: mesh inbound rate limiters
+
+All six source branches fetched successfully; heads unchanged. Examined token
+bucket and bounded identity-window implementations, defaults, and endpoint use.
+
+Learned: route/onion use node-wide buckets; responder/membership use verified
+peer-ID windows with a 10k live-entry cap. All state is in memory. No request
+was sent.
+
+Unknown: link-quality ledger update and persistence.
+
+Next: trace `LinkQualityLedger`.
