@@ -3578,3 +3578,16 @@ BEGIN IMMEDIATE. No redaction was run.
 Unknown: REST/MCP redaction wrappers and audit listing.
 
 Next: trace redaction wrappers.
+
+## 2026-11-29 — finding 0288: redaction wrappers
+
+All six source branches fetched successfully; heads unchanged. Examined REST
+and MCP handlers against admin-checked graph methods and the combined audit
+view.
+
+Learned: both surfaces are thin bearer/authentication/ID adapters; all Admin
+checks and durable writes stay in GraphService. No redaction tool was called.
+
+Unknown: CLI redaction commands and synthetic local admin context.
+
+Next: trace `oag_cli::commands::redact_*`.
