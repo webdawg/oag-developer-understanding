@@ -3552,3 +3552,16 @@ walk. No query was run.
 Unknown: FTS trigger maintenance and indexed fields.
 
 Next: read the FTS migration SQL.
+
+## 2026-11-29 — finding 0286: FTS external-content triggers
+
+All six source branches fetched successfully; heads unchanged. Read the FTS
+schema/triggers and searched for consumers.
+
+Learned: nodes and evidence FTS tables are external-content indexes maintained
+by insert/delete/update triggers. Only nodes_fts has an application consumer;
+evidence_fts is unused in current source. No SQL was run.
+
+Unknown: evidence redaction filtering in storage queries.
+
+Next: trace `assertions::list_evidence`.
