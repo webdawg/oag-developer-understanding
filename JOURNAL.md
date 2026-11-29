@@ -2967,3 +2967,16 @@ doctor command was run.
 Unknown: how config resolve merges TOML sections and defaults.
 
 Next: trace `oag_cli::config::resolve`.
+
+## 2026-11-22 — finding 0244: config resolver environment branch
+
+All six source branches fetched successfully; heads unchanged. Examined config
+Figment merge/extraction, override precedence, resolved fields, and narrower
+resolvers.
+
+Learned: OAG_ environment variables override TOML only when a config path is
+given; with no path, resolve returns built-in FileConfig defaults and does not
+read env. data_dir/listen overrides win; serve forces private-network flag off.
+No CLI command was run.
+
+Unknown: re-fetch next invocation and choose the largest remaining gap.
