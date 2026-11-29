@@ -3119,3 +3119,18 @@ rate-limit layer, and bind failure aborts serve. No request was sent.
 Unknown: shared SSRF validation, DNS pinning, and redirect handling.
 
 Next: trace `oag_crawler::fetch` resolver and client helpers.
+
+## 2026-11-29 — finding 0254: deterministic DNS pinning
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current resolver, blocklist use, shared `prefer_ipv4`, and single-address pin,
+including the diff from the explained commit.
+
+Learned: all resolved addresses are validated first, then `prefer_ipv4` selects
+an IPv4 address when available, and `build_pinned_client` pins exactly the
+first remaining address. The gateway now calls the shared helpers. The old
+loop silently kept the last address. No request was run.
+
+Unknown: the full `safe_fetch` redirect, content-type, and byte-cap path.
+
+Next: re-audit `oag_crawler::fetch::safe_fetch` at the current head.
