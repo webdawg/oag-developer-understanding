@@ -3343,3 +3343,17 @@ transaction. No query was run.
 Unknown: exactly which verification attempts count as jobs and failures.
 
 Next: trace `GraphService::record_verification`.
+
+## 2026-11-29 — finding 0270: verification counter boundary
+
+All six source branches fetched successfully; heads unchanged. Examined the
+wrapped verification outcome, counter increments, shared atomics, and metrics
+reads.
+
+Learned: every call reaching `verify_assertion` increments jobs; any `Err`,
+including missing `graph:verify`, also increments failures. Rejected attempts
+do not become events. No verification was run.
+
+Unknown: which REST/MCP parse failures stop before the service counter.
+
+Next: trace REST and MCP verification request parsing.
