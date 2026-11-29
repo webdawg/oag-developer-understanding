@@ -3539,3 +3539,16 @@ sanitized FTS candidates with no authority scoring. No query was run.
 Unknown: node search SQL ordering and cursor/suppression behavior.
 
 Next: trace `nodes::search` and `search_after`.
+
+## 2026-11-29 — finding 0285: search paging paths
+
+All six source branches fetched successfully; heads unchanged. Examined offset
+SQL, keyset cursor SQL, service paging contracts, and suppression filtering.
+
+Learned: both paths order by FTS rank then node ID; the keyset cursor names a
+node and its current rank is recomputed. Stale/malformed cursors restart the
+walk. No query was run.
+
+Unknown: FTS trigger maintenance and indexed fields.
+
+Next: read the FTS migration SQL.
