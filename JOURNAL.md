@@ -3075,3 +3075,18 @@ the data directory and resolves full config. No query was run.
 Unknown: exact quorum agreement counting for NTP and HTTP.
 
 Next: trace `oag_api::gateway::aggregate_quorum`.
+
+## 2026-11-29 — finding 0251: quorum counts only successful responses
+
+All six source branches fetched successfully; heads unchanged. Examined the
+current fan-out and aggregation functions, threshold comparison, and cache
+write condition.
+
+Learned: failed and wrong-variant responses are dropped before counting, so
+`quorum_min_agree` is a threshold over successful signed candidate responses.
+NTP uses the largest tolerance cluster and its median; HTTP uses the largest
+exact body-hash group and returns one member's metadata. No query was run.
+
+Unknown: the UDP NTP front-end wire behavior and failure responses.
+
+Next: trace `oag_api::gateway::run_ntp_front_end`.
