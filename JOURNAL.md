@@ -3842,3 +3842,16 @@ No attestation was submitted.
 Unknown: bridge MeshTree corroboration and snapshot merge.
 
 Next: trace `MeshTree` corroboration.
+
+## 2026-11-29 — finding 0308: bridge tree distinct declarers
+
+All six source branches fetched successfully; heads unchanged. Examined edge
+sets, corroboration counts, symmetric BFS, and snapshot union.
+
+Learned: each edge counts distinct declaring peers; paths traverse declarations
+in either direction with a threshold; snapshot merges union sets without
+reverification. No query was run.
+
+Unknown: claim corroboration grouping and cross-check levels.
+
+Next: trace `ClaimCorroboration`.
