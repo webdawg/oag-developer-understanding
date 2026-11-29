@@ -3410,3 +3410,16 @@ match the Rust view structs. No template was rendered.
 Unknown: how roadmap signals are assembled from graph queries.
 
 Next: trace `oag_api::human::roadmap_page`.
+
+## 2026-11-29 — finding 0275: roadmap list query
+
+All six source branches fetched successfully; heads unchanged. Examined the
+roadmap page, hub/edge query, corroboration struct, sorting, and template.
+
+Learned: proposals are `instance_of` edges to the roadmap hub, listed with
+separate corroboration signals and sorted by three keys without a global score.
+No hub yields an empty list. No page was rendered.
+
+Unknown: exact corroboration computation and active-assertion criteria.
+
+Next: trace `get_edge_corroboration`.
