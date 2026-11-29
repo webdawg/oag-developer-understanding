@@ -3301,3 +3301,18 @@ was sent.
 Unknown: metrics counters and live wiring boundaries.
 
 Next: trace `oag_api::metrics`.
+
+## 2026-11-29 — finding 0267: metrics source mix
+
+All six source branches fetched successfully; heads unchanged. Examined the
+unauthenticated metrics handler, pure renderer, histogram output, and live
+counter injection from serve.
+
+Learned: graph snapshots, crawler process counters, shared atomics, and
+optional replication status are combined into one text response. Newer
+verification, byte, chain, and histogram metrics are confirmed at the current
+head. No scrape was run.
+
+Unknown: histogram bucket and recording boundaries.
+
+Next: trace `oag_graph::latency::LatencyHistogram`.
