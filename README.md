@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0281`.
+2. [findings/](findings/) — mechanism findings `0001` through `0282`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -61,7 +61,7 @@ integration.
   open normalized predicates, keyset
   and semantic search paths, redaction and durable operator interventions,
   subgraph limits and ordering, node and assertion JSON views, node-source
-  evidence sweeps, and resolution.
+  evidence sweeps, subgraph bounds, and resolution.
 - Assertion identity, confidence, and extraction provenance, last-write status
   cache, origin-ordered history, human views, observation display versus
   scoring,

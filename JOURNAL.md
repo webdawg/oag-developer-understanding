@@ -3502,3 +3502,15 @@ recompute. No database operation was run.
 Unknown: node-source evidence sweep at the current head.
 
 Next: trace `oag_graph::node_source` and its REST route.
+
+## 2026-11-29 — finding 0282: node sources sweep
+
+All six source branches fetched successfully; heads unchanged. Examined the
+service sweep, touching-edge SQL, REST wrapper, and MCP caller.
+
+Learned: all assertions on touching edges and all their evidence are returned
+without status filters, deduplication, sorting, or a cap. No query was run.
+
+Unknown: subgraph bounds and ordering at the current head.
+
+Next: trace `GraphService::get_subgraph`.
