@@ -4225,5 +4225,16 @@ ids, replaceable, no responder identity exposed, poll-only reads.
   `dispatch.rs` needs a follow-up edit, and the spec's original 'not durable'
   gap is now closed.
 
+## 2026-11-29 — finding 0336: mesh link-quality ledger
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-link-quality state: `LinkQualityLedger` adds
+per-peer EMA scores, orders route-search and anti-entropy pulls best-first, and
+never drops any peer (unknown peers score 0.5, ties preserve config order).
+
+- Learn: the ledger is in-memory, resets on restart, scores a dead peer near
+  0.0 but never exactly 0, and unknown peers sit at neutral 0.5. It is a
+  liveness signal, not a trust signal.
+
 Next: trace the mesh anonymous-event relay path and the link-quality ledger in
-`oag_mesh::link_quality` and `oag_mesh::transport` at `45f9fa8a`.
+`oag_mesh::link_quality` and `oag_mesh::transport` (already covered in 0336).
