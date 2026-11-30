@@ -4055,3 +4055,16 @@ sent.
 Unknown: imagination-side transfer receipt verification.
 
 Next: trace `verify_receipt` in `target.rs`.
+
+## 2026-11-29 — finding 0324: imagination receipt verifier scope
+
+All six source branches fetched successfully; heads unchanged. Examined receipt
+checks, peer fetch header parsing, resolver use, and absent core checks.
+
+Learned: the verifier checks nonce, content hash, and signature; it omits peer
+key binding, receipt hash, and time checks, and PeerResolver never calls it. No
+fetch was sent.
+
+Unknown: remaining datapad/socket seams at the current head.
+
+Next: re-fetch and choose from journal/revision table.
