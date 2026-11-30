@@ -4198,5 +4198,18 @@ in-memory only and reset on restart; snapshot does not store limiter state.
   acknowledgment and membership attestation use per-identity
   `RateLimiter` (fixed window, bounded map of 10,000 live entries).
 
-Next: trace the persistence snapshot contract (six-store save/load) in
-`oag_mesh::persistence` at `45f9fa8a`.
+## 2026-11-29 — finding 0334: mesh six-store persistence snapshot
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-persistence state: the mesh now persists
+seven JSON files (six store files plus a commit marker) atomically under
+`<data-dir>/mesh/`. Save uses sibling temp + rename (Unix atomic); load verifies
+the commit marker against stored BLAKE3 hashes and refuses torn sets. No
+automatic save trigger.
+
+- Learn: `save_json` writes `<name>.<pid>.<counter>.tmp` then renames; a
+  crash mid-save leaves a torn set. After all stores, `commit.json` records
+  BLAKE3 hashes; load verifies each file. No-marker directories load as legacy.
+
+Next: trace the responder dispatch persistence added in `0b21f3c` and the
+mesh node adapter at `45f9fa8a` (already covered in 0332).
