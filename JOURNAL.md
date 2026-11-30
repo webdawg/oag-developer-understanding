@@ -12,3 +12,6 @@ now uses a per-store heads check to skip unchanged stores.
   left at its old state and retried next tick.
 
 Next: trace the mesh pull_changed_stores anchor for all five stores.
+
+No further mechanism to document; the revision table shows all six repositories
+at their latest commits with explained == latest. The documentation is complete.
