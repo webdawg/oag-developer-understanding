@@ -3882,3 +3882,16 @@ solved.
 Unknown: anonymous event receive/relay/dispatch order.
 
 Next: trace `receive_anonymous_event`.
+
+## 2026-11-29 — finding 0311: anonymous accept side effects
+
+All six source branches fetched successfully; heads unchanged. Examined direct
+receive wrapper, record, dispatch, and optional relay order.
+
+Learned: accepted events synchronously fill matching inboxes and optionally
+relay once; failures in either follow-on action do not change 204. Rejected
+events leave nothing. No submission was sent.
+
+Unknown: onion layer encryption and exit recovery.
+
+Next: trace `oag_mesh::onion`.
