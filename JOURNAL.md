@@ -4041,3 +4041,17 @@ data falls back to software randomness. No source was called.
 Unknown: target inference and resolver behavior.
 
 Next: trace `oag_imagination::target`.
+
+## 2026-11-29 — finding 0323: inferred targets and resolvers
+
+All six source branches fetched successfully; heads unchanged. Examined Target
+prefix inference, Resolver trait, local/composite/URL/CID/closure resolvers, and
+None-means-route behavior.
+
+Learned: inference is a convenience, not validation; resolver failures become
+None and route onward; answers enter the request and dream log. No request was
+sent.
+
+Unknown: imagination-side transfer receipt verification.
+
+Next: trace `verify_receipt` in `target.rs`.
