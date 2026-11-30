@@ -3922,3 +3922,16 @@ or save was run.
 Unknown: next largest gap in listend/collisions/imagination.
 
 Next: re-fetch and choose from journal/revision table.
+
+## 2026-11-29 — finding 0314: listend check and writability
+
+All six source branches fetched successfully; heads unchanged. Examined manual
+argument parsing, read-only check exit, write probe, and exposure notes.
+
+Learned: `--check` exits before IPFS/carriers/generation; an unwritable store
+is only an advisory note; closed stdout/stderr cannot kill the daemon. No
+daemon was run.
+
+Unknown: post-bind startup mirror sharing and budget.
+
+Next: trace `mirror_existing_shared`.
