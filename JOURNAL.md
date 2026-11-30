@@ -4118,3 +4118,43 @@ while search gained cursor/offset output. No tool call was run.
 Unknown: MCP session behavior and graph_crawl permission boundary.
 
 Next: trace `oag_mcp::transport` and `graph_crawl`.
+
+## 2026-11-29 — finding 0329: remote crawl permission boundary
+
+All six source branches fetched successfully; heads unchanged. Examined
+`graph:crawl`, REST/MCP crawl DTOs, policy boundary, and error mappings.
+
+Learned: remote crawling needs its own permission, cannot override server SSRF
+policy, and uses the shared crawler; REST/MCP map crawl errors differently. No
+crawl was executed.
+
+Unknown: re-fetch and choose from journal/revision table.
+
+## 2026-11-29 — finding 0330: mesh onion routing for anonymous-event submission
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `9f5d89e9` with `45f9fa8a`: 44 new commits. Commit `286c5a6` adds a
+new `onion.rs` module for onion routing of anonymous-event submission,
+wrapping the reporter's submission in one ChaCha20-Poly1305 layer per relay,
+peeled in reverse path order by each relay's X25519 key derived from its
+Ed25519 identity. The guard (reporter) builds the onion in reverse, and each
+relay peels exactly one layer before forwarding. `transport.rs` adds a
+token-bucket rate limit (`ONION_RATE_LIMIT_CAPACITY` 16, 0.5/s) on the onion
+endpoint because the exit relay is forced to reach an arbitrary target.
+`dispatch.rs` gains persistence for the responder dispatch subscription
+registry and inbox. All claims below were checked against `45f9fa8a`, not
+`9f5d89e9`.
+
+- Learn: the onion is a multi-layer AEAD chain: outermost layer from the first
+  relay, innermost from the last relay, with a distinct ephemeral X25519
+  keypair per layer. The guard (reporter) builds the onion in reverse. Each
+  relay peels one layer and forwards the inner payload. The relay's X25519
+  public key is the Montgomery u-coordinate of its Ed25519 verifying key, so
+  no separate key directory is needed.
+- Learn: the guard peels and forwards but does NOT deliver the event; delivery
+  happens only at the exit relay. This is a structural separation, not a
+  secrecy property — the module doc explicitly disclaims traffic-analysis
+  resistance and hidden relay addresses.
+
+Next: trace the onion endpoint's HTTP handling and rate-limit enforcement
+in `transport.rs`.
