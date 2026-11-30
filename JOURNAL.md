@@ -4002,3 +4002,16 @@ touches the collision index. No test was run.
 Unknown: unexamined imagination modules at the current head.
 
 Next: trace `oag_imagination::engine`, `integration`, or `source`.
+
+## 2026-11-29 — finding 0320: bounded imagination dream log
+
+All six source branches fetched successfully; heads unchanged. Examined
+answered-only recording, cached serialized size, count/byte eviction, and
+in-memory-only lifetime.
+
+Learned: only answered requests enter the dream log; oldest entries are evicted
+under 1,000/8 MiB defaults, and restart forgets all dreams. No engine was run.
+
+Unknown: contribution-chain binding and route-hop refusal.
+
+Next: trace `chain_contribution` and `MAX_ROUTE_HOPS`.
