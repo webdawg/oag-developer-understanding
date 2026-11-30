@@ -4278,6 +4278,22 @@ headline invariant.
   `link_quality.ordered()` peers, spending one budget unit per outbound
   request and dividing the remainder among children. Local-first check means
   no network is used at all when the local view is sufficient.
+## 2026-11-29 — finding 0340: mesh cluster membership attestation
 
-Next: trace the mesh onion-layer cryptography and responder acknowledgements
-(forms of mesh transport).
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-membership state: `membership.rs` adds
+`MembershipAttestation` (`build_and_sign`, `verify`), a per-cluster
+`MembershipRegistry` (distinct attester counts), and
+`best_corroborated_value_fully_cross_checked` combines cluster-name realness
+and membership attestation. Self-attestation is rejected at construction and
+in verify; membership is a count of distinct signers, and the attester's own
+standing is not otherwise verified.
+
+- Learn: spec/09 closes the second half of the cross-check gap. cluster name
+  is attested by distinct signers; reporter's membership is separately
+  attested and cross-checked; proof-of-work escalates per new attester but
+  repeats are free.
+
+Next: trace the mesh responder acknowledgements (sign/verify, log, rate limit)
+and the onion-layer cryptography (build_onion, peel_layer, route-search
+fan-out), both previously covered in findings 0335, 0338, and 0339.
