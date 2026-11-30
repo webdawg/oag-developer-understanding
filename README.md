@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0320`.
+2. [findings/](findings/) — mechanism findings `0001` through `0321`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -102,8 +102,8 @@ integration.
   proof-of-work, dispatch-and-relay acceptance, derived-key onion layers, and
   the implemented base-to-mesh node adapter.
 - Imagination's one-shot storage read, seed-dependent routing, bounded in-memory
-  dream log, plain URL resolver, separate framed Reticulum carrier, verified
-  file-sharding pads, and fan-out pad gathering.
+  dream log, chained bounded forwarding, plain URL resolver, separate framed
+  Reticulum carrier, verified file-sharding pads, and fan-out pad gathering.
 - Listend admission, read-only check, advisory writability probe, dual byte
   bounds, bounded loading, persistence, and
   post-bind IPFS mirroring and CID indexes, closed audio-signature sniffing,

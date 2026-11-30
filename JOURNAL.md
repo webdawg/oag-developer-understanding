@@ -4015,3 +4015,17 @@ under 1,000/8 MiB defaults, and restart forgets all dreams. No engine was run.
 Unknown: contribution-chain binding and route-hop refusal.
 
 Next: trace `chain_contribution` and `MAX_ROUTE_HOPS`.
+
+## 2026-11-29 — finding 0321: chained contributions and hop bound
+
+All six source branches fetched successfully; heads unchanged. Examined BLAKE3
+contribution chaining, malformed-prior fallback, 64-hop cap, and carrier hop
+outcome reinforcement.
+
+Learned: chains bind each hop to the prior one, malformed priors reset to
+genesis, answering is allowed at the hop limit, and only observed outcomes move
+the pad. No request was sent.
+
+Unknown: random source variants and their failure seams.
+
+Next: trace `oag_imagination::source`.
