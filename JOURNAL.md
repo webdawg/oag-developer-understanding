@@ -4029,3 +4029,15 @@ the pad. No request was sent.
 Unknown: random source variants and their failure seams.
 
 Next: trace `oag_imagination::source`.
+
+## 2026-11-29 — finding 0322: imagination random source seams
+
+All six source branches fetched successfully; heads unchanged. Examined the
+RandomSource trait, mixed source, hardware placeholder, and device fallback.
+
+Learned: all sources return 32 bytes without errors; missing hardware or real
+data falls back to software randomness. No source was called.
+
+Unknown: target inference and resolver behavior.
+
+Next: trace `oag_imagination::target`.
