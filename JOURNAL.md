@@ -3961,3 +3961,16 @@ on startup; failures leave only log entries. No mirror or load was run.
 Unknown: remaining listend SPEC/http changes at the current head.
 
 Next: re-fetch and inspect http/SPEC gaps.
+
+## 2026-11-29 — finding 0317: listend HTTP read semantics
+
+All six source branches fetched successfully; heads unchanged. Examined HEAD,
+list paging, byte ranges, ETags, cache headers, and CID header behavior.
+
+Learned: audio is immutable by hash, supports one contiguous range, and can
+return 304; list responses carry total/offset headers. No HTTP request was
+sent.
+
+Unknown: re-fetch and choose the next gap, or stop at this clean checkpoint.
+
+Next: re-fetch all branches and review the journal/revision table.

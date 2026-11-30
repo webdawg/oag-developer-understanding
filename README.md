@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0316`.
+2. [findings/](findings/) — mechanism findings `0001` through `0317`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -110,7 +110,8 @@ integration.
   deterministic
   generated audio, ping responses, bounded sessions, length-first frame
   decoding, concurrent UDP replies, bounded one-shot HTTP connections, and
-  strict HTTP request framing, bounded IPFS audio GET, Unix path binding, and
+  strict HTTP request framing, HEAD/range/ETag reads, bounded IPFS audio GET,
+  Unix path binding, and
   process lifecycle; collisions prefix behavior, bounded tokenization,
   multi-probe recall, multi-strategy experiments, and the separated
   aberration experiment.
