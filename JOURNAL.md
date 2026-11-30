@@ -4158,3 +4158,20 @@ registry and inbox. All claims below were checked against `45f9fa8a`, not
 
 Next: trace the onion endpoint's HTTP handling and rate-limit enforcement
 in `transport.rs`.
+
+## 2026-11-29 — finding 0331: mesh onion endpoint rate limiting
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-onion-commit state: the `onion.rs` module,
+`onion_limiter` field in `MeshState`, `POST /oag-mesh/v1/onion` route, and
+`receive_onion_layer` handler were added in the 44-commit jump to `45f9fa8a`.
+
+- Learn: `POST /oag-mesh/v1/onion` peels one layer with the relay's own
+  identity, then forward-delivers either the next layer or the final
+  submission. A node-wide token bucket (`onion_limiter`, 16 tokens, 0.5/s)
+  rejects excess requests with `429` and a `Retry-After` header.
+- Learn: the onion endpoint is a public, unauthenticated, volume-capped
+  amplification endpoint; the rate limit is a bound on volume, not on identity.
+
+Next: trace the responder dispatch persistence added in `0b21f3c` and the
+mesh node adapter at `45f9fa8a` (new `node.rs`).
