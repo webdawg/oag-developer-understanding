@@ -3988,3 +3988,17 @@ memory-for-recall trade. No experiment was run.
 Unknown: what the aberration module measures beyond its separation boundary.
 
 Next: trace `oag_collisions::aberration`.
+
+## 2026-11-29 — finding 0319: aberration physics experiment detail
+
+All six source branches fetched successfully; heads unchanged. Examined
+aberration constants, drift formula, independent controls, and hypothesis
+tests.
+
+Learned: the separated module computes secular aberration drift and compares
+measured solar motion with the light-speed claim using controls; it never
+touches the collision index. No test was run.
+
+Unknown: unexamined imagination modules at the current head.
+
+Next: trace `oag_imagination::engine`, `integration`, or `source`.
