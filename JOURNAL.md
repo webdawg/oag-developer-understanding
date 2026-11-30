@@ -1,20 +1,21 @@
-## 2026-11-29 — finding 0341: mesh route-search direct-edge short-circuit
+## 2026-11-29 — finding 0342: mesh anonymous-event retention primitive
 
 All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
-`oag-mesh` `45f9fa8a` with the pre-short-circuit state: `search_for_route`
-aborts all in-flight fan-out peers as soon as it finds a two-member path (a
-direct edge from `from` to `target`). A two-member path is the shortest
-possible answer for distinct `from`/`target`, so no other branch can beat it;
-aborting saves network work without changing the "shortest among those
-found" guarantee.
+`oag-mesh` `45f9fa8a` with the pre-retention state: `AnonymousEventLog` gains
+`prune_before(cutoff)` and `prune_expired(now, max_age_seconds)` — the first
+explicit retention primitive for the anonymous-event log. `prune_before`
+removes every event older than `cutoff` (and empties any nonce entry that
+becomes empty), returning the count removed. `prune_expired` is a
+convenience for "keep the last N seconds". Both bump the store's sequence, so
+a prune is visible to pull_merge's heads check exactly like any other state
+change.
 
-- Learn: `search_for_route` checks local `MeshTree::shortest_path`, spends
-  fan-out budget per peer, fans out in parallel, and aborts remaining tasks
-  when a direct edge arrives. The short-circuit preserves "shortest among
-  those found" because a direct edge is the global minimum.
-- Learn: `receive_route_search` also enforces a node-wide token bucket (8
-  tokens, refilling at 2.0/s) before calling `search_for_route`.
+- Learn: prune_before iterates events by observed_at, removes old events,
+  empties nonce entries, and bumps sequence. The operator action endpoint
+  (POST /oag-mesh/v1/anonymous-event/prune) exposes the same function.
+- Learn: there is no automatic prune — the operator must schedule the
+  endpoint. The heads check sees the sequence bump but does not cause a prune.
 
-Next: trace the mesh retention primitive for anonymous events added in
-`9578d53` and the heads check added to pull-based anti-entropy in
-`4bb4399`.
+Next: trace the mesh heads check added to pull-based anti-entropy in
+4bb4399 and the anchor of pull-based anti-entropy (pull_changed_stores) for
+all five stores.
