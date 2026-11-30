@@ -4081,3 +4081,15 @@ returns the request unanswered instead of hanging. No listener was run.
 Unknown: UDP datagram carrier behavior.
 
 Next: trace `UdpTransport` and `serve_udp_on`.
+
+## 2026-11-29 — finding 0326: imagination UDP local answer
+
+All six source branches fetched successfully; heads unchanged. Examined UDP
+transport, datagram cap, server loop, and discarded route outcome.
+
+Learned: UDP carries one JSON datagram each way and answers only locally; RouteTo
+is ignored and no hop quality is recorded. No socket was opened.
+
+Unknown: re-fetch and choose from journal/revision table.
+
+Next: re-fetch all branches and review the next gap.
