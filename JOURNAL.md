@@ -3949,3 +3949,15 @@ covers the same mechanism; this adds per-item detail. No add was run.
 Unknown: mirror outcome recording and CID sidecar reload.
 
 Next: trace `record_mirror` and CID sidecars.
+
+## 2026-11-29 — finding 0316: listend CID index lifecycle
+
+All six source branches fetched successfully; heads unchanged. Examined mirror
+maps, outcome log, CID accessors, sidecar persistence, reload, and eviction.
+
+Learned: only successful mirrors create hash↔CID pairs; sidecars restore them
+on startup; failures leave only log entries. No mirror or load was run.
+
+Unknown: remaining listend SPEC/http changes at the current head.
+
+Next: re-fetch and inspect http/SPEC gaps.
