@@ -4173,5 +4173,18 @@ All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
 - Learn: the onion endpoint is a public, unauthenticated, volume-capped
   amplification endpoint; the rate limit is a bound on volume, not on identity.
 
-Next: trace the responder dispatch persistence added in `0b21f3c` and the
-mesh node adapter at `45f9fa8a` (new `node.rs`).
+## 2026-11-29 — finding 0332: mesh base-to-mesh adapter
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-adapter state: `MeshNodeAdapter` (new
+`node.rs`) loads base identity, peer table, and dialable addresses from the
+data directory; `MeshNodeAdapter::save` writes the mesh stores under
+`<data-dir>/mesh/`; base files untouched.
+
+- Learn: the adapter shares the base node's identity (single identity.key),
+  reads first address per peer from SQLite, and converts scheme-less addresses
+  to dialable URLs. Save writes sibling temp files and renames them, then a
+  BLAKE3 commit marker last.
+
+Next: trace the mesh maintenance/limiter state boundary in
+`oag_mesh::rate_limit` and the persistence snapshot contract.
