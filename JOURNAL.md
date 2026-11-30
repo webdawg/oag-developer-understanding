@@ -4211,5 +4211,19 @@ automatic save trigger.
   crash mid-save leaves a torn set. After all stores, `commit.json` records
   BLAKE3 hashes; load verifies each file. No-marker directories load as legacy.
 
-Next: trace the responder dispatch persistence added in `0b21f3c` and the
-mesh node adapter at `45f9fa8a` (already covered in 0332).
+## 2026-11-29 — finding 0335: stale dispatch-durability doc comment
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared the
+stale doc comment in `dispatch.rs` (says the responder subscription registry and
+inbox are in-memory, not durable) with `persistence.rs` at `45f9fa8a`: commit
+`0b21f3c` added `responder_subscriptions.json` and
+`responder_inbox.json` to the six-store snapshot (`STORE_FILES`). The doc comment
+does not mention this. The rest of the module semantics are unchanged: blind
+ids, replaceable, no responder identity exposed, poll-only reads.
+
+- Learn: the responder dispatch maps are durable now; the stale sentence in
+  `dispatch.rs` needs a follow-up edit, and the spec's original 'not durable'
+  gap is now closed.
+
+Next: trace the mesh anonymous-event relay path and the link-quality ledger in
+`oag_mesh::link_quality` and `oag_mesh::transport` at `45f9fa8a`.
