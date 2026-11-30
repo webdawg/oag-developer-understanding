@@ -4236,5 +4236,19 @@ never drops any peer (unknown peers score 0.5, ties preserve config order).
   0.0 but never exactly 0, and unknown peers sit at neutral 0.5. It is a
   liveness signal, not a trust signal.
 
-Next: trace the mesh anonymous-event relay path and the link-quality ledger in
-`oag_mesh::link_quality` and `oag_mesh::transport` (already covered in 0336).
+## 2026-11-29 — finding 0337: mesh AllClear resolved-nonce view
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-AllClear state: `AnonymousEventLog` gains a
+`resolved` set; an `AllClear` event marks its `corroboration_nonce` resolved,
+`search` hides resolved nonces by default, and `merge` carries the resolved set
+across peers. Events themselves are kept on disk, so the record is preserved
+while the situation is removed from view.
+
+- Learn: `record` inserts into the resolved set on AllClear (second sequence
+  bump); `search` filters with `include_resolved || !resolved`; `merge`
+  propagates the resolved set. `include_resolved` accepts `"true"`/`"false"`
+  as well as a JSON boolean.
+
+Next: trace the mesh responder-side search pagination added in `ee0302a` and
+the per-identity responder-acknowledgment rate limit added in `9a7b45e`.
