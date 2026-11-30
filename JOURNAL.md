@@ -3895,3 +3895,17 @@ events leave nothing. No submission was sent.
 Unknown: onion layer encryption and exit recovery.
 
 Next: trace `oag_mesh::onion`.
+
+## 2026-11-29 — finding 0312: onion layer cryptography
+
+All six source branches fetched successfully; heads unchanged. Examined
+identity-derived X25519 keys, layer wrapping, BLAKE3 key derivation, and
+ChaCha20-Poly1305 decryption.
+
+Learned: payload/submission layers are wrapped in reverse path order; each
+relay peels with its identity. No traffic-analysis or hidden-path guarantee is
+claimed. No layer was built.
+
+Unknown: base-to-mesh adapter details at the current head.
+
+Next: trace `MeshNodeAdapter`.
