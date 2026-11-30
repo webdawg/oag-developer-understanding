@@ -4106,3 +4106,15 @@ rebuild. No database query was run.
 Unknown: search suppression storage and reversal.
 
 Next: trace `search_suppressions`.
+
+## 2026-11-29 — finding 0328: MCP read surface shapes
+
+All six source branches fetched successfully; heads unchanged. Examined MCP
+search/resolve/node/subgraph tools against REST handlers.
+
+Learned: MCP and REST read shapes mostly match; MCP resolve omits canonical_uri
+while search gained cursor/offset output. No tool call was run.
+
+Unknown: MCP session behavior and graph_crawl permission boundary.
+
+Next: trace `oag_mcp::transport` and `graph_crawl`.
