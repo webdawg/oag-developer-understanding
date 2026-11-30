@@ -4263,6 +4263,21 @@ All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
   responder-acknowledgment limiter runs after verification so an invalid
   signature never consumes a token.
 
-Next: trace the mesh distributed route search (spec/13) at
-`6e79eb0`/`f9e7f71` and the one-hop onion relay (spec/15) at `286c5a6`,
-`0b21f3c` (already covered in 0330-0331).
+## 2026-11-29 — finding 0339: mesh distributed route search
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with `9f5d89e9` (44-commit jump): `find_route_across_mesh`
+(finding `6e79eb0`) extends peer-local pathfinding across the mesh. Local
+`MeshTree::shortest_path` is the free first check; if that fails, the query
+fan-outs to every configured peer not already asked, in parallel, with
+`remaining_hops - 1` and a per-child budget. A direct edge (length <= 2) aborts
+all siblings immediately. Local-first plus global-shortest-denied is the
+headline invariant.
+
+- Learn: `search_for_route` checks local tree, then fans out to the
+  `link_quality.ordered()` peers, spending one budget unit per outbound
+  request and dividing the remainder among children. Local-first check means
+  no network is used at all when the local view is sufficient.
+
+Next: trace the mesh onion-layer cryptography and responder acknowledgements
+(forms of mesh transport).
