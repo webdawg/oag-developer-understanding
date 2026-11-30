@@ -3935,3 +3935,17 @@ daemon was run.
 Unknown: post-bind startup mirror sharing and budget.
 
 Next: trace `mirror_existing_shared`.
+
+## 2026-11-29 — finding 0315: shared startup mirror detail
+
+All six source branches fetched successfully; heads unchanged. Examined
+post-bind call, shared snapshot, deadline, offer_shared short locks, and timeout
+outcomes.
+
+Learned: each offer takes the lock only to check state and record results; the
+add runs under remaining budget and failures do not abort. Finding 0154 already
+covers the same mechanism; this adds per-item detail. No add was run.
+
+Unknown: mirror outcome recording and CID sidecar reload.
+
+Next: trace `record_mirror` and CID sidecars.
