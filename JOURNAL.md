@@ -3909,3 +3909,16 @@ claimed. No layer was built.
 Unknown: base-to-mesh adapter details at the current head.
 
 Next: trace `MeshNodeAdapter`.
+
+## 2026-11-29 — finding 0313: mesh base-node adapter
+
+All six source branches fetched successfully; heads unchanged. Examined identity
+sharing, base peer reads, address conversion, and mesh-only writes.
+
+Learned: the adapter reads base identity/peer state, prepends http:// where
+needed, and writes only mesh snapshots under <data-dir>/mesh/. No adapter load
+or save was run.
+
+Unknown: next largest gap in listend/collisions/imagination.
+
+Next: re-fetch and choose from journal/revision table.
