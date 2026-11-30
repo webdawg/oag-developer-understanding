@@ -4250,5 +4250,19 @@ while the situation is removed from view.
   propagates the resolved set. `include_resolved` accepts `"true"`/`"false"`
   as well as a JSON boolean.
 
-Next: trace the mesh responder-side search pagination added in `ee0302a` and
-the per-identity responder-acknowledgment rate limit added in `9a7b45e`.
+## 2026-11-29 — finding 0338: mesh responder search pagination and ack rate limit
+
+All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
+`oag-mesh` `45f9fa8a` with the pre-limit state: `GET
+/oag-mesh/v1/anonymous-event/search` paginates with `limit`/`offset` (default
+100, clamp 1000, returns `total`); `POST
+/oag-mesh/v1/responder-acknowledgment` caps acknowledgments per `PeerId` at
+60 per 60 seconds via a node-wide `RateLimiter` keyed by peer id.
+
+- Learn: search applies offset after limit and clamps limit to 1000; the
+  responder-acknowledgment limiter runs after verification so an invalid
+  signature never consumes a token.
+
+Next: trace the mesh distributed route search (spec/13) at
+`6e79eb0`/`f9e7f71` and the one-hop onion relay (spec/15) at `286c5a6`,
+`0b21f3c` (already covered in 0330-0331).
