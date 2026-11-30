@@ -4068,3 +4068,16 @@ fetch was sent.
 Unknown: remaining datapad/socket seams at the current head.
 
 Next: re-fetch and choose from journal/revision table.
+
+## 2026-11-29 — finding 0325: imagination TCP frame and serve bounds
+
+All six source branches fetched successfully; heads unchanged. Examined the
+tagged Message enum, 4-byte framing, 16 MiB cap, accept semaphore, timeouts,
+and unanswered-request fallback.
+
+Learned: TCP carries one bounded JSON exchange per connection; upstream failure
+returns the request unanswered instead of hanging. No listener was run.
+
+Unknown: UDP datagram carrier behavior.
+
+Next: trace `UdpTransport` and `serve_udp_on`.
