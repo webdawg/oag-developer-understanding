@@ -3974,3 +3974,17 @@ sent.
 Unknown: re-fetch and choose the next gap, or stop at this clean checkpoint.
 
 Next: re-fetch all branches and review the journal/revision table.
+
+## 2026-11-29 — finding 0318: domain-separated SimHash
+
+All six source branches fetched successfully; heads unchanged. Closed finding
+0149's next question by examining `simhash_with_domain`, `dual_hash.rs`, and the
+recorded EXP-026 conclusion.
+
+Learned: domain-separated hashing is a public pure primitive and a reproducible
+experiment, not a built multi-hash index. The source repo records a negative
+memory-for-recall trade. No experiment was run.
+
+Unknown: what the aberration module measures beyond its separation boundary.
+
+Next: trace `oag_collisions::aberration`.

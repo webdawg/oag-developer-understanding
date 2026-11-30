@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0317`.
+2. [findings/](findings/) — mechanism findings `0001` through `0318`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -113,8 +113,8 @@ integration.
   strict HTTP request framing, HEAD/range/ETag reads, bounded IPFS audio GET,
   Unix path binding, and
   process lifecycle; collisions prefix behavior, bounded tokenization,
-  multi-probe recall, multi-strategy experiments, and the separated
-  aberration experiment.
+  multi-probe recall, domain-separated primitive without a built dual index,
+  multi-strategy experiments, and the separated aberration experiment.
 - Data Roads proposal boundaries and unresolved requirements.
 
 No target tests or services were executed. Coverage is not complete.
