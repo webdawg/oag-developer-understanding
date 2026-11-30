@@ -4093,3 +4093,16 @@ is ignored and no hop quality is recorded. No socket was opened.
 Unknown: re-fetch and choose from journal/revision table.
 
 Next: re-fetch all branches and review the next gap.
+
+## 2026-11-29 — finding 0327: tensor and gravity storage
+
+All six source branches fetched successfully; heads unchanged. Examined pad
+encoding/upsert, gravity insert-if-missing, and rebuild exclusion.
+
+Learned: tensor pad vectors are little-endian f32 blobs and are overwritten;
+gravity levels are stored as f64 and never replaced. Neither is wiped by
+rebuild. No database query was run.
+
+Unknown: search suppression storage and reversal.
+
+Next: trace `search_suppressions`.
