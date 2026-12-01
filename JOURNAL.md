@@ -114,3 +114,37 @@ that finding 0346 records from the later commit `f6b7430`.
 
 None remains in the open-agent-graph `Log:` series for this restart-
 verification topic. The next gap, if any, is in a different repository.
+
+## 2026-11-30 — finding 0348: anti-entropy pull loop ordered by observed deliverability
+
+The mesh repository's `sync_with_all_peers` is a sequential loop over all
+configured peers. The order it pulls in decides whether live peers' data
+arrives before dead peers' timeouts are paid. With configuration order, a
+black-holed peer is waited out with a full timeout before any live peer is
+reached. The fix orders peers by the link-quality ledger first, while
+pulling every configured peer exactly as before.
+
+The test is a control experiment: same hanging peer, same live peer, same
+client, only the ledger's opinion differs. Without history, live data does
+not arrive while the hanging peer blocks. With history, it does within a
+second, while the hanging peer is still blocking.
+
+This finding documents a mechanism that had no prior finding in the mesh
+repository's 55 commits at `45f9fa8`.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
+## Next investigation
+
+The next undocumented mesh mechanism is `cb05d26` (`Skip the five-store
+fallback for an unreachable peer`). It is the next gap in the mesh
+repository.
