@@ -175,3 +175,29 @@ documented (findings 0330-0349).
 None remains in the mesh repository. The next gap, if any, is in a
 different repository. All six repositories are at their latest commits and
 all mechanisms are documented.
+
+## 2026-11-30 — finding 0350: CollisionIndex inference index for collision-based inference
+
+The `CollisionIndex` in `crates/oag-collisions/src/lib.rs` is the inference
+engine of the `oag-collisions` layer. It stores items under every prefix of
+their SimHash, so a query can collide partially with everything already
+indexed and the longest shared prefix ranks the result.
+
+- An index is created with a capacity and a prefix-level count
+- Each item is hashed by `simhash_weighted` over its tokenizer units
+- The item is stored under every prefix of that hash in the `buckets` map
+- A query hashes its tokens the same way and collects the longest shared
+  prefix per item
+- Items sharing fewer than `MIN_COLLISION_BITS` are omitted as
+  indistinguishable from chance
+- `enforce_capacity` evicts the oldest items when the index exceeds
+  `max_items`, keeping memory bounded at `O(items * prefix_levels)`
+
+This finding documents the whole index as one mechanism. Earlier findings
+(0061, 0149, 0150) covered parts: the ranking filter, the unit-count bound,
+and the multi-probe shortcut.
+
+## Next investigation
+
+None remains in the collisions repository. All six repositories are at
+their latest commits and all mechanisms are documented.
