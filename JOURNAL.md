@@ -89,8 +89,28 @@ time.
 | oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
 | data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
 
+## 2026-11-30 — finding 0347: CI service job restart-verification earlier entry
+
+The earlier `Log:` entry `e3b8e2ab8df7fdf07182da0eef5839e24309bd92`
+(records: CI proves the restart, not just the start) already documented the
+restart-verification method: 90 unit + 87 end-to-end tests, capture a hash,
+stop, start, compare with cmp. This is the same mechanism as finding 0346
+but the earlier, simpler version — it lacks the `/ping`-readiness loop,
+the expanded CI step description, and the `Remaining defects` section
+that finding 0346 records from the later commit `f6b7430`.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
 ## Next investigation
 
-Commit `e3b8e2a` (`Records: CI proves the restart, not just the start`)
-records the same method with slightly different test counts. It is the
-next undocumented `Log:` entry in the open-agent-graph repository.
+None remains in the open-agent-graph `Log:` series for this restart-
+verification topic. The next gap, if any, is in a different repository.
