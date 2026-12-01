@@ -42,8 +42,26 @@ finding 0344 is the first new finding, closing the open-agent-graph gap.
 | oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
 | data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
 
+## 2026-11-30 — finding 0345: release gate prunes cargo-in-use generations only
+
+The open-agent-graph repository’s release gate is wired through `scripts/rustc-wrapper.sh` (cargo `rustc-wrapper` hook). The wrapper finds the cargo process by walking the `PPID` chain, reads its start time from `/proc/<cargo_pid>`, and passes that time as `--protect-after` to `prune-target.py`. The pruner skips any generation at or after that time, so the current build’s fingerprint directories cannot be deleted mid-build.
+
+Evidence for the release gate was load‑dependent (a port had to be taken between `reserve` and `bind`). Commit `7b80c07` (`Log: the release gate re-checked on a busy machine`) recorded the full three‑round verification: 3 × (full debug cargo test → check.sh `--release`, fingerprints cleared between halves), 180 tests per round, all green. The commit changed only `ENGINEERING_LOG.md`; no source code changed.
+
+This finding documents that mechanism for the first time.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
 ## Next investigation
 
-Commit `7b80c07` (`Log: the release gate re-checked on a busy machine`) documents
-the pruner-race release gate re-run under load. It is the next undocumented
-mechanism in the open-agent-graph repository.
+Commit `f6b7430` (`Log: CI proves the restart, not just the start`) documents the CI service job's
+restart-verification method. It is the next undocumented mechanism in the open-agent-graph repository.
