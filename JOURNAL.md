@@ -61,7 +61,36 @@ This finding documents that mechanism for the first time.
 | oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
 | data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
 
+## 2026-11-30 — finding 0346: CI service job restart-verification method
+
+The CI `check-service` job now proves the daemon's self-claimed restart
+resilience, not just startup. The job installs the shipped systemd unit,
+starts it, fetches `/ping` and `/`, runs `push_pull` over TCP and UDP, then
+captures a hash from the running unit, stops the unit, starts it again,
+fetches the same hash, and compares with `cmp`.
+
+The readiness loop waits on `/ping` rather than sleeping, so a slow start
+fails instead of racing the fetch. Locally verified against a real
+user-level systemd unit with a persistent store. Test counts: 90 unit +
+87 end-to-end = 177, all green; 96 + 91 = 187 with `--features reticulum`.
+
+Commit `f6b7430` changed only `ENGINEERING_LOG.md` (38 insertions); no
+source code changed. Finding 0346 documents this mechanism for the first
+time.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
 ## Next investigation
 
-Commit `f6b7430` (`Log: CI proves the restart, not just the start`) documents the CI service job's
-restart-verification method. It is the next undocumented mechanism in the open-agent-graph repository.
+Commit `e3b8e2a` (`Records: CI proves the restart, not just the start`)
+records the same method with slightly different test counts. It is the
+next undocumented `Log:` entry in the open-agent-graph repository.
