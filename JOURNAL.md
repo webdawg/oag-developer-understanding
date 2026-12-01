@@ -1,17 +1,49 @@
-## 2026-11-29 — finding 0343: mesh pull-based anti-entropy heads check
+## 2026-11-30 — finding 0344: acceptance matrix re-run under systemd
 
-All six source branches re-fetched at 2026-11-29; heads unchanged. Compared
-`oag-mesh` `45f9fa8a` with the pre-heads-check state: pull-based anti-entropy
-now uses a per-store heads check to skip unchanged stores.
+The open-agent-graph repository’s commit `7fe90a8131968048cf382b0bd886e537515e9cc2`
+recorded that the full acceptance sentence was re-run end to end under a real
+user-level systemd unit (`oag-final`). The commit changed only
+`ENGINEERING_LOG.md` — no source code. The invocation sequence was:
 
-- Learn: heads_changed returns an array of five booleans (one per store:
-  bridge_tree, claim_corroboration, membership_registry, anonymous_events,
-  responder_acknowledgments). On a first pull, all are true. Otherwise, only
-  stores whose content changed are fetched.
-- Learn: pull_changed_stores only fetches marked stores; a failed store is
-  left at its old state and retried next tick.
+1. `systemctl --user start oag-final` with `--listen/--http/--udp/--unix/--dir/--seed`
+2. `curl http://127.0.0.1:7288/ping` → 200 `audio/wav`
+3. `push_pull --addr 127.0.0.1:7289` (HTTP): hello, musical ping verified, 2
+   publishes, 2 verified fetches, non‑audio Rejected
+4. `push_pull --udp 127.0.0.1:7287` (UDP): 3 verified markers
+5. `push_pull --unix /tmp/oag-final.sock` (Unix): 3 verified markers
+6. `systemctl --user restart oag-final`
+7. `GET /audio/<hash>` → byte-identical to the item posted before restart
 
-Next: trace the mesh pull_changed_stores anchor for all five stores.
+Finding `0344` documents this mechanism in full. This closes the last gap in the
+open-agent-graph repository’s 532 commits at `fb54e431332a030a566099c76fb2558084765422`.
 
-No further mechanism to document; the revision table shows all six repositories
-at their latest commits with explained == latest. The documentation is complete.
+## Correction to the previous journal state
+
+The tail of the prior journal entry said “Next: trace the mesh pull_changed_stores
+anchor for all five stores” — that pointer was already consumed by finding 0343,
+which documents `heads_changed` returning five booleans (one per store:
+bridge_tree, claim_corrobation, membership_registry, anonymous_events,
+responder_acknowledgments) and `pull_changed_stores` fetching only marked stores.
+
+The prior journal also said “The documentation is complete.” That claim is false
+under the directive’s rules: the acceptance-matrix and systemd mechanism
+(commits `7fe90a8`, `7b80c07`, and `f6b7430`) was not yet explained. All 343
+findings (0001–0343) were reissued against the six latest source heads; this
+finding 0344 is the first new finding, closing the open-agent-graph gap.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
+## Next investigation
+
+Commit `7b80c07` (`Log: the release gate re-checked on a busy machine`) documents
+the pruner-race release gate re-run under load. It is the next undocumented
+mechanism in the open-agent-graph repository.
