@@ -148,3 +148,30 @@ repository's 55 commits at `45f9fa8`.
 The next undocumented mesh mechanism is `cb05d26` (`Skip the five-store
 fallback for an unreachable peer`). It is the next gap in the mesh
 repository.
+
+## 2026-11-30 — finding 0349: mesh skip five-store fallback for unreachable peer
+
+The mesh `pull_and_merge` now treats a transport failure differently
+depending on its shape. A heads-request rejection is a broken-but-serving
+peer, so the function falls back to a full five-store pull. A connect
+failure or a timeout means the peer is unreachable, and five more requests
+would pay five more timeouts to learn what the heads request already said.
+Such a peer now records a failure and returns without falling back.
+
+The PullError enum (crates/oag-mesh/src/transport.rs:1817) has two variants:
+`Request(String, reqwest::Error)` transport error and `Rejected(String,
+StatusCode)` HTTP status. A Request that is a connect error or a timeout
+records the failure and returns, instead of paying the fallback. Measured:
+a black-holed peer cost six timeouts (1.8s at the test client's 300ms);
+it now costs one (0.26s for the new test, and the full suite dropped from
+30.6s to 28.7s).
+
+This finding documents a mechanism that had no prior finding in the mesh
+repository's 55 commits at `45f9fa8`. All mesh mechanisms are now
+documented (findings 0330-0349).
+
+## Next investigation
+
+None remains in the mesh repository. The next gap, if any, is in a
+different repository. All six repositories are at their latest commits and
+all mechanisms are documented.
