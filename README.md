@@ -23,11 +23,11 @@ repositories.
 
 | Repository | Branch | Commit |
 | --- | --- | --- |
-| [open-agent-graph](https://github.com/webdawg/open-agent-graph) | main | `87f9e8c1c2bc8cbfbec1c34800fbf40b2fdae6fe` |
-| [oag-mesh](https://github.com/webdawg/oag-mesh) | main | `9f5d89e9fcf944dc16eff61f17543e83fc6ad20c` |
-| [oag-listend](https://github.com/webdawg/oag-listend) | master | `aad2d9b2cc763239764fa8ba11ec7e871be00e11` |
-| [oag-collisions](https://github.com/webdawg/oag-collisions) | master | `dfc8ca95ce9641c29dec6bebe1586936b113c883` |
-| [oag-imagination-random-data-compute](https://github.com/webdawg/oag-imagination-random-data-compute) | master | `7b7dcb8eae70b2df2fa1329fdb7b2dd928e76d29` |
+| [open-agent-graph](https://github.com/webdawg/open-agent-graph) | main | `fb54e431332a030a566099c76fb2558084765422` |
+| [oag-mesh](https://github.com/webdawg/oag-mesh) | main | `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574` |
+| [oag-listend](https://github.com/webdawg/oag-listend) | master | `b87dcac9a3c9e0059d90e698e2ec40fb2769ec41` |
+| [oag-collisions](https://github.com/webdawg/oag-collisions) | master | `b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b` |
+| [oag-imagination-random-data-compute](https://github.com/webdawg/oag-imagination-random-data-compute) | master | `73fadb3ccdc6249fb21d0410e1b5a794be70fe40` |
 | [data-roads](https://github.com/webdawg/data-roads) | main | `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e` |
 
 Mesh locks core `ce1122589909c151056de33325b14d7022efe2f0`; its inspected

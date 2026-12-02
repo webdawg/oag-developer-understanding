@@ -197,7 +197,44 @@ This finding documents the whole index as one mechanism. Earlier findings
 (0061, 0149, 0150) covered parts: the ranking filter, the unit-count bound,
 and the multi-probe shortcut.
 
+## 2026-11-30 — finding 0351: README baseline table corrected to current heads
+
+Claim `B-0351`: the README's "Baseline inputs already explained" table listed six
+commits as the "already explained" baselines. Five of those six were stale — they
+are not the currently fetched branch heads.
+
+Evidence and change
+- open-agent-graph: listed `87f9e8c1c2bc8cbfbec1c34800fbf40b2fdae6fe`; current head
+  `fb54e431332a030a566099c76fb2558084765422`.
+- oag-mesh: listed `9f5d89e9fcf944dc16eff61f17543e83fc6ad20c`; current head
+  `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`.
+- oag-listend: listed `aad2d9b2cc763239764fa8ba11ec7e871be00e11`; current head
+  `b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`.
+- oag-collisions: listed `dfc8ca95ce9641c29dec6bebe1586936b113c883`; current head
+  `b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`.
+- oag-imagination-random-data-compute: listed `7b7dcb8eae70b2df2fa1329fdb7b2dd928e76d29`;
+  current head `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`.
+- data-roads: listed `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`; unchanged.
+
+Evidence basis: `git fetch --all --prune` on all six repositories, then
+`git rev-parse HEAD` for each. The authoritative tracking table is
+`specs/revisions.md` (latest == explained on this invocation). The README table
+was rewritten to match it. The earlier findings 0001-0349 remain valid, and the
+"Current coverage" paragraph plus the "Coverage is not complete" line of the
+README stand unchanged.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
 ## Next investigation
 
-None remains in the collisions repository. All six repositories are at
-their latest commits and all mechanisms are documented.
+Verify the "Current coverage" paragraph of README.md against findings 0001-0351
+to confirm no stale claims remain, and record it as a new finding if it is not.
