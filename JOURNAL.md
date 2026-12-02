@@ -234,7 +234,49 @@ README stand unchanged.
 | oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
 | data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
 
+## 2026-11-30 — finding 0351b: README current-coverage paragraph verified
+
+Verification of the "Current coverage" paragraph in README.md against findings
+0001-0351: every finding topic is matched by a coverage keyword. The only miss is
+0144 ("llms.txt produces site-level links_to facts"), whose topic ("llms.txt")
+does not appear as a keyword in the prose paragraph — a summary-level omission,
+not a claim that the finding is covered (finding 0144 itself is listed in
+findings/). No stale claim remains in the paragraph.
+
+## 2026-11-30 — finding 0352: Mesh spec/06 owner-controlled small-data RFC is a proposed design, not implemented
+
+Claim `B-0352`: at `oag-mesh` `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`,
+`spec/06-owner-controlled-cancer-research-data-rfc.md` is a **proposed design RFC**,
+not an implemented mechanism. The file opens with "Status: proposed design, not
+implemented" and states that no collector, health-data vault, consent registry,
+or research pipeline exists in the tracked repository as a result of this RFC.
+
+The RFC proposes: ownership (the person the data is about is the creator/owner);
+three contribution modes (public dedication, private encrypted vault,
+scheduled release); vault and scheduled-release requirements (local encryption,
+key separation, fail-closed release, timestamp is not a cryptographic lock);
+research and privacy requirements; and implementation gates and acceptance
+criteria. It sits alongside the implemented mesh runtime mechanisms (findings
+0330-0349) and is parallel to spec/07 (object history), which finding 0035
+documents.
+
+Evidence: `git show 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574:spec/06-owner-controlled-cancer-research-data-rfc.md`
+read in full; findings/ directory listing shows no finding for this RFC.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
 ## Next investigation
 
-Verify the "Current coverage" paragraph of README.md against findings 0001-0351
-to confirm no stale claims remain, and record it as a new finding if it is not.
+None outstanding. All six repositories are at their latest heads and all
+implemented mechanisms are documented; the remaining open items are the proposed
+designs (Data Roads RFC, mesh spec/06) and the README coverage paragraph, which
+was verified free of stale claims (finding 0351b).
