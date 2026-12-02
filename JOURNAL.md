@@ -276,7 +276,4 @@ read in full; findings/ directory listing shows no finding for this RFC.
 
 ## Next investigation
 
-None outstanding. All six repositories are at their latest heads and all
-implemented mechanisms are documented; the remaining open items are the proposed
-designs (Data Roads RFC, mesh spec/06) and the README coverage paragraph, which
-was verified free of stale claims (finding 0351b).
+Correction (2026-11-30): finding 0352 documents `oag-mesh/spec/06-owner-controlled-cancer-research-data-rfc.md` as a proposed design, so that proposed design is no longer open. The Data Roads RFC remains documented as a proposal across findings 0033, 0034, 0157. The README coverage paragraph is verified free of stale claims (finding 0351b). No unresolved mechanism or proposed design remains outstanding.
