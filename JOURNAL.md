@@ -2924,3 +2924,84 @@ should be joined into the evidence read response, and whether
 title/excerpt. The suppression visibility edge and the
 already-NULL-text tombstone are the remaining policy questions; the
 evidence-FTS intended-use remains the separate Unknown.
+
+## 2026-12-07 — finding 0386: redaction/suppression authorization and visibility matrix
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0386 closes the journal’s authorization-boundary follow-up.
+The primitive is the `Permission` enum (GraphRead/GraphAssert/
+GraphVerify/GraphRetractOwn/GraphCrawl/Admin), `AuthContext::require`
+(accepts the named permission or Admin), `authenticate` (BLAKE3-hash
+the raw key, active `actor_keys` row, permissions),
+`authenticate_read` (GraphRead), and the human `?key=`
+`authenticate_query` (GraphRead). API/MCP redaction handlers/tools use
+`authenticate` plus the service Admin check; evidence/actor/search
+reads use `authenticate_read`/graph:read. The human UI has no
+redaction actions; the `/ui/*` pages are graph:read via `?key=`.
+The CLI redactions use `cli_admin_auth` (synthetic
+`oag-cli:local-operator`, Admin, never persisted/looked up); CLI reads
+use local filesystem trust and no bearer key. API/MCP use real
+bearer keys. The CLI evidence/actor redactions require `--force` in
+addition to the synthetic Admin; suppression does not; the API/MCP
+redactions have no `--force`. `--force` is a muscle-memory guard;
+Admin is the security boundary. The evidence/actor read paths do not
+join `redactions`/`actor_identity_uri_redactions`: the evidence shows
+NULL title/excerpt, the actor shows NULL identity_uri, and neither
+shows a tombstone or reason; only the Admin `redact list`/`GET
+/api/v1/redactions`/`graph_list_redactions` shows the tombstones and
+reasons. The `redact list` combines evidence tombstones, suppressed
+nodes, and actor tombstones. Suppression is Admin to set/unset/list
+and is applied only in the keyword search `NOT IN`; evidence/actor
+reads do not check it. The actor redaction blanks only
+`identity_uri`, leaves public_key/name/actor_type, and is
+reapplied by rebuild like evidence redaction (0375). The
+already-NULL-text edge applies to both: the update affects the row
+and inserts a tombstone even if the field was already NULL, and the
+read path still shows NULL with no flag. The redactions/actor
+redactions/suppression are local-only, not events; the original
+content remains in the event log/other peers/backups. The
+`redact_evidence`/actor redaction repeat/unknown errors are
+Admin-only; the read paths do not expose them. The evidence-FTS
+no-query boundary stands.
+
+Labels: the Permission/AuthContext/auth primitives, the Admin/graph:read
+checks, the synthetic CLI admin/local read trust, the matrix,
+the no-join/no-flag evidence/actor read behavior, the keyword-only
+suppression, the `--force`/Admin distinction, the already-NULL-text
+tombstone edge, and the local-only tombstones are Implemented; the
+spec/17 redaction scope, docs/api permissions, and the test claims
+are Documented intent; the read-only indistinguishability, the
+401/403 matrix, the synthetic-admin non-persistence, and the
+already-NULL-text tombstone insertion are Inferred; whether
+read-only callers should see a redacted flag/status without the
+reason, whether reads should filter redacted rows, whether
+suppression should hide evidence/actor reads, whether API/MCP should
+have `--force`/warnings, whether the CLI synthetic admin is the
+intended local-trust model, whether the human UI should expose
+redaction status, and whether the redactions-list reason should ever
+be non-Admin are Unknown. No target test, server, migration, or
+client was run. README/PROGRESS now cover findings `0001`–`0386`;
+PROGRESS names 0386. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the actor-specific redaction read/assurance
+parity — `GraphService::redact_actor_identity_uri`,
+`actors::redact_identity_uri`,
+`actor_identity_uri_redactions`, `get_actor`,
+`list_actor_redactions`, the API/MCP/CLI actor redaction tools, and
+the `redact list` composition — to document whether the actor read
+path joins the tombstone (it does not), how the post-redaction
+`identity_assurance_score` change is exposed, and whether the
+`redact list` composition is complete for actor redactions. The
+evidence-specific visibility matrix is 0385; the actor parity and
+assurance effect are the remaining follow-up; the evidence-FTS
+intended-use remains the separate Unknown.

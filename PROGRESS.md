@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0385` exist. The latest work documented the
+Findings `0001`–`0386` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -98,7 +98,12 @@ answer (0377), and the embedding cache/recompute path: node-text
   title/excerpt indistinguishable from never-textual evidence, the Admin vs graph:read
   authorization asymmetry, the already-NULL-text tombstone edge, search-only
   suppression that does not hide evidence reads, and the evidence-FTS no-query
-  boundary (0385). `JOURNAL.md` is the authoritative append-only record; this file is a
+  boundary (0385), plus the redaction/suppression authorization/visibility matrix: the
+  Permission/AuthContext/auth primitives, Admin mutation/list vs graph:read
+  evidence/actor/search, the evidence/actor read no-tombstone/no-flag responses, the
+  search-only suppression, the CLI synthetic/local vs API/MCP real bearer distinction,
+  `--force` vs Admin, the combined redact list, the actor identity_uri parity, and the
+  remaining policy Unknowns (0386). `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

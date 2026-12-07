@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0385`.
+2. [findings/](findings/) — mechanism findings `0001` through `0386`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -85,7 +85,10 @@ integration.
   `redactions` tombstone keyed by the evidence event id, no join/redacted flag in
   evidence reads, NULL-text indistinguishability from never-textual evidence,
   search-only suppression that does not hide evidence reads, and the
-  already-NULL-text tombstone edge), CLI synthetic admin, migrate force gates, identity
+  already-NULL-text tombstone edge), the redaction/suppression authorization/visibility
+  matrix (Admin mutation/list vs graph:read evidence/actor/search; no tombstone join or
+  reason in read responses; suppression keyword-only; CLI synthetic/local vs API/MCP real
+  bearer keys; `--force` vs Admin), CLI synthetic admin, migrate force gates, identity
   backup/restore,
   tensor and gravity storage/views, and durable operator interventions,
   subgraph limits and ordering, node and assertion JSON views, node-source
