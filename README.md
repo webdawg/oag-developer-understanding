@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0410`.
+2. [findings/](findings/) — mechanism findings `0001` through `0411`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -436,6 +436,22 @@ integration.
   concurrency not total tasks, and there is no outer gather timeout.
   `gather_file` is the `TcpTransport` wrapper. Source inspection only; no
   gather/transport/node/test was run.
+- The separate Reticulum adapter: `oag-imagination-reticulum` derives a
+  Reticulum identity from a seed string, connects a `TcpClient` to an
+  uplink, and holds an announce receiver; sends serialize, wait for the
+  destination announce (30s), link activation (15s), frame JSON + 4-byte
+  length (8 MiB max) in 1400-byte chunks, and wait up to 15s for a
+  reassembled reply; `ReticulumCarrier::send` maps every error to `None`
+  and `Transport::send` maps that to a generic `TimedOut` io error.
+  `serve`/`serve_on` announce every 5s, keep a per-link `Reassembler`, and
+  answer only `Message::Request` by locking the engine, calling
+  `engine.handle` in place, and sending the mutated request back; they do
+  not forward `RouteTo`, relay, gather, or persist. `local_address(seed)`
+  recomputes the identity because the transport does not store the seed; a
+  different seed yields a different address. The loopback test (real link,
+  no graph/TCP engine carrier/public network) and the test-only TCP
+  `integration.rs` (real oag DB, NodeAdapter, 3-node chain) are inspected,
+  not executed. Source inspection only; no Reticulum/engine/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

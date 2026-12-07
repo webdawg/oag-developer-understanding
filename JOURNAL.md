@@ -4784,3 +4784,104 @@ full gather is closed; the next mechanism is the Reticulum adapter or the
 production composition.
 
 SCORE: -1010
+
+## 2026-12-07 — finding 0411: the Reticulum adapter and test-only composition
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0411 adds
+`findings/0411-reticulum-adapter-and-test-composition.md` and records:
+
+- The separate `oag-imagination-reticulum` crate implements the imagination
+  layer's `ReticulumCarrier` and `Transport` seams on the `reticulum` crate.
+  `ReticulumTransport::connect(uplink_tcp, identity_seed)` derives a
+  `PrivateIdentity` from the seed, spawns a `TcpClient` on the uplink, and
+  holds a long-lived announce receiver; it does not dial the destination or
+  wait for an announce. `local_address(seed)` recomputes the identity from
+  the supplied seed because the transport does not store the seed or a copy
+  for that purpose; a different seed yields a different address. The crate
+  is separate so the imagination layer keeps no `reticulum` dependency.
+- Framing: 4-byte big-endian length + JSON, 8 MiB maximum, 1400-byte
+  chunks; `encode_message`/`decode_message` check the body length, the
+  declared length, the payload length, and JSON; `Reassembler` accumulates
+  chunks per link (server) or per request (client), returns `Ok(None)` while
+  incomplete, `Err(DeclaredTooLarge)` over 8 MiB, and `Ok(Some(frame))`
+  when complete, draining exactly the frame.
+- Client: `request` acquires a send lock, parses the destination, waits for
+  the destination announce (30s default), opens a link, waits for activation
+  (15s), chunks the encoded message, builds and sends one packet per chunk
+  (ignoring `send_packet` results), then waits up to 15s for a reassembled
+  reply, returning `LinkClosed` on close, `ReplyTimeout` on elapsed, and
+  `ReticulumError::Framing` (via `From<FramingError>`) for reply framing/JSON
+  errors. The outer timeout maps only elapsed time to `ReplyTimeout`.
+  `ReticulumCarrier::send` maps every error to `None`; `Transport::send`
+  maps `None` to a generic `TimedOut` io error "reticulum send failed". No
+  retry, per-chunk acknowledgment, application-level relay, or durable queue.
+- Server: `serve` creates the identity/transport, spawns a `TcpServer` on the
+  Reticulum TCP interface, adds the (`oag-imagination`, `engine`) destination,
+  and calls `serve_on`. `serve_on` logs, spawns a detached announcer that
+  sends an announce every 5 seconds (ignoring the send result), keeps a
+  `HashMap<link, Reassembler>`, and loops: lagged events warn and continue
+  without resync; closed in-link stream returns
+  `Err(Serve("link events closed"))`; Activated inserts a reassembler,
+  Closed removes it; Data pushes into the link reassembler, a framing error
+  drops the reassembler and continues, a complete frame is decoded, and only
+  `Message::Request` is handled by locking the engine, calling
+  `engine.handle(&mut request, resolver)` in place, discarding the return
+  value, and sending the mutated request back in 1400-byte chunks. Non-
+  `Request` messages are ignored; a `RouteTo` is not forwarded. Reply encode
+  failure sends nothing; a reply packet build failure warns and breaks the
+  chunk loop (partial reply possible); `send_packet` results are not
+  checked. The server has no forwarding, gather coordination, or
+  persistence.
+- The loopback tests (`tests/loopback.rs:1-123`) cover one request over a
+  real Reticulum link with a local resolver and no neighbors, an unknown
+  destination failing softly within its announce wait, and a bad address
+  returning `None`; they are source-inspected, not executed. The separate
+  `oag-imagination/src/integration.rs` is test-only (`#[cfg(test)] mod
+  tests` at line 8), uses TCP `serve_on`/`send`, a real oag DB,
+  `NodeAdapter::load`, and a three-node chain (`:29-139`); it is not the
+  Reticulum path and is not run.
+- Labels: Implemented for the identity/framing/reassembly/waits/send lock/
+  carrier mappings/server announce loop/per-link reassemblers/request-only
+  handling/in-place engine call/reply chunking/no forwarding; Documented
+  intent/recorded results for the comments about packet capacity, seed
+  stability, serialization, 5-second announcements, and the loopback test's
+  no-graph/no-TCP-engine/public-network claims, plus the source tests'
+  expectations; Inferred for `local_address` needing the same seed, a
+  different seed yielding a different address, the request-only boundary
+  meaning no multi-hop route here, lag/malformed buffer effects, ignored
+  `send_packet` producing partial replies/timeouts, and the
+  `parse_address` slash tolerance being delegated to the library; Unknown for
+  whether `AddressHash::new_from_hex_string` accepts slashes, whether seed
+  stability is enforced, future `RouteTo` forwarding, whether ignored
+  `send_packet` results are intentional, whether a per-message deadline
+  beyond the three waits is intended, and whether a shutdown path for the
+  announcer loop/reassembler map is needed. No Reticulum network, engine,
+  test, server, or client was run. The loopback and integration tests are
+  inspected, not executed.
+
+Change since 0410: no source head moved; 0411 documents the
+`oag-imagination-reticulum` adapter named by 0410's next investigation and
+does not supersede 0401-0410. The separate `integration.rs` is a test-only
+TCP composition; it does not supersede the Reticulum adapter or the TCP
+server findings. The `goal-check.sh` run after this journal entry was
+`SCORE: -1009`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the production wiring that composes `NodeAdapter::load`,
+the engine, the chosen carrier (TCP `serve_on`/`send` or the Reticulum
+`serve`/`ReticulumTransport`), and the resolver/identity setup — for example
+the binary/example entry points and any configuration selecting the seed,
+uplink/listen address, and resolver. The Reticulum adapter is closed; the
+next mechanism is the production composition or the TCP 3-node chain
+semantics in `integration.rs`.
+
+SCORE: -1009

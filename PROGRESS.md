@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0410` exist. The latest work documented the
+Findings `0001`–`0411` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -325,7 +325,22 @@ answer (0377), and the embedding cache/recompute path: node-text
   returns the local pad and the manifest selects), nodes are not
   deduplicated, the semaphore bounds concurrency not total tasks, and there
   is no outer gather timeout. `gather_file` is the `TcpTransport` wrapper.
-  Source inspection only; no gather/transport/node/test was run.
+  Source inspection only; no gather/transport/node/test was run. `0411`
+  documents the separate Reticulum adapter: `oag-imagination-reticulum`
+  derives a Reticulum identity from a seed string, connects a `TcpClient`
+  to an uplink, and holds an announce receiver; sends serialize, wait for
+  the destination announce (30s), link activation (15s), frame JSON +
+  4-byte length (8 MiB max) in 1400-byte chunks, and wait up to 15s for a
+  reassembled reply; `ReticulumCarrier::send` maps every error to `None`
+  and `Transport::send` maps that to a generic `TimedOut` io error.
+  `serve`/`serve_on` announce every 5s, keep a per-link `Reassembler`, and
+  answer only `Message::Request` by locking the engine, calling
+  `engine.handle` in place, and sending the mutated request back; they do
+  not forward `RouteTo`, relay, gather, or persist. `local_address(seed)`
+  recomputes the identity because the transport does not store the seed; a
+  different seed yields a different address. The loopback test and the
+  test-only TCP `integration.rs` are inspected, not executed. Source
+  inspection only; no Reticulum/engine/test was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
