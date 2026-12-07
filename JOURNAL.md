@@ -1635,3 +1635,97 @@ calls (`oag-storage/src/repo/{nodes,edges,assertions,actors}.rs`), to
 document insert/insert-if-missing behavior, foreign keys, and
 duplicate/actor-key edge cases; then the sync client's fetch/apply
 order and how it handles `IngestOutcome::Forked`.
+
+## 2026-12-07 — finding 0370: repo write functions behind the projector, duplicate matrix, and foreign-key/missing-actor edges
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0370` closes the repo write layer. The projector calls
+`oag-storage::repo` functions, not SQL. The split is deliberate:
+
+- `nodes::insert_if_missing`, `edges::insert_if_missing`, and
+  `actors::insert` use `INSERT OR IGNORE`; `node_aliases::insert_alias`
+  uses `INSERT OR IGNORE` on `(node_id, alias)`. A repeated
+  node/edge/actor/alias keeps the old row, does not update it, and
+  returns success. `NodeAlias` always writes `source_assertion: None`.
+  A repeated edge keeps the old `created_at`; a repeated actor keeps
+  the old name/type/key/URI; a repeated alias with a different
+  `alias_type` keeps the old row.
+- `assertions::insert`, `insert_evidence`, `insert_observation`,
+  `insert_dispute`, `insert_retraction`, and `insert_supersession` are
+  plain `INSERT` with an event-id primary key. A duplicate event id is
+  a hard primary-key failure; the caller's duplicate guard is the
+  normal protection. `set_status` is an unchecked `UPDATE`; the
+  projector checks the assertion first.
+- `actors::create_key` is a plain `INSERT` into `actor_keys` with
+  `key_hash` primary key. A duplicate key hash is a hard failure, not
+  a no-op and not a permission update; a re-add with the same key but
+  different permissions also fails. The projector filters unknown
+  permission strings with `Permission::parse(...).filter_map(...)`, so
+  unknown permissions are dropped before the insert; an all-unknown
+  permission list becomes `[]`. `actors::revoke_key` is a conditional
+  `UPDATE ... AND revoked_at IS NULL` returning a bool; the projector
+  ignores it, so an unknown/already-revoked key is a committed no-op.
+- `events::insert_event` is `INSERT OR IGNORE` on `event_id` and
+  `UNIQUE(origin_peer_id, sequence)`, returning whether a row was
+  inserted. The local commit treats false as `NotFound` and refuses;
+  the remote ingest ignores the boolean but pre-checks
+  `find_event_id_at(origin, sequence)` and returns `AlreadyKnown` or
+  records a fork. The pre-check is load-bearing because `INSERT OR
+  IGNORE` would silently skip a same-id/different-insert; the event id
+  is derived from the envelope and the pre-check covers the
+  origin/sequence cases. `advance_origin` is an upsert that writes
+  both the contiguous and seen sequence to the incoming sequence and
+  the new head; the ingest validates the chain before calling it.
+  `add_ref` is `INSERT OR IGNORE` on `(ref_type, ref_id, event_id)`.
+
+The schema (`0001_init.sql:7-164`) has the foreign keys the projector
+depends on: `nodes` for edges/aliases, `edges` and `actors` for
+assertions, `assertions` for evidence/observations/disputes/retractions/
+supersessions, and `actors` for observations/disputes/retractions/
+supersessions/actor keys. `open_pool` enables `foreign_keys = ON`
+(`pool.rs:13-29`). The projector auto-creates subject/object nodes
+and edges but never actors. It checks the assertion before
+evidence/observation/dispute/retract/supersede and the node before
+alias; it does **not** check the actor for any assertion/
+observation/dispute/retraction/supersession/actor-key row. An undeclared
+actor therefore fails the foreign key and rolls back the transaction.
+`VerifyAssertion` checks the assertion but not the observer actor;
+`AssertRelation` creates the edge but not the actor. This is the main
+cross-event ordering dependency: the actor declaration must already be
+present (or pre-created locally) before a dependent assertion. The
+projector also does not check that supersede's old and new assertions
+are distinct; the schema allows the same id, so that would insert a
+supersession and set the one assertion to Superseded.
+
+The finding also records the duplicate/no-op matrix, what is durable
+(node/edge/actor/alias duplicate no-op but the event still commits;
+duplicate assertion/key hard failure and rollback; unknown/already-
+revoked key revoke committed no-op; set_status/redaction zero-row
+no-op), what rolls back (FK or PK failure after some projector writes),
+and the labels: the SQL/FK/projector facts are `Implemented`; the
+missing-actor failure and the ingest ignored-insert boolean being safe
+in practice are `Inferred`; whether callers pre-create actors/keys,
+whether duplicate keys should be idempotent, whether the projector
+should check actor existence with a clearer error, and whether the
+OR IGNORE actor/edge/node masking is intentional are `Unknown`.
+
+README and PROGRESS now cover findings `0001`–`0370`; README's core
+bullet adds the repo write layer, duplicate no-ops/failures, and the
+missing-actor ordering dependency; PROGRESS names 0370. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the sync client's fetch/apply order and its
+handling of `IngestOutcome::Forked`, including whether it can present
+an assertion before the actor declaration that the foreign keys
+require; then the protocol/spec text on actor-key re-add and duplicate
+semantics, if one exists, to separate code behavior from intended
+policy.
