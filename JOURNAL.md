@@ -3641,3 +3641,75 @@ and the prefix-level API (`with_capacity_and_levels`, `prefix_levels`,
 resolution, and whether the answer depends on document length. The
 sensitivity-surface finding is 0395; the evidence-FTS intended use remains
 the separate Unknown from 0383.
+
+## 2026-12-07 — finding 0396: `ranking_tradeoff.rs`, prefix levels, and EXP-004
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0396 closes the journal's next investigation: the prefix-level
+trade-off. `ranking_tradeoff.rs` is example-only and multi-panel. Its
+primary panel is EXP-004: a 200-token base with graded variants, an index
+at 64/32/16/8 prefix levels, top-1 correctness, top ties, distinct bucket
+keys, and an entry ratio relative to 64 levels. The prefix API clamps
+levels to 1..=64; `entries_per_item` is the level count;
+`insert_units` inserts every level; `bucket_entries()` is the number of
+distinct `(length, prefix)` buckets, not `items * levels`.
+
+The example's corpus requests 60 documents and prints 0..=118 replacements,
+but `corpus_with_seed` caps at `words / 4 + 1` = 51 documents (50
+near-duplicates, up to 100 replacements) at 200 tokens. The record says 59
+variants and 2..118; the current example builds 51/0..100. The short
+document sweep also uses the cap: 60 tokens becomes 16 documents, 20
+becomes 6, and 8 becomes 3, not the same 60. This is a record/source
+mismatch, and it may affect the record's exact entry counts and top-1
+table.
+
+The recorded EXP-004 table is 64: 2570 entries/1.00x, 32: 995/0.39x,
+16: 269/0.10x, 8: 42/0.02x; 16 and 8 are top-1 correct but tied, while
+32 is the fewest without a tie. The second sweep: 200 tokens works at 32;
+60/20/8 have no working level count. The diagnostic reports 51 shared bits
+at 200, an unrelated 11-bit best hit at 60, and nothing above the 8-bit
+threshold at 20/8. The record concludes 32 is the measured sweet spot for
+long documents, short documents fail because the hash signal is noise, the
+default stays 64, and a deployment should measure its own corpus. The
+example's stdout was not executed; the record is labeled RUN, `4fcd431`.
+
+The same file contains later panels for the margin metric (EXP-012),
+margin in the resolvable band (EXP-013), stride-versus-window (EXP-016),
+false-negative rates (EXP-017), the absorption floor (EXP-019/020), and
+the optimal-budget sweep (EXP-020..022). They are separate experiments;
+this finding documents the prefix-level panel and API and cross-references
+the rest.
+
+Labels: the prefix API, corpus cap, first-table/length construction,
+distinct-bucket count, top-tie detection, and absence of a production
+caller are Implemented; the EXP-004 table/second sweep/diagnostic and the
+later-panel cross-references are Documented intent/recorded experiment
+results; the 51/100 cap being operative, the record/entry-count mismatch,
+and the short-document signal/noise interpretation are Inferred; whether
+the record's exact counts reproduce with the cap, whether 32 levels is safe
+outside the 200-token generator, and whether the later records still hold
+without rerunning are Unknown. No example, test, server, migration, or
+client was run.
+
+Change since 0395: collisions head unchanged; 0395 documented the
+sensitivity example and named `ranking_tradeoff.rs` as next. 0396 documents
+the prefix-level panel, the EXP-004 record, the corpus cap mismatch, and
+the later panels as a separate multi-panel harness. It does not supersede
+0151, 0318, 0392, 0393, 0394, or 0395. The `goal-check.sh` run after this
+journal entry was `SCORE: -1024`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the rest of `crates/oag-collisions/examples/ranking_tradeoff.rs`
+and the sampling tokenizers — the absorption floor and optimal-budget
+panels (EXP-019..022), the stride-versus-window panel (EXP-016), and the
+`WordsBudget` / `WordsShuffledBudget` / `WordsWindowBudget` sampling
+semantics. The prefix-level finding is 0396; the evidence-FTS intended use
+remains the separate Unknown from 0383.

@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0395`.
+2. [findings/](findings/) — mechanism findings `0001` through `0396`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -229,6 +229,13 @@ integration.
   (EXP-014) and stride-vs-shuffle (EXP-015) panels whose records show the
   unit-count constraint is bypassable by a fixed budget and the stride's
   structural step function; all recorded, not executed.
+- The oag-collisions prefix-level trade-off and EXP-004: `ranking_tradeoff.rs`
+  builds a 200-token corpus with 60 requested variants (capped by
+  `words/4+1` to 51 documents), indexes at 64/32/16/8 levels, and reports
+  top-1, top ties, distinct bucket keys, and entry ratios. The record shows
+  32 levels is the fewest without a tie (16/8 tied) while 60/20/8 tokens
+  have no working level count; the default stays 64. The same file contains
+  later panels for EXP-012/013/016/017/019-022; recorded, not executed.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

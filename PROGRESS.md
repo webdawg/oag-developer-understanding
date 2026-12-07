@@ -152,8 +152,15 @@ answer (0377), and the embedding cache/recompute path: node-text
   record concludes a ranking window, not a detection window. The same file's
   fixed-50-budget/budget-sweep (EXP-014) and stride-vs-shuffle (EXP-015) panels
   show the unit-count constraint is bypassable by a fixed budget and the stride's
-  structural step function. All recorded, not executed. `JOURNAL.md` is the
-  authoritative append-only record; this file is a short status only.
+  structural step function. All recorded, not executed. `0396` records the
+  prefix-level trade-off and EXP-004: `ranking_tradeoff.rs` builds a 200-token
+  corpus with 60 requested variants (capped by `words/4+1` to 51 documents),
+  indexes at 64/32/16/8 levels, and reports top-1, top ties, distinct bucket
+  keys, and entry ratios; the record shows 32 levels is the fewest without a
+  tie (16/8 tied) while 60/20/8 tokens have no working level count, and the
+  default stays 64. The same file contains later panels for EXP-012/013/016/
+  017/019-022; recorded, not executed. `JOURNAL.md` is the authoritative
+  append-only record; this file is a short status only.
 
 ## Decisions
 
