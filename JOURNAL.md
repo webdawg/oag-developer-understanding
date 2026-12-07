@@ -4321,3 +4321,78 @@ corpus changes about the 1-flip/2-flip far-end recall without treating the
 recorded example as an execution.
 
 SCORE: -1016
+
+## 2026-12-07 — finding 0405: datapad split, attach, gather, and reconstruct
+
+Fetch: all six source branches were fetched earlier in this invocation; no source
+head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0405 adds
+`findings/0405-datapad-split-gather-reconstruct.md` and records:
+
+- `DEFAULT_SHARD_COUNT` is 1,000. `split` rejects a zero count, computes
+  `len.div_ceil(count).max(1)`, chunks the data, pads with empty shards to
+  exactly `shard_count`, and returns a manifest with `file_id` = blake3 of the
+  whole file, `shard_size` = that ceiling, and default `pad-0..` pad IDs.
+  A short file gets empty tail shards (4 bytes/10 shards = 1-byte shards plus
+  six empty); a 0-byte file gets `shard_size` 1 and all-empty shards.
+  `split_to_pads` uses the supplied pad IDs in order and the supplied length
+  as the shard count. `attach` attaches a shard without validating the index
+  or pad ID.
+- `gather` builds a `pad_id` -> `DataPad` map, walks `manifest.pad_ids` in
+  order, clones the shard, and returns `CountMismatch` with `actual` set to
+  the manifest index for a missing pad or a pad with no shard. It does not
+  check `pad_ids.len() == shard_count`, the shard index, the hash, extra pads,
+  or duplicate manifest pad IDs; duplicate input pad IDs resolve to the last
+  pad in the map. The `reconstruct` count mismatch uses the actual shard
+  count, unlike the `gather` missing-pad error.
+- `reconstruct` checks `shards.len() == manifest.shard_count`, sorts by
+  `shard.index`, rejects a gap or duplicate with `OutOfOrder`, concatenates,
+  and compares blake3 of the result with `file_id`, returning `HashMismatch`.
+  It does not use `shard_size`, so a wrong ceiling with correct shards/hash
+  still reconstructs. The input vector order is normalized by the sort; a
+  shuffled vector of correct indices succeeds, while a gap or duplicate
+  index fails. The source tests cover the exact round trip, short-file empty
+  tails, missing shard, wrong index, 1,000-pad construction, and manifest
+  order; they are inspected, not run.
+- The module is pure in-memory data movement: no I/O, persistence, network,
+  or locks. `NodeUnreachable`/`NotAPad`/`Transport` are carrier-level variants
+  in the same enum, not produced by the datapad functions. The socket's 32-way
+  all-or-nothing fan-out and `gather_file_with` are 0401's subject.
+
+Labels: Implemented for the types/constants, split/split_to_pads math and
+padding, attach, gather map/order/missing-pad behavior and the
+`actual: index` error value, reconstruct count/sort/order/concatenate/hash
+behavior and its non-use of `shard_size`, the public exports, and the socket
+call sites; Documented intent/recorded results for the "not erasure-coded /
+not redundant / no transport" comments, the 1,000-pad example, the source
+tests' expectations, and 0401's socket behavior; Inferred for the
+caller-responsible manifest consistency, the duplicate-input-pad-ID last-wins
+`HashMap` behavior, the wrong-`shard_size`-with-correct-hash reconstruction,
+and the `actual: index` value being a misleading error detail; Unknown for
+whether `shard_size` is a per-shard length record elsewhere, whether duplicate
+or ambiguous pad IDs should be validated, whether the `gather` `actual` field
+should be the pad count, whether a wrong `shard_size` should be rejected,
+where the carrier-level variants are produced, and whether empty-tail padding
+is the intended tiny-file manifest shape. No split, gather, reconstruct,
+socket, test, server, or client was run. The source tests are inspected, not
+executed.
+
+Change since 0404: no source head moved; 0405 documents the datapad library
+that 0401 only summarized at the socket-gather level and does not supersede
+0401. The `goal-check.sh` run after this journal entry was `SCORE: -1015`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `source.rs` `RandomSource`, `MixedSource`,
+`HardwareRandom`, and `DeviceRandom`, especially the mixed-source probability
+quantization and the device fallback. The datapad library has no persistence
+or transport gap in this module; the next mechanism is the contribution
+randomness source that `Engine::handle` consumes at `engine.rs:518`.
+
+SCORE: -1015

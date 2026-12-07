@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0404`.
+2. [findings/](findings/) — mechanism findings `0001` through `0405`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -348,6 +348,19 @@ integration.
   is no ID/time/answer query, no persistence, and no wire/API dream query.
   The log stores the resolved answer and contribution chain, not a transfer
   receipt. Source inspection only; no test, server, or client was run.
+- The data-pad split/gather/reconstruct library: `split` rejects a zero shard
+  count, uses a ceiling shard size (`len.div_ceil(count).max(1)`), chunks the
+  data, pads to exactly the requested count with empty tail shards, and
+  returns a manifest with the blake3 file hash, the ceiling, and default
+  `pad-0..` IDs; `split_to_pads` substitutes the supplied pad IDs. `gather`
+  maps manifest pad IDs to `DataPad`s, walks them in manifest order, clones
+  shards, and returns `CountMismatch` with `actual` set to the manifest index
+  for a missing pad or shard; `reconstruct` checks the shard count, sorts by
+  index, rejects gaps/duplicates with `OutOfOrder`, concatenates, and checks
+  the blake3 hash against `file_id`, never using `shard_size`. The library is
+  not erasure coding or redundancy; a missing shard is an error. The socket's
+  32-way all-or-nothing fan-out is 0401. Source inspection only; no
+  split/gather/reconstruct/socket/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
