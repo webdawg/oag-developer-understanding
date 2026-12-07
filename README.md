@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0359`.
+2. [findings/](findings/) — mechanism findings `0001` through `0360`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -117,7 +117,10 @@ integration.
   static-list peers and does not re-verify; anonymous `AllClear` is a
   `resolved`-set marker hidden by default, not an enforced state. The
   responder merge keeps the newest acknowledgment per responder but
-  re-bumps the sequence on equal-timestamp re-merge.
+  re-bumps the sequence on equal-timestamp re-merge. The unauthenticated
+  `/sync/*` read endpoints expose full local snapshots, including resolved
+  anonymous events and peer IDs, with no application-level pagination or
+  rate limit.
 - Imagination's one-shot storage read, seed-dependent routing, bounded in-memory
   dream log, chained bounded forwarding, fallback random sources, inferred
   targets and resolver seams, scoped receipt verification, bounded TCP frames,

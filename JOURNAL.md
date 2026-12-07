@@ -722,3 +722,81 @@ by design; it no longer reports a missing finding 0359. The remaining
 deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the unauthenticated sync
 snapshot/read surface in `transport.rs` (`1131+`, `1206+`).
+
+## 2026-12-07 — finding 0360: the unauthenticated `/sync/*` read surface exposes full local snapshots
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0360` closes the sync read-surface gap. Six GET endpoints expose
+local state without authentication: `/sync/heads` (instance ID plus five
+per-store sequence numbers), `/sync/bridge-tree` (every edge and its
+declaring peer IDs), `/sync/claim-corroboration` (every claim and every
+report with reporter peer ID, self-asserted cluster, and observed value
+hash), `/sync/membership-registry` (every `(cluster, subject peer ID)`
+and its attester set), `/sync/anonymous-events` (the whole
+`AnonymousEventLog`, including the `resolved` set and all events, with
+their event IDs, kinds/severities, rounded observed times, coarse
+locations, and corroboration nonces), and
+`/sync/responder-acknowledgments` (every nonce and responder's
+`{responder_peer_id, active, acknowledged_at}`). The handlers read the
+store under a read lock and return `Json`; there is no pagination on the
+full snapshots and no application-level response-size or rate limit. The
+router has no auth/TLS middleware (0356). The `/anonymous-event/search`
+endpoint is the one filtered/paginated read in this family; it defaults
+to `include_resolved=false`, so it hides resolved nonces, while the full
+anonymous sync snapshot includes them. The pull path
+(`pull_and_merge` and `pull_changed_stores`, `transport.rs:1527-1694`)
+calls the five pull functions (`1824-1888`) and merges the responses
+without re-checking signature/PoW, trusting the static peer list and the
+source peer's prior verification (0358/0359). The read endpoint does not
+sign or authenticate its response; the merge trust is in the source peer.
+
+The exposure includes bridge topology and peer IDs, claim reporters/clusters/value
+hashes, membership subjects/attesters, the full anonymous log including
+resolved events and the resolved set, and responder peer IDs/activity.
+The anonymous log is identity-stripped by design, but it still exposes
+coarse locations, rounded times, event IDs, nonces, and resolution state;
+the default search hides resolved nonces, while the full snapshot does
+not. The responder and claim snapshots expose peer IDs that the anonymous
+log does not. The application code does not cap or rate-limit the
+full-sync GETs; the search endpoint's limit/offset clamp is the only
+page-size bound in this read family. The handlers use `.read().unwrap()`;
+a poisoned store lock would panic the request rather than return a JSON
+error. The full snapshots are not a cross-store transactional snapshot:
+each store is read separately, and the pull path can combine responses
+from different moments; `/sync/heads` is a cheap first step, not a
+guarantee that the subsequent full responses share one instant.
+
+Evidence labels: the routes/handlers/shapes and the absence of
+auth/rate-limit/pagination on the full snapshots are `Implemented`; the
+data-exposure, resolved-event visibility, and resource considerations
+are `Inferred`; any deployment TLS/authenticating proxy/ACL/response
+limit, the project's sensitivity classification, and any HTTP layer
+defaults are `Unknown`. No target test, server, or service was run. The
+finding is `findings/0360-sync-read-surface.md`.
+
+README now says findings `0001` through `0360`, and its mesh coverage
+bullet adds the unauthenticated `/sync/*` full-snapshot exposure.
+`PROGRESS.md` says `0001`–`0360` and names 0360 in the latest-work
+sentence. The revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the unauthenticated responder subscription/inbox
+and claim-value GET surfaces in `crates/oag-mesh/src/transport.rs`
+(`724-753`, `1131+`), including what the responder inbox drains, whether
+the opaque subscription ID is the only access factor, and the
+`best`/`best-cross-checked`/`best-fully-cross-checked` response scope.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -550` and exits 1
+by design; it no longer reports a missing finding 0360. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the unauthenticated responder
+subscription/inbox and claim-value GET surfaces in `transport.rs`
+(`724-753`, `1131+`).
