@@ -4550,3 +4550,85 @@ prefers. The pad-learning gap is closed; the next mechanism is a different
 carrier or the full gather path.
 
 SCORE: -1013
+
+## 2026-12-07 — finding 0408: alternate carriers (proxy, IPFS pair, HTTP API, UDP)
+
+Fetch: all six source branches were fetched earlier in this invocation; no source
+head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0408 adds
+`findings/0408-alternate-carriers-proxy-ipfs-udp.md` and records:
+
+- `ProxiedTransport` strips a leading `http://`/`https://`, connects to the
+  proxy, sends `CONNECT target HTTP/1.1` with `Host: target`, reads up to
+  1,024 bytes, requires a response starting with `HTTP/1.1 200` or
+  `HTTP/1.0 200`, then writes the framed message and reads the reply over the
+  tunnel. It does not parse proxy headers beyond the status line, handle
+  auth, or loop for a full header block.
+- `HttpIpfsPublisher` posts a multipart form with a `file` part named
+  `message` to `{api}/api/v0/add`; it returns the API's `Hash` string or
+  `None` on transport/non-success/parse/missing `Hash` failure.
+  `PublishingIpfsTransport` ignores the destination, publishes, and on a
+  `Request` sets `answer = {"cid": ...}`; on publish failure it returns an io
+  error. `IpfsTransport` treats the address as a CID, fetches through a
+  `CidFetcher`, returns `NotFound` on `None`, parses the bytes as a `Message`
+  (`InvalidData` on bad JSON), and ignores the input message. The two are
+  complementary write/read halves, not one automatic carrier.
+- `HttpTransport` POSTs JSON to `{address}/oag-imagination/v1/message` and
+  parses the JSON reply; transport/non-success/parse failures are io errors.
+  It sets no timeout.
+- `UdpTransport` serializes one JSON datagram, binds an ephemeral UDP socket,
+  connects, sends, receives into `MAX_DATAGRAM_BYTES` (65,507), and parses
+  the reply; it does not pre-check the send length or reuse a socket.
+  `serve_udp_on` loops, drops unparseable datagrams silently, handles only
+  `Message::Request`, locks the engine, calls `handle`, discards the
+  `HandleOutcome`, serializes the mutated request, and sends it back,
+  ignoring send/serialization failures. It does not forward routed requests
+  or answer `PadRequest`/`PadResponse`; it has no TCP-style limits, timeout,
+  or pre-accept semaphore. The UDP cap is the datagram buffer, not the
+  16 MiB TCP message cap.
+- `ReticulumCarrier` is a `Send + Sync` trait seam (`send(destination,
+  message) -> Option<Message>`) with no implementation in the inspected
+  imagination source; the base Reticulum transport is mentioned as the intended
+  adapter, but this crate does not depend on it.
+- The source tests use minimal local HTTP servers/gateways, a minimal proxy,
+  and a local UDP socket; they are inspected, not executed. They do not test
+  a real IPFS node, proxy auth, timeouts/retries, routed UDP requests, pad
+  requests, oversized datagrams, or unparseable input.
+
+Labels: Implemented for the proxy CONNECT/tunnel path, the IPFS publisher and
+the two IPFS transports, the HTTP carrier, the UDP transport/server loop and
+its drops/ignored outcome/no forwarding, the `ReticulumCarrier` trait seam,
+and the public exports; Documented intent/recorded results for the carrier
+comments, the UDP local-answer-only/forwarding caveat, the datagram cap
+intent, and the source tests' expectations; Inferred for the oversized-UDP
+send being OS/stack-dependent without an explicit pre-check, the 1,024-byte
+CONNECT response read being a practical limit, the proxy auth/header-loop
+gaps being scope limits, the UDP silent drops/ignored outcome being
+intentional local-answer semantics, and the Reticulum trait being an
+unimplemented seam; Unknown for whether UDP is intended for routed/multi-hop
+use with a separate forwarder, whether it should handle pad requests, whether
+the oversized-UDP behavior should be an explicit error, whether the proxy
+should support auth/full header parsing, whether the IPFS publishers should
+set timeouts/verify CIDs, and whether a Reticulum implementation is planned.
+No carrier, proxy, IPFS node/gateway, HTTP server, UDP server, test, or client
+was run. The source tests are inspected, not executed.
+
+Change since 0407: no source head moved; 0408 documents the alternate
+carriers named by 0407's next investigation and does not supersede
+0401-0407. The `goal-check.sh` run after this journal entry was `SCORE: -1012`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the full `gather_file_with` fan-out/error mapping in
+`socket.rs:552-607` and the `NodeAdapter::load` storage/pad path in
+`node.rs`, or the `integration.rs` Reticulum/IPFS wiring. The alternate
+carriers are closed; the next mechanism is the full gather error mapping or
+the node storage integration.
+
+SCORE: -1012

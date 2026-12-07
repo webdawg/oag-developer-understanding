@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0407`.
+2. [findings/](findings/) — mechanism findings `0001` through `0408`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -393,6 +393,21 @@ integration.
   rich-get-richer ~96% behavior; the signal path uses `observe_hop`.
   `combine_pads` adds element-wise, no normalization, truncates to the shorter
   length. Source inspection only; no engine/example/test was run.
+- The alternate carriers: `ProxiedTransport` tunnels the framed JSON through
+  an HTTP CONNECT proxy (status line 200, then `write_message`/
+  `read_message`); `HttpIpfsPublisher` POSTs a multipart `file`/`message`
+  part to `<api>/api/v0/add` and returns `Hash`; `PublishingIpfsTransport`
+  publishes and answers `{"cid":...}` while ignoring the destination;
+  `IpfsTransport` treats the address as a CID, fetches through a
+  `CidFetcher`, and parses the bytes as a `Message`; `HttpTransport` POSTs
+  JSON to `<address>/oag-imagination/v1/message`; `UdpTransport`/
+  `serve_udp_on` do one JSON datagram in/out with `MAX_DATAGRAM_BYTES`
+  65,507, drop unparseable datagrams, handle only `Message::Request`,
+  ignore the `HandleOutcome`, and send the mutated request back (local
+  answers only, no routed forwarding, no pad requests); `ReticulumCarrier`
+  is a trait seam with no implementation. The UDP server has no TCP-style
+  limits/timeouts. Source inspection only; no carrier/proxy/IPFS/UDP/test was
+  run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

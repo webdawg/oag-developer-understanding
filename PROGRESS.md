@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0407` exist. The latest work documented the
+Findings `0001`–`0408` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -283,8 +283,22 @@ answer (0377), and the embedding cache/recompute path: node-text
   the convergence `--no-signal` control uses it to reproduce the old
   rich-get-richer ~96% behavior; the signal path uses `observe_hop`.
   `combine_pads` adds element-wise, no normalization, truncates to the shorter
-  length. Source inspection only; no engine/example/test was run.
-  `JOURNAL.md` is the authoritative
+  length. Source inspection only; no engine/example/test was run. `0408`
+  documents the alternate carriers: `ProxiedTransport` tunnels the framed
+  JSON through an HTTP CONNECT proxy (status line 200, then
+  `write_message`/`read_message`); `HttpIpfsPublisher` POSTs a multipart
+  `file`/`message` part to `<api>/api/v0/add` and returns `Hash`;
+  `PublishingIpfsTransport` publishes and answers `{"cid":...}` while
+  ignoring the destination; `IpfsTransport` treats the address as a CID,
+  fetches through a `CidFetcher`, and parses the bytes as a `Message`;
+  `HttpTransport` POSTs JSON to `<address>/oag-imagination/v1/message`;
+  `UdpTransport`/`serve_udp_on` do one JSON datagram in/out with
+  `MAX_DATAGRAM_BYTES` 65,507, drop unparseable datagrams, handle only
+  `Message::Request`, ignore the `HandleOutcome`, and send the mutated
+  request back (local answers only, no routed forwarding, no pad requests);
+  `ReticulumCarrier` is a trait seam with no implementation. The UDP server
+  has no TCP-style limits/timeouts. Source inspection only; no
+  carrier/proxy/IPFS/UDP/test was run. `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions
