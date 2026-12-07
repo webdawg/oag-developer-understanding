@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0417` exist. The latest work documented the
+Findings `0001`–`0418` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -438,7 +438,20 @@ answer (0377), and the embedding cache/recompute path: node-text
   client has a different receipt/--out contract (0403). A client must add
   the policy; `answer: None` is ambiguous among NoRoute/TooManyHops/failed
   forward/relayed dead end, with contributions the only metadata. Source
-  inspection only; no client/engine/test was run.
+  inspection only; no client/engine/test was run. `0418` documents the
+  proposed pad-inspection test: no source test reads `engine.pad` after a
+  real TCP forward; the current TCP tests move the `Arc<Mutex<Engine>>`
+  into `serve_on` and keep only the response. Proposed test-only design:
+  keep `Arc` clones outside, snapshot the pad, send, read after the
+  response; assert the 0416 one-hop values for Answered (chosen/other
+  ~exp(0.1), ~1.10155/~0.99672), Failed (~exp(-0.1), ~0.90754/~1.00298),
+  and Forwarded (1.0 multiplier, effectively unchanged on an already
+  normalized/floored pad); 3-node must show A/B gaining and C unchanged;
+  the Forwarded scenario needs a downstream that refuses (empty
+  neighbors/`None` resolver) so the upstream observes `Forwarded`, not a
+  dead connect. Proposed, not present; the source repo is not modified and
+  no test was run. 0407 unit tests/convergence cover the arithmetic/
+  recovery directly.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 

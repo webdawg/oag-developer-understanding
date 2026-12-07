@@ -5413,3 +5413,84 @@ client-side policy is closed; the next mechanism is the pad-inspection
 test or a typed-refusal model.
 
 SCORE: -1023
+
+## 2026-12-07 — finding 0418: proposed pad-inspection test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0418 adds
+`findings/0418-proposed-pad-inspection-test.md` and records:
+
+- The source has no test that reads `engine.pad` after a real TCP forward.
+  The 2-node (`socket.rs:679-711`), 3-node (`integration.rs:70-139`), and
+  unreachable (`socket.rs:798-837`) tests move the `Arc<Mutex<Engine>>`
+  into the spawned `serve_on` and keep only the response; they cannot read
+  the pad. The 0407 unit tests/convergence example exercise
+  `observe_hop`/`reinforce` directly on a local engine, not the TCP relay's
+  choice of outcome. `serve_on` takes the `Arc` by value and the task
+  moves it; cloning before the move would preserve an outer handle. The pad
+  is updated before the client-relay write, so it is visible after the
+  response in the normal path.
+- Proposed, test-only design (the source repo is not modified and no test
+  was added/run): keep `Arc<Mutex<Engine>>` clones outside, snapshot the
+  pad, send one request, read the pad after the response, abort the server,
+  and assert f32-relative ratio/mean values rather than exact f64. Test 1
+  (Answered 2-node): A `[1.0;32]` neighbor B, B `[0.0;32]` no neighbors and
+  an answerer; A chosen/other ratio ~exp(0.1), chosen ~1.10155, others
+  ~0.99672, mean ~1.0, B unchanged. Test 2 (Answered 3-node): A and B
+  each gain exp(0.1); C unchanged (zero pad); response answer Some + 3
+  contributions A/B/C. Test 3 (Failed, refused connect): A chosen/other
+  ratio ~exp(-0.1), chosen ~0.90754, others ~1.00298; response None + one
+  `node-a`. Test 4 (Forwarded): A `[1.0;32]` neighbor B; B `[0.0;32]` no
+  neighbors and a `None` resolver, so B returns `NoRoute`/an unanswered
+  request; A observes `Forwarded` (not Failed), its multiplier is 1.0 and
+  the pad is effectively unchanged; response None + 2 contributions A/B.
+  This is the scenario the current tests do not exercise. Test 5 (optional)
+  would close the client during/after the relay write and assert the pad
+  still reflects the observation; timing-sensitive/Unknown.
+- The test should assert `pad.len() == PAD_DIM`, mean ~1.0, chosen/other
+  ratio ~exp(+/-0.1) or 1.0, non-chosen slots equal within tolerance, the
+  response's answer/contributions, and the other nodes' unchanged pads; the
+  floor (0.01) does not bind in these one-hop cases, so floor/recovery
+  belongs to 0407. The test would not prove multi-neighbor choice, the
+  convergence/recovery horizon, pad persistence, the client policy, or
+  multi-hop `Forwarded` propagation.
+- Labels: Implemented for the source behavior/current tests and the
+  absence of pad reads; Documented intent/recorded results for the engine
+  comments, the 0407 convergence comments, and the source tests'
+  expectations; Proposed for the pad-inspection design, the outer
+  `Arc`/snapshot/read-after-response pattern, the four scenarios, the
+  assertion style, and the optional client-relay variant (not present in
+  the source repo); Inferred for the f32/f64 tolerance, the observation
+  being visible after `send` returns, the `Forwarded` no-op on an already
+  normalized/floored pad, the lack of a pad handle in the current tests,
+  and the non-flaky one-neighbor setups; Unknown for whether to add the
+  test, the exact tolerance, `NoRoute` vs `TooManyHops` for the
+  `Forwarded` scenario, the optional variant's flakiness, and a
+  second-request pad assertion. No test/engine/server/client/database was
+  run.
+
+Change since 0417: no source head moved; 0418 documents the
+pad-inspection test named by 0417's next investigation as a Proposed,
+test-only design and does not supersede 0401-0417. The source repo is not
+modified; the test is not present and was not run. The `goal-check.sh`
+run after this journal entry was `SCORE: -1042`, exit
+1 by design.
+
+## Next investigation
+
+Named next file/symbol: the typed-refusal model based on the base transfer
+receipt client's error/outcome handling in `oag-api`/`oag-cli` (0403), or a
+multi-neighbor TCP pad/route test (for example two neighbors and a pad
+that must choose between them) to extend the pad-inspection design beyond
+the one-neighbor cases. The Proposed pad-inspection design is closed as
+documentation; the next mechanism is a typed-refusal model or a
+multi-neighbor TCP test.
+
+SCORE: -1042

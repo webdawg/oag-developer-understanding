@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0417`.
+2. [findings/](findings/) — mechanism findings `0001` through `0418`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -550,6 +550,19 @@ integration.
   the policy; `answer: None` is ambiguous among NoRoute/TooManyHops/failed
   forward/relayed dead end, with contributions the only metadata. Source
   inspection only; no client/engine/test was run.
+- Proposed pad-inspection test: no source test reads `engine.pad` after a
+  real TCP forward; the current TCP tests move the `Arc<Mutex<Engine>>`
+  into `serve_on` and keep only the response. Proposed test-only design:
+  keep `Arc` clones outside, snapshot the pad, send, read after the
+  response; assert the 0416 one-hop values for Answered (chosen/other
+  ~exp(0.1), ~1.10155/~0.99672), Failed (~exp(-0.1), ~0.90754/~1.00298),
+  and Forwarded (1.0 multiplier, effectively unchanged on an already
+  normalized/floored pad); 3-node must show A/B gaining and C unchanged;
+  the Forwarded scenario needs a downstream that refuses (empty
+  neighbors/`None` resolver) so the upstream observes `Forwarded`, not a
+  dead connect. Proposed, not present; the source repo is not modified and
+  no test was run. 0407 unit tests/convergence cover the arithmetic/
+  recovery directly.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
