@@ -1373,3 +1373,84 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the database backup/restore path
 (`oag backup`/`identity_restore`/the missing restore command), then the
 projector's per-event writes.
+
+## 2026-12-07 — finding 0367: database backup has one CLI caller and no restore command; identity restore is key-only
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0367` closes the backup/restore gap. `oag backup <out>`
+(`oag-cli/src/commands.rs:518-554`) is the only production caller of
+`oag_storage::backup_to`. It opens `data_dir/oag.sqlite` with
+`open_pool` (which runs migrations), calls `backup_to`
+(`backup.rs:13-17`, `VACUUM INTO ?`), and prints the output path. It
+warns that full peers replicate graph events, so losing the database is
+usually not catastrophic, but the snapshot is much faster to restore
+than a full re-sync and is the only copy for a lone/first peer. The
+backup is a whole-database `VACUUM INTO` snapshot (schema, event log,
+projections, pin index, other tables), not incremental, encrypted, or
+the `identity.key`; pins made after the backup are not in it. The
+command does not add a manifest, checksum, or complete-then-rename
+wrapper; the test opens the snapshot with `open_pool` and queries it.
+
+With `--pin`, `backup` resolves the pinning provider, reads the snapshot,
+pins it, prints the CID, and best-effort records the CID in the graph
+pin index with source `backup-pin`. A pin failure is propagated loudly
+with a config hint; there is no unpinned fallback. A failure to record
+the pin index is only a warning, so the snapshot can be pinned without
+being listed by `oag ipfs pins`. The CID is an unverified retrieval
+pointer, not independently confirmed and never a trust signal. The
+backup does not include external pinning state or the pinning provider
+configuration; a later pin is not in the snapshot.
+
+`identity_restore` (`commands.rs:490-516`) restores only `identity.key`:
+it bails if the backup file is missing, creates the data directory,
+refuses to overwrite an existing `identity.key` unless `--force` is
+passed (the error explains the peer-id desync risk), copies the backup
+to `identity.key`, sets mode `0600` on Unix, loads/generates the
+identity, and prints the restored path and peer id. The tests
+(`commands.rs:1093-1133`) cover the round-trip peer id, the
+no-overwrite refusal, and the overwrite-with-force behavior. It does
+not restore `oag.sqlite`, events, projections, or graph data; restoring
+a new identity is not a full peer rollback.
+
+There is no database-restore command or function in the repo. The only
+restore is `oag identity restore` for the key. The warning implies an
+operational restore (stop the peer, replace the database files, start),
+but the repo does not encode the stop/replace/start steps or the
+handling of `-wal`/`-shm` sidecars. A stale sidecar next to a restored
+snapshot is not addressed. The backup test is validation that the
+snapshot is a complete database, not a restore command.
+
+Evidence labels: the backup/restore flows, the pin/index split failure
+policy, the key-only scope, and the tests are `Implemented`; the
+manual file-replacement restore and the stale-sidecar risk are
+`Inferred`; whether any deployment has an external restore procedure or
+documented sidecar handling is `Unknown`. No target test, server,
+backup, or restore was run. The finding is
+`findings/0367-database-backup-and-identity-restore.md`.
+
+README now says findings `0001` through `0367`, and its core coverage
+bullet adds the one-caller/no-restore-command and key-only identity
+restore notes. `PROGRESS.md` says `0001`–`0367` and names 0367 in the
+latest-work sentence. The revision table is unchanged because no source
+head moved.
+
+## Next investigation
+
+Named next file/symbol: the projector's per-event writes —
+`oag_events::projector::project` and the repo write functions each event
+type calls — to document how the wiped projection tables are populated,
+what cross-event ordering/redaction behavior the projector enforces, and
+how rebuild reproduces the graph from the event log.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -613` and exits 1
+by design; it no longer reports a missing finding 0367. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the projector's per-event writes and
+the repo functions each event type calls.
