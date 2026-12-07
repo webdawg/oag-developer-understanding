@@ -1894,3 +1894,97 @@ Named next file/symbol: actor-key re-add and duplicate semantics —
 `oag-storage/src/repo/actors.rs::create_key`/`revoke_key`, and the
 protocol/spec text, to separate the hard duplicate-key failure and the
 committed revoke no-op from any intended re-add/merge policy.
+
+## 2026-12-07 — finding 0373: actor API-key lifecycle, hash-only issuance, CLI-only management, and the spec/code mismatch
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0373` closes the actor-key lifecycle. The implemented
+`ACTOR_KEY_ADD`/`ACTOR_KEY_REVOKE` events are API-key grant/revoke
+events, not actor signing-key updates. `ActorKeyAddPayload` is
+`actor_id` + `key_hash` + `permissions`; the projector parses the
+actor id and 32-byte key hash, filters unknown permissions with
+`filter_map`, and calls `actors::create_key`, a plain `INSERT` into
+`actor_keys` (`key_hash` PK, `actor_id` FK, permissions JSON,
+`created_at`, `revoked_at` null). `GraphService::create_key` generates
+`oagk_` + 32 random bytes hex, BLAKE3-hashes it, commits the add, and
+returns the raw key once; only the hash is stored/signed. The actor's
+Ed25519 public key/proof is a separate `ActorDeclare`/`PublicKeyProof`
+path, not part of `ActorKeyAdd`, and the projector does not update
+`actors.public_key`.
+
+The CLI `oag key create` declares/derives an actor (with optional
+Ed25519 `--public-key`/`--key-proof` for the actor, not the API key)
+and then mints the key; it prints the raw key once. There is no CLI
+option for an existing actor id; the library `GraphService::
+create_key(actor_id, permissions)` is the embedder path. `oag key
+list` prints every key (hash, actor, permissions, created/revoked);
+`oag key revoke <hash>` calls `GraphService::revoke_key`, which
+pre-checks `find_active_key` and returns `NotFound` for unknown or
+already-revoked keys before committing an `ActorKeyRevoke` carrying
+the key's actor id. Key management is CLI/data-dir-trust only; the
+GraphService doc and spec/09 say no REST/MCP surface, and the API
+tests call `create_key` directly for bootstrap. The projector's
+remote path does not repeat those checks: the ingest verifies the
+origin signature/chain, and the projector only has the FK/PK
+constraints and the conditional revoke.
+
+The projector's `project_actor_key_revoke` parses only the key hash
+and ignores the payload `actor_id`; it calls `revoke_key`, a
+conditional `UPDATE ... WHERE key_hash = ? AND revoked_at IS NULL`
+returning a bool, and ignores that bool. So a remote revoke of an
+unknown/already-revoked key is a committed no-op (event/origin head
+commit, key row unchanged), while the CLI pre-check errors instead.
+A duplicate key hash is a plain-insert PK failure and a full
+rollback; no update/merge, and the hash is globally unique, so a key
+cannot be re-added under another actor. A revoke before its add in
+replay/ingest order zero-rows (no key yet), a later add inserts the
+key active, and the earlier revoke remains in the log but has no
+effect; the rebuild replays insertion order. The projector does not
+detect this ordering. A revoke with a mismatched actor_id still
+revokes by hash. `actor_keys` is a projection table in the rebuild
+wipe list, and the CLI test `key_revoke_deactivates_the_key_and_
+survives_rebuild` confirms the revocation survives rebuild; the raw
+key is not in the event or database.
+
+The spec/docs mismatch is central: `spec/02-event-protocol.md:132`
+and `docs/event-protocol.md:114` say `ACTOR_KEY_ADD` is "actor id +
+public key + possession proof" and "Updates the actor's
+`public_key`." The actual payload/projector/table are hash+permissions
+and `actor_keys`; the public-key/possession proof belongs to
+`ACTOR_DECLARE`/`PublicKeyProof` (spec/09's "Actor key proofs"
+section). The `spec/09` API-keys section (`09:6-16`) matches the
+code: BLAKE3 hash only, `oag key create`/`list`/`revoke`, CLI-only,
+no REST/MCP. The event table conflates the two; the spec/09 section
+is the accurate one. The `key create` flow's actor declaration/
+derivation is part of the command, and the CLI has no direct
+existing-actor key-minting option; the library method does. The
+spec's "bound to one actor" is satisfied by the declared/derived
+actor, but that is a scope/UX gap rather than a direct contradiction.
+
+Labels: the payload/projector/repo/CLI/schema/rebuild/spec-mismatch
+facts are `Implemented`; the revoke-before-add ordering hazard, the
+remote trusted-origin add/revoke authorization consequence, and the
+CLI pre-check not being replicated are `Inferred`; whether the spec's
+public-key/proof `ACTOR_KEY_ADD` description is stale or future-intended,
+whether a dedicated existing-actor key command is intended, whether
+remote unknown permissions should be rejected, whether the revoke
+`actor_id` should be enforced, and whether the source spec/docs should
+be corrected are `Unknown`. README/PROGRESS now cover findings
+`0001`–`0373`; PROGRESS names 0373. The revision table is unchanged
+because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the actor declaration/key-proof/
+`identity_assurance` path — `GraphService::declare_actor`,
+`PublicKeyProof`, `sign_actor_key_proof`, the `ActorDeclare` projector
+arm and deterministic actor id, the `identity_assurance` ranking
+signal, and the `spec/09` proof section — to separate the actor
+signing-key lifecycle from the API-key lifecycle documented here.
