@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0397`.
+2. [findings/](findings/) — mechanism findings `0001` through `0398`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -252,6 +252,17 @@ integration.
   the 2-token gap, widths 5/8 are continuous), and the budget-200 plateau is budgets 200-265; both are
   inferred from the stride formula. The example and records are not executed for this
   finding; no test/server/migration/client was run.
+- The oag-collisions distribution example and EXP-023: `distribution.rs` measures a
+  fine 10..200 budget grid, 100 pseudo-random positions x 5 seeds, a stride helper,
+  a 0/1-2/3-5/6-10/11+ margin histogram, a residue table at budget 100, and an
+  edit-length margin panel at budget 200. The record shows the rate is a step function
+  of the window stride (same-stride budgets are identical; 8 of 19 adjacent pairs
+  exceed their combined Wilson half-widths), the 2-token blind-spot fraction
+  `(stride - window - 1) / stride` (50% at budget 100/stride 8), and a margin that
+  grows with edit length (1.12 bits at 1 token to 4.06 at 16) while detection
+  saturates (56.8% to 99.2%). The record's "62.2% of detections" is a denominator
+  error: 62.2% is of all trials, or 73.9% of the 84.2% detections. The example and
+  record are not executed for this finding; no test/server/migration/client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0397` exist. The latest work documented the
+Findings `0001`–`0398` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -169,7 +169,17 @@ answer (0377), and the embedding cache/recompute path: node-text
   budget fraction. The width-3 jump is read as the stride-4 gap closing, and the
   budget-200 plateau is budgets 200-265; both are inferred from the stride formula. All
   recorded, not executed; no example/test/server/migration/client was run. It names
-  `distribution.rs`/EXP-023 as next. `JOURNAL.md` is the authoritative
+  `distribution.rs`/EXP-023 as next. `0398` documents `distribution.rs` and EXP-023:
+  the 10..200 fine budget grid, 100 pseudo-random positions x 5 seeds, the stride
+  helper, the margin histogram, the residue table at budget 100, and the edit-length
+  panel. The record shows the rate is a stride step function (same-stride budgets
+  identical; 8 of 19 adjacent pairs exceed their combined Wilson half-widths), the
+  2-token blind-spot fraction `(stride - window - 1) / stride` (50% at stride 8), and
+  a margin growing with edit length (1.12 bits at 1 token to 4.06 at 16) while
+  detection saturates (56.8% to 99.2%). The record's "62.2% of detections" is a
+  denominator error: 62.2% is of all trials, or 73.9% of the 84.2% detections. The
+  finding names the EXP-023/EXP-024 ranking join as next. All recorded, not executed;
+  no example/test/server/migration/client was run. `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions

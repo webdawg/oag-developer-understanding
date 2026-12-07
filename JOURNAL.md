@@ -3784,3 +3784,71 @@ EXP-020 decline above budget 200, whether the width-3 jump is pure stride-gap cl
 or also depends on the window count, whether the window gap closure holds for other edit
 sizes and widths, and whether the recorded tables reproduce. The next finding should read
 `distribution.rs` and the EXP-023 output rather than reinterpret 0397.
+
+## 2026-12-07 — finding 0398: `distribution.rs` and EXP-023
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0398 closes the journal's next investigation: `distribution.rs` and
+EXP-023. It documents the example's measurement design: an 800-token document,
+a 2-token edit, window 3, budgets 10..200 step 10, 100 pseudo-random positions,
+5 seeds per position (500 trials per budget), base tokenization once per budget,
+and the changed text tokenized per trial. `sample_positions` is an LCG with
+deduplication and sorting, chosen to avoid the systematic-step resonance the
+record describes; the earlier step-16 and step-7 versions are history, not
+current source. `window_stride` is `ceil(798 / budget)` for this setup.
+
+The finding records the EXP-023 results: the fine budget grid table; the stride
+grouping showing same-stride budgets are identical with spread 0.0; 8 of 19
+adjacent budget pairs exceeding their combined Wilson half-widths; the margin
+histograms at 50/100/200; the residue table at budget 100 (stride 8) with
+residues 3-6 at 100% miss and residue 7 at 4.7%; the general 2-token
+blind-spot fraction `(stride - window - 1) / stride` = 50%; and the edit-length
+margin panel (1/2/4/8/16 tokens: 56.8/84.2/89.6/96.4/99.2% detection and
+1.12/1.68/2.13/3.12/4.06 mean bits). The record's conclusion is that the rate
+is a step function of the stride, the window scheme has no 2-token blind spot
+only at `stride <= window + 1` (budget >= 199.5 here), most detections are
+1-2 bits, the margin grows with the edit rather than the budget, and a high
+rate is not a confident detection.
+
+The finding also corrects the record's denominator wording: the example's
+histogram columns are shares of all trials, so the budget-200 62.2% 1-2-bit
+figure is 62.2% of all trials, or 73.9% of the 84.2% detections. The record's
+"62.2% of the detections" is imprecise. The finding notes that panel 4 filters
+positions with `p + len < tokens`, so longer edits have slightly fewer trials,
+and that the residue table uses the same 100 positions, not all 798.
+
+Labels: Implemented for the sampler, stride helper, per-budget base
+tokenization, histogram buckets, Wilson interval, stride grouping, adjacent-jump
+count, residue table, edit-length panel, and the absence of a ranking join;
+Documented intent/recorded results for the procedure and all tables; Inferred
+for the stride-step explanation and the corrected 73.9% share; Unknown for
+reproduction, full-798 residue behavior, other budgets/windows, and the joint
+ranking effect. No example, test, server, migration, or client was run.
+
+Change since 0397: collisions head unchanged; 0397 documented the sampling
+tokenizers and the later EXP-016..022 panels and named `distribution.rs`/EXP-023
+as next. 0398 documents the distribution example and EXP-023, including the
+62.2% denominator correction and the remaining ranking join. It does not
+supersede 0151, 0318, 0392, 0393, 0394, 0395, 0396, or 0397. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1022`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `EXPERIMENTS.md:1272+` (EXP-024) and
+`crates/oag-collisions/examples/ranking_margin.rs`, specifically the join EXP-023
+leaves open: whether a 1-2-bit detection with a long shared prefix is ordered
+correctly by `CollisionIndex::collide` versus `collide_by_hamming`, and whether
+the prefix filter's recall limit is the binding constraint for far near-duplicates.
+Finding 0391 already documents EXP-024's inversion and candidate-set results; the
+next finding should synthesize 0398's margin distribution with 0391's ranking
+inversion rather than re-read either. If a different gap is preferred, the next
+candidate is the oag-listend/admission or oag-imagination surface not yet covered
+by a finding.
