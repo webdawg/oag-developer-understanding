@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0388`.
+2. [findings/](findings/) — mechanism findings `0001` through `0389`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -93,7 +93,11 @@ integration.
   aggregation; Admin list/reason only; rebuild/no-FK/reapply), the --force/Admin policy
   and human ?key= exposure (CLI --force+synthetic Admin vs API/MCP real Admin/no
   --force; Admin security boundary; human ?key= graph:read, links embed key, no
-  redaction actions/list; /ipfs-site separate), CLI synthetic admin, migrate force
+  redaction actions/list; /ipfs-site separate), the redact-list/actor-assurance
+  exposure (Admin list combines evidence/suppressed/actor tombstones, no assurance;
+  actor assurance only in edge corroboration mean; actor read no assurance; human
+  ?key= GraphRead/link propagation/no session-cookie-POST, no redaction/list/assurance
+  route; remaining exposure/replacement Unknowns), CLI synthetic admin, migrate force
   gates, identity backup/restore,
   tensor and gravity storage/views, and durable operator interventions,
   subgraph limits and ordering, node and assertion JSON views, node-source

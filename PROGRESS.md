@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0388` exist. The latest work documented the
+Findings `0001`–`0389` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -115,7 +115,15 @@ answer (0377), and the embedding cache/recompute path: node-text
   no-redaction-actions/no-redactions-list route, the human rendering of redacted
   evidence/actor objects with NULL fields/no tombstone/flag, the separate
   unauthenticated /ipfs-site routes, and the remaining --force/key-exposure policy
-  Unknowns (0388). `JOURNAL.md` is the authoritative append-only record; this file is a
+  Unknowns (0388), plus the redact-list/actor-assurance exposure and human ?key=
+  replacement policy: the Admin combined list (evidence/suppressed/actor tombstones,
+  no assurance), the actor tombstone fields/no redacted-status flag, the
+  presence-only/on-demand assurance and mean edge aggregation, the
+  actor-read/edge-corroboration exposure asymmetry (assurance only in edge
+  corroboration), the human ?key=/GraphRead path and link key propagation, the no
+  session/cookie/POST path, the human no-redaction/no-list/no-assurance route, the
+  NULL/no-flag evidence rendering, the separate /ipfs-site routes, and the remaining
+  exposure/replacement Unknowns (0389). `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

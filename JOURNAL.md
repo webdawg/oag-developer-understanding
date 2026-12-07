@@ -3159,3 +3159,70 @@ whether the human ?key= should be replaced by a session/cookie/POST/
 flow. The --force/Admin policy and human ?key= exposure are 0388;
 the actor read/assurance parity is 0387; the evidence-FTS intended
 use remains the separate Unknown.
+
+## 2026-12-07 — finding 0389: redact-list composition, actor-assurance exposure, and human ?key= replacement
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0389 closes the journal’s redact-list/actor-assurance
+exposure follow-up. The Admin `redact list` is
+`list_redactions` (evidence tombstones) + `list_suppressed_nodes` +
+`list_actor_redactions` (actor tombstones), combined into
+`redactions`/`suppressed_nodes`/`actor_redactions`; all three are
+Admin. The actor tombstone fields are actor_id/redacted_at/reason;
+there is no assurance and no redacted-status flag in the list. The
+actor assurance is presence-only (key+URI 1.0, key only 0.7, URI
+only 0.3, neither 0.0), computed on demand, and appears in the edge
+corroboration response as the mean across distinct actors; the actor
+read (`get_actor`) returns the actor with NULL identity_uri and no
+assurance; the redact list does not include the assurance. The actor
+read/edge corroboration are graph:read; the redact list/actor
+redactions list are Admin. The human UI has no redaction/list/
+assurance route; it renders the evidence/assertion/actor data. The
+human `/ui/*` uses `?key=` via `authenticate_query` (GraphRead, Admin
+also satisfies it); there is no session/cookie/POST; the links append
+the key; the /ipfs-site routes are separately unauthenticated; the
+human evidence view maps the row, so redacted evidence has NULL
+title/excerpt and no flag/tombstone/reason. The key-in-URL exposure
+is a read-key exposure (blast radius read, not Admin/redaction), but
+may appear in history/referer/logs/shared URLs. The policy Unknowns
+are whether the Admin list should include the assurance, whether the
+actor read/edge corroboration should expose a redacted flag, whether
+the human ?key= should be a session/cookie/POST/flow, and whether
+the key-in-URL propagation should be restricted. The finding
+documents the implemented exposure, not a proposed change.
+
+Labels: the redact-list composition/Admin gate, the tombstone fields,
+the absence of assurance/redacted flag in the list, the presence-only/
+on-demand assurance and mean edge aggregation, the actor-read/edge-
+corroboration exposure asymmetry, the human ?key=/GraphRead path and
+link propagation, the no session/cookie/POST path, the human
+no-redaction/no-list/no-assurance route, the NULL/no-flag evidence
+rendering, and the separate /ipfs-site routes are Implemented; the
+spec/17/docs/api/test claims are Documented intent; the Admin-list
+exposure, read-key blast-radius, and rendered NULL/no-flag
+conclusions are Inferred; whether the Admin list should include the
+assurance, whether the actor read/edge corroboration should expose a
+redacted flag, whether the human ?key= should be a session/cookie/
+POST/flow, and whether the key-in-URL propagation should be
+restricted are Unknown. No target test, server, migration, or client
+was run. README/PROGRESS now cover findings `0001`–`0389`; PROGRESS
+names 0389. The revision table is unchanged because no source head
+moved.
+
+## Next investigation
+
+Named next file/symbol: the cross-repository connection register and
+the other source repositories’ mechanisms — `flows/connection-register.md`,
+the six source branches, and the relevant `oag-mesh`/`oag-listend`/
+`oag-collisions`/`oag-imagination`/data-roads symbols — to verify the
+documented cross-repo connections/non-connections and find the next
+uncovered mechanism beyond the open-agent-graph deep dive. The
+redact-list/actor-assurance exposure is 0389; the evidence-FTS
+intended use remains the separate Unknown.
