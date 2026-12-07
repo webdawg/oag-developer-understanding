@@ -1274,3 +1274,102 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: row-level artifact-versioning chains
 and `repo::*::migrate_to_current` call sites, then the projector's
 per-event writes.
+
+## 2026-12-07 — finding 0366: row-level artifact versioning is a no-op shim wired into every read; convert-perm is an Admin/CLI hook
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0366` closes the row-level artifact-versioning gap.
+`oag-storage::versioning` (`versioning.rs:1-54`) is a pure shim:
+`HasSchemaVersion`, `Versioned` with `CURRENT_VERSION`/`MIGRATIONS`, and
+`migrate_to_version`, which walks the chain forward and returns the row
+unchanged when it is current or no step matches (it does not panic).
+The real row types (`NodeRow`, `NodeAliasRow`, `EdgeRow`,
+`AssertionRow`, `EvidenceRow`, `ObservationRow`, `DisputeRow`,
+`RetractionRow`, `ActorRow`) all implement `Versioned` with
+`CURRENT_VERSION = 1` and an empty `MIGRATIONS` chain. The SQL migrations
+0012/0013 add the `schema_version` columns defaulting to 1; the shim is
+separate from the SQL migration runner.
+
+Every `row_to_*` conversion calls `row.migrate_to_current()` before
+building the domain type (examples: `nodes.rs:44-61`, `edges.rs:19-32`,
+`assertions.rs:69/142/260/280/331`, `actors.rs:19-20`), so every normal
+read gets current-shape data in memory without changing stored bytes.
+The explicit convert-perm functions
+`repo::nodes/edges/assertions::migrate_to_current`, `repo::assertions::migrate_evidence_to_current`,
+and `repo::actors::migrate_to_current` fetch one row, return
+`AlreadyCurrent { version }` if the stored version is current, otherwise
+apply the chain and `UPDATE ... SET schema_version`, returning
+`Migrated { from, to }`; a missing id is `NotFound`. With the empty real
+chains, an existing row always returns `AlreadyCurrent` and the `UPDATE`
+is unreachable; the storage test
+(`oag-storage/src/tests.rs:353-381`) asserts `AlreadyCurrent { version:
+1 }` for node/edge/assertion/evidence/actor and `NotFound` for a bogus
+node id. The `GraphService::migrate_*` methods
+(`oag-graph/src/redaction.rs:170-223`) require `Permission::Admin`, call
+the repo functions, and are direct storage mutations outside the event
+log, not new signed facts. The CLI `oag migrate <node|edge|assertion|evidence|actor>
+<id> --force` (`oag-cli/src/commands.rs:676-719`) calls
+`require_migrate_force(force)?` before opening the graph, so `--force`
+is required unconditionally even for `AlreadyCurrent`; it prints the
+JSON outcome. Aliases/disputes/retractions/observations get only the
+automatic shim; `assertion_supersessions` is excluded because
+`SupersessionRow` is dead code with no typed read path (spec/27:29-36).
+
+The graph rebuild replays through the projector and does not call the
+row-level shim or the explicit convert-perm functions; the spec says the
+result is already current-shaped as long as the projector does not need
+per-historical-event handling. `UnsignedEvent::version` is permanently 1
+and inert; the envelope's current-version constant is 1
+(`oag-events/src/envelope.rs:6`), and spec/27 reserves it for a future
+breaking payload change. Additive payload evolution uses
+`Option<T>`/`#[serde(default)]`.
+
+The backup/restore side is a separate gap: `oag backup` (CLI
+`commands.rs:518-550`) is the only production caller of
+`oag_storage::backup_to`; it writes a `VACUUM INTO` snapshot, warns that
+full peers replicate graph events so the database is usually not the
+only copy, and with `--pin` pins the snapshot and best-effort records
+the CID in the graph pin index (a pin failure is loud; an index-record
+failure is only a warning). `identity_restore` restores only
+`identity.key`, not `oag.sqlite`; there is no repo-provided
+database-restore command/function. The backup test opens the snapshot
+with `open_pool` and queries it, but that is validation, not a restore
+command.
+
+Evidence labels: the shim, the empty chains, the call sites, the
+Admin/CLI gating, the tests, and the rebuild/re-normalization statement
+are `Implemented`; the "true no-op today" and the future convert-perm
+write behavior are `Inferred` from the empty chains/spec; whether any
+deployment uses `oag migrate`, whether a second schema shape is planned,
+and whether the supersession row type will get a typed read path are
+`Unknown`. The backup/restore gap is named for the next investigation.
+No target test, server, migration, or client was run. The finding is
+`findings/0366-row-level-artifact-versioning-noop-shim.md`.
+
+README now says findings `0001` through `0366`, and its core coverage
+bullet adds the row-level shim's no-op behavior and Admin/CLI
+convert-perm path. `PROGRESS.md` says `0001`–`0366` and names 0366 in
+the latest-work sentence. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the database backup/restore path — the CLI
+`oag backup` command and `--pin`/pin-index behavior in
+`crates/oag-cli/src/commands.rs:490-550`, the `identity_restore`
+function, and the absence of a database-restore command/function; then
+the projector's per-event writes (`oag_events::projector::project`).
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -604` and exits 1
+by design; it no longer reports a missing finding 0366. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the database backup/restore path
+(`oag backup`/`identity_restore`/the missing restore command), then the
+projector's per-event writes.
