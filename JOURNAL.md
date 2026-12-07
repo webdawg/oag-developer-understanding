@@ -1988,3 +1988,82 @@ Named next file/symbol: the actor declaration/key-proof/
 arm and deterministic actor id, the `identity_assurance` ranking
 signal, and the `spec/09` proof section — to separate the actor
 signing-key lifecycle from the API-key lifecycle documented here.
+
+## 2026-12-07 — finding 0374: actor declaration, the local proof, key-derived ids, and the presence-based identity_assurance signal
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0374` closes the actor declaration/proof path. The proof is
+a local, declaration-time check in `GraphService::declare_actor`
+(`service.rs:13-69,231-284`): name <= 512, identity_uri <= 2048,
+optional 32-byte public key, and an Ed25519 `PublicKeyProof` under
+`OAG:ACTOR_KEY_PROOF:v1:` over canonical
+`{actor_type, name, identity_uri}`. A tampered signature, a proof
+for a different label, a public key that did not produce the
+signature, or an oversized name/URI is rejected before commit. The
+commit payload (`ActorDeclarePayload`) carries only actor type,
+name, optional public-key hex, and optional identity URI; the proof
+signature is not stored or transmitted. The event is signed by the
+local peer identity, not the actor key.
+
+The projector (`projector.rs:308-349`) parses the actor type and the
+optional 32-byte public key, derives the seed as the public-key hex
+(or the event id hex when no key), computes `ActorId::derive` under
+`OAG:ACTOR:v1:` (`ids.rs:136-139`), builds the actor with empty
+metadata, inserts with `INSERT OR IGNORE`, and returns
+`ActorDeclared`. It does not verify a proof, check an existing actor,
+or update one. A repeated same-key declaration derives the same id
+and the old row wins; a conflicting-label same-key declaration also
+derives the same id and the old row wins, so the new label is not
+applied. The local-only length/`VerifyingKey`/proof checks are not
+repeated at the projection boundary; the projector accepts any 32
+byte public key.
+
+The `identity_assurance` signal (`corroboration.rs:144-157,198-203,
+351-363`) is computed from the actor row's `public_key` and
+`identity_uri` presence only: both 1.0, key only 0.7, URI only 0.3,
+neither 0.0. The edge value is the mean across distinct active
+actors (missing actor row 0.0), not a max; the `Actor` struct has no
+proof/assurance field. The human UI formats it to two decimals and
+the roadmap template displays it; spec/06 documents a
+CLI/REST/MCP exposure. The local proof is a real gate, but the
+projection/replication layer cannot distinguish a locally
+proof-verified key from a remote origin-asserted key with the same
+public key/URI; the assurance signal is presence-based. The
+spec/09 proof section accurately describes the local exact-label
+verification, the assurance raise, and the stable key-derived id,
+but the `ACTOR_DECLARE` event-table rows (`spec/02:131`,
+`docs/event-protocol:113`) say "key proof"/"optional public-key
+proof," which conflates the service-layer proof input with the event
+payload. The actual payload has no proof. The `spec/09` and
+`spec/06`/data-model "verified" wording is accurate for a locally
+verified actor but not distinguishable in the actor row.
+
+The finding also records the duplicate/conflicting-label behavior,
+the missing local-only checks on the remote/projector path, the
+`same_public_key_dedups` same-label test and the absent
+conflicting-label test, the missing actor row scoring 0.0, the mean
+rather than max, and the labels: the proof/derivation/assurance/tier
+facts are `Implemented`; the invalid-remote-key and conflicting-label
+projection outcomes are `Inferred`; whether the proof should be a
+replicated event field, whether assurance should track proof
+provenance, whether a conflicting label should update/reject, and
+whether the source event table/spec should be corrected are
+`Unknown`. README/PROGRESS now cover findings `0001`–`0374`;
+PROGRESS names 0374. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the actor identity-URI redaction path and its
+interaction with `identity_assurance`/rebuild —
+`oag-graph/src/redaction.rs::redact_actor_identity_uri`, the
+`actor_identity_uri_redactions` projection, and whether a redacted
+identity URI changes the assurance score or is recomputed from the
+post-redaction actor row.
