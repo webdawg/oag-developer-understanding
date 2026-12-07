@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0423`.
+2. [findings/](findings/) — mechanism findings `0001` through `0424`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -717,6 +717,51 @@ integration.
   f32-relative tolerance; the 50ms sleep is not a readiness barrier;
   0407 covers floor/recovery. Proposed, not present; the source repo is
   not modified and no test was run.
+- Client-side `answer: None` policy/test matrix: the engine client
+  currently returns `Ok(Request)` even when `answer: None`; the
+  `HandleOutcome` (`NoRoute`/`TooManyHops`) and the carrier's
+  `Forwarded`/`Failed` are internal and not on the wire, and there is no
+  client policy. The base `peer_fetch` writes `--out` only after
+  `fetch_and_verify` succeeds (direct `std::fs::write`, not temp+rename)
+  but maps any error to anyhow, has no typed refusal reason, and has no
+  retry/fallback; non-success HTTP becomes `TransferError::Internal`, so
+  the server's taxonomy is not surfaced. Proposed pure policy:
+  `Action` (`UseAnswer`, `RetryOrigin { next }`, `Fallback { next }`,
+  `Report(RefusalReason)`, `Abort(TransportError)`, `Escalate`) and a
+  `PolicyContext` (origins, attempts, deadline, allow_fallback,
+  max_attempts, backoff), with a pure `decide(outcome, context) ->
+  Action`. `RetryOrigin { next }` means the next configured origin, not
+  the same origin. `Answered` -> `UseAnswer`, no retry; the caller's
+  write/commit/record happens only after success. `NoRoute` ->
+  fallback/retry another origin if allowed, else report; no same-path
+  retry by default. `TooManyHops` -> no blind same-path retry; only an
+  explicitly allowed different budget/route/origin. `ForwardFailed` ->
+  fallback/retry another origin if plausibly transient, else report
+  hop/kind; distinguish `Connect` from `Write`/`Read`/`NotARequest`.
+  `Relayed` -> surface the inner reason, then apply the inner rule.
+  `Timeout` -> retry/fallback only with a retry budget/transient
+  failure, else report; the deadline scope is a design Unknown.
+  `Internal` -> report/abort by default. `Err(TransportError)` -> the
+  default retryable category with backoff/timeout/max attempts, but no
+  success side effect until a verified `Answered`; classify the error
+  because a malformed/protocol response may not be safely retried. The
+  pure policy can be unit-tested with injected outcomes; fallback needs
+  a higher-level origin/neighbor registry/router because the engine
+  client has one origin address. Test matrix: unit tests of `decide`
+  with injected outcomes/contexts (zero/one/many origins, max
+  attempts/deadline, each refusal reason, answered/transport split); a
+  stub typed transport integration matrix to verify next-origin/
+  fallback, no write/commit/record on refusal or transport error, stop
+  at attempt/deadline, and refusal-vs-transport distinction; a
+  compatibility test that old `send_with` still returns
+  `Ok(Request)` with `answer: None`; and a base `peer_fetch` contrast
+  test that `--out` is written only after success and is not
+  created/overwritten on failure (fresh path; a pre-existing file would
+  remain; the direct write is not atomic). The 0414/0415/0417 tests
+  currently assert `answer: None`/contributions; a typed client/policy
+  would add reason assertions. The 0420/0421/0423 pad/route tests are
+  server/pad tests and do not exercise this policy. Proposed, not
+  present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

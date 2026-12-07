@@ -6012,3 +6012,129 @@ design is closed as documentation; the next mechanism is the
 client-policy test matrix or a longer chain.
 
 SCORE: -1097
+
+## 2026-12-07 — finding 0424: proposed client-side answer:None policy and test matrix
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0424 adds
+`findings/0424-client-answer-policy-test-matrix.md` and records the
+client-side `answer: None` policy/test matrix named by 0423's next
+investigation:
+
+- Current engine client: `send_with` returns `std::io::Result<Request>`
+  and `Ok` for any `Message::Request` response, including
+  `answer: None`; `Err` only for non-Request/transport/I-O/JSON/oversize.
+  `handle` returns an internal `HandleOutcome` (`NoRoute`/`TooManyHops`)
+  and the carrier classifies `Answered`/`Forwarded`/`Failed`; the wire
+  has no status. A server-side forward failure writes the local request
+  back unanswered, so the client sees `Ok` + `None`, not a transport
+  error. A client with `Ok` + `None` sees the contributions but not the
+  reason. No source implements a client policy or typed outcome.
+- Base transfer contrast: `peer_fetch` calls `fetch_and_verify` and maps
+  any `Err` to anyhow; it writes `--out` only after success
+  (`commands.rs:125-127`) with a direct `std::fs::write` (not temp+rename),
+  then prints the verified fields. It has no retry/fallback and no typed
+  refusal reason. `fetch_and_verify` returns `Result<VerifiedFetch,
+  TransferError>`; transport/non-success HTTP becomes `Internal` with the
+  status/body (`:452-458`), missing/malformed receipt is `Internal`
+  (`:460-468`), content mismatch is `ReceiptMismatch` (`:475-478`),
+  receipt verification/expected-peer errors are typed (`:481-484`), and a
+  client record failure propagates. The server's `TransferError`/status
+  taxonomy (`:101-157`) is not parsed into the client's variants on the
+  non-success path. The receipt is a content/immediate-server proof, not
+  an engine route refusal. The write-after-success rule is the right
+  boundary for not writing before success, but the direct write is not
+  atomic and a pre-existing `--out` would remain on failure.
+- Proposed pure policy: `Action` (`UseAnswer`, `RetryOrigin { next }`,
+  `Fallback { next }`, `Report(RefusalReason)`, `Abort(TransportError)`,
+  `Escalate(RefusalReason, Vec<Origin>)`) and a `PolicyContext`
+  (origins, attempts, deadline, allow_fallback, max_attempts, backoff),
+  with a pure `decide(outcome, context) -> Action`. `RetryOrigin { next }`
+  means the next configured origin, not the same origin; `Fallback` is
+  the same transition under another policy label. `Answered` ->
+  `UseAnswer` and no retry; the caller's write/commit/record happens only
+  after success. `NoRoute` -> fallback/retry another origin if allowed,
+  else report; no same-path retry by default. `TooManyHops` -> no
+  blind same-path retry; only an explicitly allowed different
+  budget/route/origin. `ForwardFailed` -> fallback/retry another origin
+  if plausibly transient, else report hop/kind; distinguish
+  `Connect` from `Write`/`Read`/`NotARequest`. `Relayed` -> surface the
+  inner reason, then apply the inner rule. `Timeout` -> retry/fallback
+  only with a retry budget/transient failure, else report; the deadline
+  scope is a design Unknown. `Internal` -> report/abort by default.
+  `Err(TransportError)` -> the default retryable category with
+  backoff/timeout/max attempts, but no success side effect until a
+  verified `Answered`; classify the transport error because a malformed/
+  protocol response may not be safely retried. The pure policy can be
+  unit-tested with injected outcomes; fallback needs a higher-level
+  origin/neighbor registry/router because the engine client has one
+  origin address.
+- Test matrix (Proposed): unit tests of the pure `decide` with injected
+  `Outcome`/`PolicyContext` covering zero/one/many origins, max
+  attempts/deadline, each refusal reason, and the
+  `Answered`/transport-error split; a stub typed transport integration
+  matrix to verify the policy calls the next origin/fallback, does not
+  write/commit/record on refusal or transport error, stops at the
+  attempt/deadline limit, and distinguishes refusal from transport
+  error; a compatibility test that old `send_with` still returns
+  `Ok(Request)` with `answer: None` for an unanswered response; and a
+  base `peer_fetch` contrast test that `--out` is written only after
+  `fetch_and_verify` succeeds and is not created/overwritten on failure
+  (fresh path; a pre-existing file would remain). The 0414/0415/0417
+  tests currently assert `answer: None`/contributions; a typed
+  client/policy would add reason assertions. The 0420/0421/0423 pad/route
+  tests are server/pad tests and do not exercise this policy; they could
+  add a typed reason assertion, but the matrix is orthogonal. No
+  engine/network/test was run.
+- Labels: Implemented for the current answer/`send_with`/
+  `forward_and_observe`/`handle` behavior, the internal
+  `HandleOutcome`/carrier classifications, the base `peer_fetch`
+  write-only-after-success/direct `std::fs::write`/no retry/fallback,
+  the base `TransferError`/status/`fetch_and_verify`/non-success
+  `Internal` behavior, the answered-only `DreamLog`, and the absence of
+  an engine client policy or typed outcome in the inspected source;
+  Documented intent for the base spec/client-writes-after-checks and the
+  0422 design; Inferred for the pure policy/testability, the
+  higher-level registry/router need for fallback, the write-after-success
+  boundary, the base taxonomy being partial because non-success becomes
+  `Internal`, and the pad/route tests being orthogonal to the client
+  policy; Proposed for the `Action`/`PolicyContext`/`decide` sketch, the
+  reason-by-reason rules, the unit + stub-transport matrix, the additive
+  `send_typed`/policy wiring, the compatibility test, and the base
+  contrast test; Unknown for the exact action taxonomy and whether
+  retry/fallback is desired, the origin/neighbor registry/router design,
+  the policy's location (client vs higher-level router), the
+  `Timeout`/deadline scope, how a base typed refusal would be surfaced
+  from the current `Internal`/status path, durable refusal logging/bounds,
+  adoption by the source repo, and interoperation with old `send_with`
+  clients. No source change; no resolver/network/transfer/test/server/
+  client run.
+
+Change since 0423: no source head moved; 0424 documents the client-side
+`answer: None` policy/test matrix named by 0423's next investigation as
+Proposed and does not supersede 0414/0415/0417/0419/0420/0421/0422/0423.
+The source repository is not modified; no test/engine/server/client/
+database was run. The `goal-check.sh` run after this journal entry was
+`SCORE: -1096`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a four-choice or longer multi-hop/multi-choice
+pad/route test, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe`. The second mechanism is
+a concrete client-policy implementation/test run for the proposed
+`decide`/`Action` design, using `oag_api::transfer::fetch_and_verify`/
+`TransferError`/`peer_fetch` for the base error/status contrast and the
+engine's `Engine::handle`/`HandleOutcome`/`socket::send_with` for the
+response envelope. The client-policy matrix is closed as documentation;
+the next mechanism is a longer chain or a concrete client-policy
+design/run.
+
+SCORE: -1096

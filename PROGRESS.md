@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0423` exist. The latest work documented the
+Findings `0001`–`0424` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -607,6 +607,51 @@ answer (0377), and the embedding cache/recompute path: node-text
   f32-relative tolerance; the 50ms sleep is not a readiness barrier;
   0407 covers floor/recovery. Proposed, not present; the source repo is
   not modified and no test was run.
+  `0424` documents the client-side `answer: None` policy/test matrix:
+  the engine client currently returns `Ok(Request)` even when
+  `answer: None`; the `HandleOutcome` (`NoRoute`/`TooManyHops`) and the
+  carrier's `Forwarded`/`Failed` are internal and not on the wire, and
+  there is no client policy. The base `peer_fetch` writes `--out` only
+  after `fetch_and_verify` succeeds (direct `std::fs::write`, not
+  temp+rename) but maps any error to anyhow, has no typed refusal
+  reason, and has no retry/fallback; non-success HTTP becomes
+  `TransferError::Internal`, so the server's taxonomy is not surfaced.
+  Proposed pure policy: `Action` (`UseAnswer`, `RetryOrigin { next }`,
+  `Fallback { next }`, `Report(RefusalReason)`, `Abort(TransportError)`,
+  `Escalate`) and a `PolicyContext` (origins, attempts, deadline,
+  allow_fallback, max_attempts, backoff), with a pure
+  `decide(outcome, context) -> Action`. `RetryOrigin { next }` means the
+  next configured origin, not the same origin. `Answered` ->
+  `UseAnswer`, no retry; the caller's write/commit/record happens only
+  after success. `NoRoute` -> fallback/retry another origin if allowed,
+  else report; no same-path retry by default. `TooManyHops` -> no blind
+  same-path retry; only an explicitly allowed different
+  budget/route/origin. `ForwardFailed` -> fallback/retry another origin
+  if plausibly transient, else report hop/kind; distinguish `Connect`
+  from `Write`/`Read`/`NotARequest`. `Relayed` -> surface the inner
+  reason, then apply the inner rule. `Timeout` -> retry/fallback only
+  with a retry budget/transient failure, else report; the deadline scope
+  is a design Unknown. `Internal` -> report/abort by default.
+  `Err(TransportError)` -> the default retryable category with
+  backoff/timeout/max attempts, but no success side effect until a
+  verified `Answered`; classify the error because a malformed/protocol
+  response may not be safely retried. The pure policy can be unit-tested
+  with injected outcomes; fallback needs a higher-level origin/neighbor
+  registry/router because the engine client has one origin address. Test
+  matrix: unit tests of `decide` with injected outcomes/contexts
+  (zero/one/many origins, max attempts/deadline, each refusal reason,
+  answered/transport split); a stub typed transport integration matrix
+  to verify next-origin/fallback, no write/commit/record on refusal or
+  transport error, stop at attempt/deadline, and refusal-vs-transport
+  distinction; a compatibility test that old `send_with` still returns
+  `Ok(Request)` with `answer: None`; and a base `peer_fetch` contrast
+  test that `--out` is written only after success and is not
+  created/overwritten on failure (fresh path; a pre-existing file would
+  remain; the direct write is not atomic). The 0414/0415/0417 tests
+  currently assert `answer: None`/contributions; a typed client/policy
+  would add reason assertions. The 0420/0421/0423 pad/route tests are
+  server/pad tests and do not exercise this policy. Proposed, not
+  present; the source repo is not modified and no test was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
