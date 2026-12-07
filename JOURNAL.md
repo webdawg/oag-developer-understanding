@@ -5068,3 +5068,105 @@ request). The chain is closed; the next mechanism is the observation/learning
 loop or the refusal paths.
 
 SCORE: -1007
+
+## 2026-12-07 — finding 0414: refusal paths and unanswered requests
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0414 adds
+`findings/0414-refusal-paths-and-unanswered-requests.md` and records:
+
+- The wire types have no distinct refusal status: `Request` is
+  `id`/`target`/`payload`/`contributions`/`answer`, and `Message` is
+  `Request`/`PadRequest`/`PadResponse`. `NoRoute` (empty neighbor list;
+  `route` returns `None` only then) and `TooManyHops` (64-contribution
+  forwarding budget checked after the resolver) are written back as a
+  `Request` with `answer: None` and the contributions collected so far. A
+  failed forward in `forward_and_observe` writes the **local** request back
+  with the contributions up to the local node and no answer. `send`/
+  `send_with` return that `Request` successfully on I/O success; only a
+  non-`Request` message or I/O is an error, so the caller must check
+  `answer.is_none()` and the response cannot distinguish `NoRoute` from
+  `TooManyHops`, a dead end, or a failed forward.
+- `Engine::handle` order: draw source/previous, append contribution, resolve
+  (answer/dream/Answered before the budget), then check
+  `contributions.len() >= 64` -> `TooManyHops` (the contribution is still
+  added), then `route` -> `RouteTo` or `NoRoute`, with no reinforcement.
+  `route` returns `None` only for empty neighbors; with non-empty neighbors
+  it always returns `Some` (floored weights, BLAKE3 seed walk, last on
+  overflow). The engine tests (`:691-749`) cover near-limit
+  `MAX_ROUTE_HOPS - 2` -> RouteTo with `MAX_ROUTE_HOPS - 1`
+  contributions, at-limit `MAX_ROUTE_HOPS - 1` -> TooManyHops with
+  `MAX_ROUTE_HOPS` contributions, and an answerable
+  `MAX_ROUTE_HOPS + 500` chain -> Answered.
+- `serve_on` (`socket.rs:488-550`) handles `Request` by locking the engine
+  and calling `handle`; on `RouteTo` it calls `forward_and_observe` and
+  returns if that relays; on `NoRoute`/`TooManyHops`/`Answered` it writes
+  the mutated request back; on a failed forward it writes the local request
+  back. `forward_and_observe` (`:610-654`) connects, writes the cloned
+  request, and reads one response under the upstream timeout; connect/
+  write/read/non-Request failure observes `Failed` and returns `None` (no
+  relay, local request written back); otherwise it observes `Answered` if
+  `response.answer.is_some()` else `Forwarded`, relays the response
+  (ignoring the client-relay write result), and returns `Some(())`. A
+  relayed unanswered response is therefore `Forwarded` (no pad change) and
+  passed to the client; a `NoRoute`/`TooManyHops` dead end propagates that
+  way, while the hop that failed to connect/write/read is penalized
+  `Failed` and its partial response is not relayed. The `TcpTransport` write
+  propagates with `?`; the client-relay and non-route writes are ignored, so
+  a client write failure can drop the connection. The 16 MiB inbound
+  `read_message` cap and malformed/oversized input drop the connection
+  before the engine.
+- The TCP 3-node chain test uses three hops and never exercises
+  `NoRoute`/`TooManyHops`/a failed forward; the engine budget tests cover
+  the refusal boundaries. The client-visible contribution-count clues are
+  documented; a 64-contribution `TooManyHops` is distinguishable from a
+  shorter dead end, but not the reason in general, and a failed forward at
+  the origin looks like a one-contribution `NoRoute`.
+- Labels: Implemented for the wire types without a status field, the engine
+  append/resolve/budget/route order and no-reinforcement rule, the
+  near/at-limit and answerable-long-chain behavior, `route`'s
+  empty-neighbor `None` and always-`Some` with neighbors, the TCP
+  `serve_on`/`forward_and_observe` handling and local-request writeback,
+  the `Failed`/`Answered`/`Forwarded` classification, the ignored
+  client-relay/non-route writes, the unanswered-request client behavior,
+  and the source test expectations; Documented intent/recorded results for
+  the engine comments that the budget bounds forwarding not recording or
+  answering, the `forward_and_observe` comment about answered/unreachable/
+  forwarded-but-unanswered, the test comments, and the source tests'
+  expectations; Inferred for `NoRoute` being effectively the empty-neighbor
+  refusal, the client not distinguishing refusal reasons, a failed forward
+  at the origin looking like a one-contribution `NoRoute`, upstream hops
+  before a relayed dead end observing `Forwarded`, and the ignored
+  client-relay write turning a clean refusal into a reset/timeout; Unknown
+  for whether the missing status field is intentional and clients should
+  infer refusals, whether `NoRoute`/`TooManyHops` should be distinguished
+  on the wire, whether a `TooManyHops` reason should be included, whether
+  the client-relay write should be retried/surfaced, and whether the
+  `Forwarded` classification of a dead end is intended or should penalize.
+  No engine/test/server/client/database was run; the tests are inspected,
+  not executed.
+
+Change since 0413: no source head moved; 0414 documents the
+refusal/observation boundary named by 0413's next investigation and does
+not supersede 0401-0413. The engine budget tests and TCP chain test are
+source-inspected, not executed. The `goal-check.sh` run after this journal
+entry was `SCORE: -1006`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the pad-learning effect under real TCP forwarding —
+`engine.rs:561-585` (`observe_hop` gains/penalties/floor/normalize) combined
+with `socket.rs:617-654` (which hop gets which outcome in the chain) — or
+the client-side handling of `answer: None` in the examples/tests (whether
+any client checks the answer or treats it as a normal response). The
+refusal paths are closed; the next mechanism is the observation/learning
+loop or the client's unanswered-request policy.
+
+SCORE: -1006

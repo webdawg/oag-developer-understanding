@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0413` exist. The latest work documented the
+Findings `0001`–`0414` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -374,7 +374,23 @@ answer (0377), and the embedding cache/recompute path: node-text
   companion full-stack test covers the adapter/storage read and a
   single-node answer. The 50ms sleep is not a readiness barrier; handles are
   aborted, not joined. Source inspection only; no test/engine/server/client/
-  database was run.
+  database was run. `0414` documents the refusal paths: `NoRoute` (empty
+  neighbor list), `TooManyHops` (64-contribution forwarding budget checked
+  after the resolver), and a failed forward (`forward_and_observe`
+  connect/write/read/non-Request failure) have no distinct wire status.
+  `Request` has only id/target/payload/contributions/answer;
+  `NoRoute`/`TooManyHops` are written back as `Request` with `answer: None`
+  and the contributions so far, and a failed forward writes the local
+  request back. `send`/`send_with` return that `Request` on I/O success; the
+  caller must check `answer.is_none()`, and the response cannot distinguish
+  the refusal reasons. The engine budget tests cover near-limit RouteTo,
+  at-limit TooManyHops with 64 contributions, and an answerable long chain;
+  the TCP 3-node chain uses 3 hops and never refuses. `forward_and_observe`
+  observes Failed on failure (no relay) and Forwarded for a relayed
+  unanswered response (no pad change), relays it; the client-relay and
+  non-route writes are ignored, so a client write failure can drop the
+  connection. Source inspection only; no engine/test/server/client/database
+  was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 

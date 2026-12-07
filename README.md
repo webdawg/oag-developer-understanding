@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0413`.
+2. [findings/](findings/) — mechanism findings `0001` through `0414`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -485,6 +485,22 @@ integration.
   single-node answer. The 50ms sleep is not a readiness barrier; handles are
   aborted, not joined. Source inspection only; no test/engine/server/client/
   database was run.
+- Refusal paths: `NoRoute` (empty neighbor list), `TooManyHops`
+  (64-contribution forwarding budget checked after the resolver), and a
+  failed forward (`forward_and_observe` connect/write/read/non-Request
+  failure) have no distinct wire status. `Request` has only
+  id/target/payload/contributions/answer; `NoRoute`/`TooManyHops` are
+  written back as `Request` with `answer: None` and the contributions so
+  far, and a failed forward writes the local request back. `send`/
+  `send_with` return that `Request` on I/O success; the caller must check
+  `answer.is_none()`, and the response cannot distinguish the refusal
+  reasons. The engine budget tests cover near-limit RouteTo, at-limit
+  TooManyHops with 64 contributions, and an answerable long chain; the TCP
+  3-node chain uses 3 hops and never refuses. `forward_and_observe` observes
+  Failed on failure (no relay) and Forwarded for a relayed unanswered
+  response (no pad change), relays it; the client-relay and non-route
+  writes are ignored, so a client write failure can drop the connection.
+  Source inspection only; no engine/test/server/client/database was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
