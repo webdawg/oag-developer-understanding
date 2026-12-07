@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0411` exist. The latest work documented the
+Findings `0001`–`0412` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -340,7 +340,22 @@ answer (0377), and the embedding cache/recompute path: node-text
   recomputes the identity because the transport does not store the seed; a
   different seed yields a different address. The loopback test and the
   test-only TCP `integration.rs` are inspected, not executed. Source
-  inspection only; no Reticulum/engine/test was run.
+  inspection only; no Reticulum/engine/test was run. `0412` documents the
+  example composition and absent production wiring: the imagination repo has
+  no binary; `examples/node.rs` is the only application-level node
+  composition. It takes `<oag.sqlite> <node-peer-id-hex> <listen-addr>`,
+  hex-decodes the peer ID, loads the 0409 adapter, builds a five-resolver
+  `CompositeResolver` in order Local (empty), Store (in-memory), Url, Cid
+  (`HttpGatewayFetcher` to hardcoded `https://ipfs.io`), and Peer
+  (`HttpPeerFetcher` with a fresh `oag_crypto::PeerIdentity::generate()` per
+  run), logs to stderr, and calls TCP `socket::serve` forever. The comments'
+  "assembled from the resolvers the node happens to have" overstate the
+  code: the list is hardcoded, the store is not the oag store, and the peer
+  path uses `fetch` (no receipt verification). No Reticulum seed/uplink,
+  gather path, persistence, custom source/shard, graceful shutdown, or
+  metrics. The Reticulum crate has no example/binary (loopback test only);
+  `integration.rs` is test-only TCP. Source inspection only; no
+  example/engine/database/resolver/server/client was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 

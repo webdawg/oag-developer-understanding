@@ -4885,3 +4885,92 @@ next mechanism is the production composition or the TCP 3-node chain
 semantics in `integration.rs`.
 
 SCORE: -1009
+
+## 2026-12-07 — finding 0412: the example composition and absent production wiring
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0412 adds
+`findings/0412-example-composition-and-absent-production-wiring.md` and
+records:
+
+- The only application-level node composition in the imagination repo is
+  `crates/oag-imagination/examples/node.rs`, an example, not a binary or
+  service. It takes `<oag.sqlite> <node-peer-id-hex> <listen-addr>` (the
+  first missing arg panics with the usage message; the second/third have
+  their own messages; extra args are ignored), hex-decodes the peer ID into
+  `[u8;32]`, calls `NodeAdapter::load`, clones the engine's `node_id` and
+  neighbor count, wraps the engine in `Arc<Mutex<_>>`, builds a
+  `CompositeResolver` in order Local (empty), Store (in-memory), Url, Cid
+  (`HttpGatewayFetcher` to hardcoded `https://ipfs.io`), and Peer
+  (`HttpPeerFetcher` with `oag_crypto::PeerIdentity::generate()`), logs the
+  node/listen/neighbor count to stderr, and calls `socket::serve`, which
+  serves TCP forever (0401).
+- The resolver list is hardcoded, not read from the node. The in-memory
+  `StoreResolver` is not the oag store; the `LocalResolver` is empty; the
+  Cid resolver uses a public gateway with no verify/pin/timeout; the Peer
+  resolver uses `HttpPeerFetcher::fetch` (not `fetch_with_receipt`), so the
+  example's peer path does not verify receipts (0402/0403). The peer fetcher
+  identity is fresh per run and is not the adapter's `node_peer_id`; it is
+  not loaded from the oag DB. The example's comments claim the composite is
+  "assembled from the resolvers the node happens to have" and that the peer
+  fetch goes through oag's transfer protocol; the code shows a hardcoded
+  list, an in-memory store, a public gateway, and a fresh identity.
+- The crate has no `src/main.rs`, no `[[bin]]`, no application configuration
+  (only `.cargo/config.toml` build settings), no Reticulum seed/uplink, no
+  `gather_file` path, no engine persistence, no custom source or shard, no
+  graceful shutdown, and no metrics. The example does not call
+  `gather_file`/`gather_file_with`, does not use Reticulum, does not set
+  dream-log bounds (defaults apply), and does not set a resolver timeout or
+  global deadline. It does not handle signals; the server runs until killed.
+  There is no startup validation that the DB is an oag DB, the peer ID is a
+  real peer, the listen address is free, or the resolvers can reach anything.
+- The Reticulum crate has no example/binary; its only composition is the
+  loopback test. The imagination `integration.rs` is test-only
+  (`#[cfg(test)] mod tests` at line 8) and uses TCP `serve_on`/`send` with
+  a real oag DB and a three-node chain; it is not production. No file in the
+  imagination repo wires the Reticulum adapter into a runnable node or
+  `gather_file` into a service; those are library APIs plus tests.
+- Labels: Implemented for the example's args/hex/load/resolver order/
+  hardcoded gateway/fresh peer identity/log/`socket::serve` and the absence
+  of a binary/config/Reticulum/gather/persistence/source/shard/shutdown/
+  metrics in the imagination crate/repo; Documented intent/recorded results
+  for the example's doc-comment claims, the "assembled from the resolvers
+  the node has" wording, the peer-transfer-protocol claim, and the test
+  descriptions; Inferred for the example not being a production service,
+  the fresh peer identity being ephemeral and not the node ID, the in-memory
+  store not being the oag store, the hardcoded gateway not being
+  configuration, and the peer path not verifying receipts; Unknown for
+  whether a production binary/service is planned outside the repo, whether
+  the fresh identity is intentional or a gap, whether the hardcoded gateway
+  is acceptable, whether the in-memory store is intended, what production
+  configuration would need, and whether another crate is expected to wrap
+  Reticulum/gather in a binary. No example/engine/database/resolver/server/
+  client was run; the loopback and integration tests are inspected, not
+  executed.
+
+Change since 0411: no source head moved; 0412 documents the example
+composition and absent production wiring named by 0411's next investigation
+and does not supersede 0401-0411. The Reticulum crate has no example/
+binary; its loopback test is the only composition, and `integration.rs` is
+a test-only TCP composition. The `goal-check.sh` run after this journal
+entry was `SCORE: -1008`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the TCP three-node chain semantics in
+`crates/oag-imagination/src/integration.rs` (`:70-139`): the node-a/b/c
+construction, the `FnResolver` that returns `None` on A/B and an answer on
+C, the expected three contributions and order, and whether the test
+exercises the engine's `RouteTo`/forward path or only the TCP `serve_on`
+dispatch and in-memory routing. The example composition is closed; the next
+mechanism is the TCP 3-node chain or a production wiring outside this
+repository.
+
+SCORE: -1008

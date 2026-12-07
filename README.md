@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0411`.
+2. [findings/](findings/) — mechanism findings `0001` through `0412`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -452,6 +452,21 @@ integration.
   no graph/TCP engine carrier/public network) and the test-only TCP
   `integration.rs` (real oag DB, NodeAdapter, 3-node chain) are inspected,
   not executed. Source inspection only; no Reticulum/engine/test was run.
+- The example composition and absent production wiring: the imagination repo
+  has no binary; `examples/node.rs` is the only application-level node
+  composition. It takes `<oag.sqlite> <node-peer-id-hex> <listen-addr>`,
+  hex-decodes the peer ID, loads the 0409 adapter, builds a five-resolver
+  `CompositeResolver` in order Local (empty), Store (in-memory), Url, Cid
+  (`HttpGatewayFetcher` to hardcoded `https://ipfs.io`), and Peer
+  (`HttpPeerFetcher` with a fresh `oag_crypto::PeerIdentity::generate()` per
+  run), logs to stderr, and calls TCP `socket::serve` forever. The comments'
+  "assembled from the resolvers the node happens to have" overstate the
+  code: the list is hardcoded, the store is not the oag store, and the peer
+  path uses `fetch` (no receipt verification). No Reticulum seed/uplink,
+  gather path, persistence, custom source/shard, graceful shutdown, or
+  metrics. The Reticulum crate has no example/binary (loopback test only);
+  `integration.rs` is test-only TCP. Source inspection only; no
+  example/engine/database/resolver/server/client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
