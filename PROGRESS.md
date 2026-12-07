@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0381` exist. The latest work documented the
+Findings `0001`–`0382` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -75,8 +75,14 @@ answer (0377), and the embedding cache/recompute path: node-text
   order, the tombstone-count semantics (not rows changed), the ignored reapply boolean,
   the operator-vs-ingest writer contrast, the irreversible/reversible and `--force`
   asymmetry, the combined operator list versus the separate `oag peer forks` viewer, and
-  the evidence-FTS boundary (0381). `JOURNAL.md` is the authoritative append-only
-  record; this file is a short status only.
+  the evidence-FTS boundary (0381), plus the fork resolver/merge gap: the durable
+  `peer_forks` evidence with both ids and the incoming signed JSON, the sticky
+  `peers.forked` flag, the parked origin head, the default-retry/positive-trust-
+  refusal behavior, the read-only `oag peer forks`/`peer list`/`peer remove`
+  surface, the absence of any accept/merge/resolver command or API/MCP path, the
+  data a resolver would need, and the indefinite-stuck/hidden-state consequence
+  (0382). `JOURNAL.md` is the authoritative append-only record; this file is a
+  short status only.
 
 ## Decisions
 

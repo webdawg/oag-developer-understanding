@@ -2633,3 +2633,79 @@ the two pull loops, `oag peer forks`, and the absence of a resolver
 command). The first closes the 0380 correction's remaining Unknown;
 the second is the operational fork-stuck gap that 0372 documents but
 does not resolve.
+
+## 2026-12-07 — finding 0382: fork resolver/merge gap
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0382 closes the operational fork gap named after 0381. A fork
+is a durable, sticky, parked state: ingest records a `peer_forks`
+row with existing id (`event_id_a`), incoming id (`event_id_b`),
+detection time, and the incoming full signed JSON
+(`event_b_signed_json`); it upserts the peer, sets `peers.forked = 1`,
+commits, and returns `Forked` without inserting/projecting the
+incoming and without advancing the origin head. The existing event
+stays in `events` with its prior projection. `record_fork` is
+`INSERT OR IGNORE` on `(peer_id, sequence)`; `mark_forked` is
+`UPDATE peers SET forked = 1`; `upsert_peer` does not clear the flag;
+`remove_peer` deletes addresses + peer but not `peer_forks` (no FK),
+so the evidence orphans. The core and Reticulum pull loops break on
+`Forked`; the next tick re-encounters the same fork point,
+`record_fork` ignores the duplicate, `summary.forks` increments, and
+the head does not move. Default `minimum_trust = 0.0` keeps allowing
+the origin and retrying; a positive minimum trust refuses a forked
+origin (`trust_score` returns 0.0 for `forked`) unless the
+same-cluster exception applies. `oag peer sync` prints
+applied/already_known/forks and returns; it does not loop past the
+fork. The only operations are `oag peer forks` (read-only evidence,
+both ids, detected_at, incoming signed JSON), `oag peer list`
+(`forked=1`, trust 0.0), and `oag peer remove` (deletes peer/addresses,
+not the fork evidence, does not advance the head; it hides the stuck
+state). There is no resolver/merge/accept command, API/MCP endpoint, or
+background path; `oag peer resolve` is DNS, not fork resolution. The
+spec/02 "neither event is projected" wording should be read with the
+0372 distinction: the existing event's prior projection stands, the
+incoming is not projected. The non-fork ingest path would
+insert/project/advance for a new id at the expected sequence, but the
+fork branch returns before that; re-ingesting the incoming would hit
+the same fork again. A resolver would need to parse the incoming
+JSON, choose or merge, insert/project/advance the chosen successor,
+and clear `peers.forked`; the code has no such path. `rebuild`
+replays the local log (existing branch) and preserves the fork
+evidence/flag; it does not resolve. The consequence is an indefinite
+stuck state (or a hidden one after peer removal) with the rejected
+branch only inspectable as signed JSON; the system does not choose a
+winner.
+
+Labels: the fork branch/evidence/sticky flag/parked head/loop break/
+default trust/positive-trust refusal/remove_peer scope/absence of a
+resolver/rebuild peer exclusion are Implemented; the spec/02
+"neither event is projected" wording, docs/replication "until an
+operator investigates", spec/17 durable-audit, docs/api.md
+`oag peer forks`, and the test claims are Documented intent; the
+resolver requirements, the claim that the non-fork path cannot simply
+be re-run, the remove_hides_not_resolves consequence, and the
+merge-is-not-a-simple-append analysis are Inferred; whether a resolver
+is intended outside the inspected repos, whether the incoming JSON is
+sufficient/appropriate for a merge, whether manual DB intervention
+is expected, whether the same-cluster exception applies, and whether
+the system should choose existing/incoming/merged are Unknown.
+README/PROGRESS now cover findings `0001`–`0382`; PROGRESS names
+0382. The revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the evidence-FTS intended-use and any
+unsearched evidence-search path (`evidence_fts`, `0001_init.sql:198-
+221`, `GraphService::search`/`nodes::search`/`search_after`), the
+other item named by the journal after 0380's correction. The fork
+resolver/merge gap is now documented as an absence (0382); if the
+next gap is chosen elsewhere, the fork resolver would be the
+operational follow-up, but no source path exists to implement in
+this repository.
