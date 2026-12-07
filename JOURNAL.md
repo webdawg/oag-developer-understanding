@@ -2067,3 +2067,74 @@ interaction with `identity_assurance`/rebuild —
 `actor_identity_uri_redactions` projection, and whether a redacted
 identity URI changes the assurance score or is recomputed from the
 post-redaction actor row.
+
+## 2026-12-07 — finding 0375: actor identity_uri redaction, rebuild reapplication, and the post-redaction assurance drop
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0375` closes the actor identity-URI redaction path and the
+journal's assurance question. `GraphService::redact_actor_identity_uri`
+(`redaction.rs:98-148`) is an Admin-gated local operator tombstone,
+not an event. Under `BEGIN IMMEDIATE` it checks
+`actor_identity_uri_redactions` for a repeat (`ActorAlreadyRedacted`),
+updates `actors SET identity_uri = NULL` (0 rows -> `NotFound`),
+inserts `(actor_id, redacted_at, reason)`, and commits. Only
+`identity_uri` is blanked; public key/name/type, the key-derived
+actor id, API keys, assertions, and evidence remain. The tombstone
+table has no FK to `actors` (because `actors` is wiped/replayed by
+rebuild), is excluded from `clear_projection_tables`, and
+`rebuild_projection` replays the event log (restoring the original
+URI from `ActorDeclarePayload`) and then reapplies every outstanding
+tombstone, returning `actor_redactions_reapplied` (the tombstone
+count, not rows changed). The event log and other peers' copies
+retain the original URI; the redaction is local-only and is not an
+erasure from the log or an earlier backup.
+
+Because `identity_assurance_score` reads the post-redaction actor
+row (`corroboration.rs:144-157,351-363`), a key+URI actor drops
+1.0 -> 0.7, a URI-only actor 0.3 -> 0.0, and a key-only/bare actor is
+unchanged; the edge mean across distinct actors changes. The public
+key remains, so the actor is still the same key-derived actor and its
+API keys/assertions remain. The spec/17:67-69 explicitly predicts
+this assurance drop as an expected side effect, not a correctness
+break. The service has no explicit "already blank" branch; it relies
+on the update's rows-affected and does not pre-read the URI. The
+named tests use a non-NULL URI; the already-NULL case is not covered
+and is marked Unknown/small edge. A repeat redaction errors
+`ActorAlreadyRedacted`; an unknown actor errors `NotFound` before a
+tombstone; a non-admin is refused. There is no unredact. A later
+same-key declaration with a new URI derives the same actor id and the
+projector's `INSERT OR IGNORE` ignores the new row, so it does not
+restore the URI (Inferred; no redaction-plus-redeclaration test).
+At rebuild, a tombstone for a missing actor row leaves the tombstone
+and still counts it in the summary; the reapplication is blind
+(Inferred from the code; normal redaction required the actor). The
+CLI `oag redact actor-identity-uri <id> [--reason] --force` requires
+--force with a warning that the redaction is permanent, local, and
+cannot reach replicated copies; the API/MCP require admin with no
+--force; `GET /api/v1/redactions` and `oag redact list` include
+`actor_redactions`.
+
+Labels: the service/repo/rebuild/assurance/surface facts are
+`Implemented`; the later same-key declaration not restoring the URI
+is `Inferred`; the already-NULL URI case, whether the no-FK/blind
+rebuild is intended for a missing actor, and the local-only privacy
+boundary are `Unknown`/Documented intent; the spec/17 assurance-drop
+prediction is documented and consistent with the read-time score.
+README/PROGRESS now cover findings `0001`–`0375`; PROGRESS names
+0375. The revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the evidence redaction and search-suppression
+path — `GraphService::redact_evidence`, `redactions_repo`,
+`suppress_node_from_search`/`unsuppress_node_from_search`,
+`search_suppressions_repo`, and how redacted evidence still contributes
+to `evidence_strength`/corroboration and how suppression is applied as
+a live search filter, including the rebuild reapplication counts.
