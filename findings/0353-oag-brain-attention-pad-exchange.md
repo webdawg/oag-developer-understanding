@@ -9,7 +9,7 @@ client and a `--listen <addr>` axum server. The server implements fixed,
 seeded scaled dot-product self-attention over exactly two 32-float pads —
 this node's own row and the caller's row — writes its own resulting row back
 to the local `tensor_pads` row, and returns the caller's resulting row. The
-one-shot client writes the returned row as its own. The only persistent state this mechanism writes is the local pad row; it reuses the base identity and database. The program signs nothing, creates no event, and does not participate in graph sync.
+one-shot client writes the returned row as its own. The pad state this mechanism writes is only the local pad row; it reuses the base identity and database, though opening the DB can create/migrate it and loading an absent identity can create `identity.key`. The program signs nothing, creates no event, and does not participate in graph sync.
 
 ## Why it matters
 
