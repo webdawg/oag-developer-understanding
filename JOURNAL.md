@@ -2354,3 +2354,111 @@ maintenance path — `GraphService::search`/`search_page`,
 — including the semantic/keyword pagination asymmetry, the
 search-suppression scope, and the FTS index maintenance across
 rebuild/insert/delete.
+
+## 2026-12-07 — finding 0379: keyword search pagination/cursor and trigger-maintained FTS
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0379` closes the keyword side of the search pair that 0378
+opened. `sanitize_fts_query` replaces non-alphanumeric/non-whitespace
+characters with spaces, double-quotes each remaining word, and joins
+with spaces; an empty result returns an empty page. The sanitized
+string is a bound parameter; the FTS query control is the sanitizer,
+the SQL control is the binding. `GraphService::search` clamps limit to
+0..1000 and offset to >=0 and calls `nodes::search`, which joins
+`nodes_fts` to `nodes` on rowid, MATCHes the sanitized query, excludes
+live `search_suppressions` via `NOT IN`, orders by `rank, nodes.node_id`,
+and applies `LIMIT ? OFFSET ?`. The clamp is service-layer, not
+repo-layer; a direct repo caller with a negative limit would hit
+SQLite's negative-LIMIT unlimited behavior.
+
+`search_page` is the paginated contract: with a cursor it calls
+`search_after`; without one it calls `search` and offers a next cursor
+when the page is full, using the last node id. The offset path's
+full-page signal is a "may be more" heuristic: an exact-end full page
+still offers a cursor, and the next page would be empty. The cursor
+path fetches `limit + 1`, truncates to `limit`, and sets `next_cursor`
+only when there are more. `SearchCursor` is the last seen node id
+(hex), not a rank or query hash. `search_after` re-resolves that node's
+current FTS rank via `current_rank`; if the node no longer matches the
+query (deleted or text changed) the boundary is NULL and the walk
+restarts. With a valid cursor, the subquery selects `nodes.*` plus
+`nodes_fts.rank`, and the outer filter keeps
+`(search_rank > boundary) OR (search_rank = boundary AND node_id >
+boundary_id)`; the cursor row itself is excluded. A cursor from a
+different query is not detected: a non-matching node restarts, a
+matching node is treated as the boundary. The boundary moves with the
+data, so an insertion above the last seen row does not shift it; the
+test covers the insertion-above case and asserts no duplicates and
+the 11 rows visible at the start are covered. The code doc says a
+reorder can repeat or skip; the spec/07's "never repeats" sentence is
+stronger than the code's documented reordering limitation. The
+`search_after` test covers insertion, not reorder. With limit=0 both
+paths return an empty page and no next cursor (no last row to name).
+
+The FTS index is external content: `nodes_fts` over
+`name`/`description`/`canonical_identifier` with `content='nodes'` and
+`content_rowid='rowid'`, maintained by `nodes_fts_ai/ad/au`; the
+`evidence_fts` table/triggers are the sibling over
+`title`/`excerpt`/`uri`. The schema comment explains why canonical
+identifier is included: assertion-created nodes often lack
+name/description. `clear_projection_tables` deletes the 11 base
+projection tables child-first but not the FTS virtual tables, not
+`search_suppressions`, not `redactions`, not
+`actor_identity_uri_redactions`, not peer tables, and not
+`node_authority`. The base-table deletes fire the FTS delete
+triggers; the `rebuild_projection` replay fires insert triggers; the
+redaction reapply updates evidence and fires the evidence update
+trigger. The whole rebuild is one `BEGIN IMMEDIATE` transaction; a
+failure rolls back the FTS changes too; readers see the old state
+until commit. The rebuild summary has no FTS count. Suppressions and
+redactions are durable operator decisions that survive rebuild; the
+keyword `NOT IN` filter is live. The 0376 finding's schema/filter
+facts stand. Within the inspected source, no query references
+`evidence_fts`; the node search uses `nodes_fts` only. The spec/07
+describes the evidence index, but the inspected keyword path is
+node-only; whether an evidence search is intended is Unknown. The
+evidence redaction update would fire the evidence update trigger, so
+the index would reflect NULL title/excerpt if queried.
+
+Surfaces: REST/MCP/CLI keyword use `search_page` with limit default 20
+and offset default 0; the human UI uses offset-only `search` with a
+fixed 50 and no cursor. Semantic is a separate branch in all three:
+limit-only, no offset/cursor, no suppression filter, flat results.
+The API/MCP/CLI semantic branches ignore offset/cursor. The API/MCP
+keyword responses include `next_cursor`; the human UI does not. The
+`search_page` cursor-wins rule is in the service, so REST and MCP
+cannot drift. The semantic/keyword node sets can differ: suppressed
+nodes are in semantic and out of keyword, and the ranking is bm25
+versus embedding cosine.
+
+Labels: the sanitize/clamp/SQL/cursor-boundary/trigger/rebuild/surface
+facts are `Implemented`; the spec's historical negative-limit
+confirmation, the "never repeats" sentence, the evidence-FTS
+coverage claim, and the test claims are `Documented intent`; the
+exact exact-end next page, the reorder repeat/skip, and the
+rebuild rollback/commit behavior are `Inferred` (not executed);
+whether the spec's no-repeat is universal, whether the evidence FTS
+is meant to be queried, whether the service clamp is the intended
+boundary, and whether a matching cursor from another query should be
+rejected are `Unknown`. README/PROGRESS now cover findings `0001`–`0379`;
+PROGRESS names 0379. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the `search_suppressions` lifecycle and the
+evidence FTS consumer — `GraphService::suppress_node_from_search` /
+`unsuppress_node_from_search` / `list_suppressed_nodes`, the CLI/MCP
+admin commands around `redact_suppress_node` /
+`redact_unsuppress_node`, and whether any code queries
+`evidence_fts`; to document who may suppress, whether suppression
+survives rebuild and embedding recompute, whether the
+semantic/keyword asymmetry is intended, and whether the evidence FTS
+is dead schema or has an unsearched consumer.
