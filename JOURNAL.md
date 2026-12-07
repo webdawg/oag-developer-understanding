@@ -3993,3 +3993,79 @@ and the 15/20 at 256 hold outside this synthetic corpus. The source-side
 question is whether filtering `collide_multi_probe` results by `shared_bits >= 8`
 changes the 1-flip trade; the example does not do that. Neither is a source
 change.
+
+## 2026-12-07 — finding 0401: imagination's TCP serving loop and pad gathering
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0401 closes the imagination serving gap named by 0192 and the journal's
+next-investigation pointer. It documents `socket.rs`:
+
+- The wire is a 4-byte big-endian length prefix plus JSON, capped at
+  `MAX_MESSAGE_BYTES` (16 MiB). `serve` binds and calls `serve_on`, which uses
+  `serve_on_with_limits` with 30s inbound/upstream timeouts, 1024 max
+  connections, and a pre-accept semaphore whose permit is held until the
+  connection ends.
+- The loop reads one message, dispatches `Request`, `PadRequest`, or
+  `PadResponse`. A `Request` goes through `Engine::handle`, which appends a
+  contribution, tries the resolver, checks `MAX_ROUTE_HOPS` (64) after the
+  resolver, and routes with `route` without reinforcing. `RouteTo` goes through
+  `forward_and_observe`, which uses direct `TcpStream` (not the `Transport`
+  trait), classifies the reply as `Answered` if it has an answer else
+  `Forwarded`, observes the hop, relays the reply, and on failure observes
+  `Failed` and returns the mutated request to the client with no answer.
+  `NoRoute`/`TooManyHops` also get the request back. The inbound read and the
+  upstream forward are timed out; the engine `handle`/resolver path is not
+  wrapped in a `Limits` timeout, so the `Limits` doc's "timeouts make each
+  connection finite" covers the wire read and the forward, not the engine
+  path. The server is TCP-only for forwarding even though
+  `gather_file_with` can use any `Transport`.
+- A `PadRequest` returns the node's local `data_pad()` and ignores the incoming
+  `pad_id`. `gather_file_with` sends an empty `pad_id` to every node, fans out
+  with at most 32 in flight, requires every response to be a `PadResponse`,
+  then calls `datapad::gather` (manifest order/IDs) and `reconstruct`. The
+  gather is all-or-nothing: a transport error, non-pad response, missing pad,
+  shard count/order problem, or hash mismatch aborts it. The `pad_id` field is
+  a seam, not a current selector; the manifest selects.
+- The source tests for two-node gather, bounded fan-out, inbound timeout, and
+  unreachable hop are inspected, not run. The finding records the
+  `NotAPad`/`CountMismatch`/`OutOfOrder`/`HashMismatch` failures, the
+  all-or-nothing behavior, the missing engine deadline, the TCP-only
+  forwarding scope, and the absence of graceful shutdown/logging.
+
+Labels: Implemented for the framing/caps, the serve loop, the pre-accept
+semaphore, the engine/route/forward/observe path, the local-pad response and
+empty-`pad_id` gather, the 32-way fan-out, the direct-TCP forwarding, and the
+failure paths; Documented intent/recorded results for the `Limits` timeout
+claim, the transport-agnostic engine comment, the `MAX_ROUTE_HOPS`
+amplification rationale, and the source tests' described behavior; Inferred for
+the resolver-holds-permit/connection gap, the `pad_id` not being a current
+selector, the all-or-nothing gather as design, and the TCP-only forwarding as
+a carrier scope limit; Unknown for resolver blocking duration, whether the
+empty-`pad_id` gather is the intended protocol or a seam for a future carrier,
+whether a custom `Transport` is expected to serve, and whether the missing
+per-request engine deadline is intentional. No server, node, test, migration,
+or client was run.
+
+Change since 0400: imagination head unchanged; 0400 documented the multi-probe
+recall frontier and named a new corpus/far-end sweep or the oag-listend/
+oag-imagination surface. 0401 closes the imagination TCP serving/pad-gathering
+gap and names `target.rs` `Target::infer`/`Resolver` as next. It does not
+supersede 0192, 0194, 0324, 0325, 0326, or 0400. The `goal-check.sh` run after
+this journal entry was `SCORE: -1019`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-imagination/src/target.rs`, specifically
+`Target::infer`, the `Resolver` trait, and the `LocalResolver`/`FnResolver`
+seams (the 0322 next investigation). That path decides what a request's JSON
+target becomes and how the resolver answer is produced; it is the missing input
+to the `Engine::handle`/resolver step documented in 0401. If that is closed, the
+next gap is the dream log and receipt verification interaction
+(`Engine::dreams`, `verify_receipt`) rather than another transport carrier.

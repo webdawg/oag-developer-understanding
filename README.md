@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0400`.
+2. [findings/](findings/) — mechanism findings `0001` through `0401`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -287,6 +287,22 @@ integration.
   15/20 for 256 tokens even with 2 flips. The example counts all returned ids and does not
   filter by `shared_bits`, so its false-positive counts include sub-threshold items. The
   records are not executed for this finding; no test/server/migration/client was run.
+- The oag-imagination TCP serving loop and pad gathering: `socket.rs` is a
+  one-message-per-connection 4-byte JSON carrier with a 16 MiB cap, a
+  pre-accept connection semaphore, a 30s inbound read timeout, and a 30s upstream
+  forward timeout. A `Request` becomes an engine contribution, a resolver answer, or
+  a `RouteTo`; the carrier forwards the same request over direct TCP, classifies
+  the reply as `Answered`/`Forwarded`/`Failed`, and relays it or returns the
+  partial request. A `PadRequest` returns the node's local pad and ignores the
+  requested `pad_id`; `gather_file_with` sends an empty `pad_id` to every node,
+  fans out with at most 32 in flight, collects `PadResponse`s, and lets
+  `datapad::gather`/`reconstruct` select by the manifest's `pad_ids`. The
+  gather is all-or-nothing. The finding records that the engine handle/resolver
+  is not wrapped in a `Limits` timeout (the docs' "timeouts make each connection
+  finite" covers the wire read and the forward, not the engine path), that the
+  server is TCP-only for forwarding even though `gather_file_with` can use any
+  `Transport`, and that the `pad_id` is a seam rather than a current selector.
+  Source inspection only; no server, node, test, or client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
