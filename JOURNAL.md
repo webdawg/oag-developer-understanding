@@ -1170,3 +1170,107 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the host persistence save policy and
 the fsync/durability entry, then the base project's `oag-storage`
 persistence/rebuild boundary if that is closed.
+
+## 2026-12-07 — finding 0365: SQLite pool/migrations and the atomic graph rebuild boundary
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0365` closes the core storage/rebuild boundary. `open_pool`
+(`oag-storage/src/pool.rs:13-29`) opens/creates the SQLite file with WAL,
+foreign keys, a 5-second busy timeout, a maximum of 8 connections, and
+runs the embedded migrations `0001`–`0015` before returning. The 0001
+schema makes `events` (with `canonical_payload`, `event_refs`, and
+`event_origins`) the immutable source of truth and the rest thin,
+rebuildable projections; 0002–0015 add peer/replication/authority/
+embedding/redaction/tensor/presence/gravity/cluster tables, the
+`schema_version` columns, actor identity-URI redactions, and pinned CIDs
+with an evidence-metadata backfill. The pool sets no explicit
+`synchronous` mode or additional pragmas beyond WAL/FK/busy timeout;
+SQLite defaults apply. The row-level `versioning` shim
+(`versioning.rs:1-54`) is a pure `schema_version` migration chain with
+empty real chains (a no-op today); the SQL migrations are separate.
+`backup_to` (`backup.rs:1-17`) uses `VACUUM INTO` for a consistent
+whole-database snapshot while other connections may be open; the test
+opens the snapshot and queries it.
+
+`clear_projection_tables` (`oag-storage/src/repo/rebuild.rs:1-44`) deletes
+eleven projection tables in children-before-parents order: evidence,
+observations, assertion_disputes, assertion_retractions,
+assertion_supersessions, assertions, actor_keys, node_aliases, edges,
+actors, nodes. It does not delete `events`/`event_refs`/`event_origins`,
+the peer tables, `node_authority`, `redactions`,
+`search_suppressions`, `actor_identity_uri_redactions`, `tensor_pads`,
+`pinned_cids`, or any table outside the list. The storage doc explains
+the categories: the event log is the source of truth; peer tables are
+unrelated; `node_authority` is a separately recomputed cache whose
+`edges` reconstruction is byte-identical; redactions/suppressions/actor
+redactions are durable operator decisions that must survive; the graph
+rebuild reapplies them after replay. `tensor_pads`/`pinned_cids` are
+outside the wipe list; the finding records that, not a universal rebuild
+status for every unlisted table. The wipe helper itself is sequential
+and not transactional.
+
+The graph rebuild (`oag-graph/src/rebuild.rs:31-82`) wraps the wipe in
+`BEGIN IMMEDIATE`, lists all events with
+`events_repo::list_all_in_insertion_order`
+(`oag-storage/src/repo/events.rs:175-183`, `ORDER BY rowid`), deserializes
+each `canonical_payload` into a `SignedEvent`, calls
+`oag_events::projector::project` for each, reapplies outstanding evidence
+redactions and actor identity-URI redactions, and commits. It returns a
+summary with `events_replayed`, `redactions_reapplied`, and
+`actor_redactions_reapplied`. The event log is never modified; the rebuild
+can only reproduce the local event log and does not fetch missing events.
+The single transaction makes the wipe/replay/redaction atomic at commit;
+the wipe helper alone is not transactional. It holds a large write lock
+and can stall a live server (the busy timeout serializes rather than
+corrupts; the comment recommends running it with the server stopped when
+possible). The tests pin concurrent rebuild/local commits without a
+locking error (`tests.rs:1051-1097`) and that a rebuild reproduces the
+pre-rebuild graph state (`1100-1169`); the test does not run the rebuild
+twice.
+
+A malformed event payload, projector error, or redaction error aborts
+before commit; the transaction is not committed, so the projection is not
+partially replaced (the rollback guarantee is SQLite transaction
+semantics; the code's structure is one transaction with one commit at the
+end). The rebuild does not re-run SQL migrations, does not touch the peer
+tables/`node_authority`/redaction tables/`tensor_pads`/`pinned_cids`, and
+does not run the row-level shim. The mesh's JSON persistence is separate
+(0362/0364); the mesh adapter loads base identity/peers and its own
+stores and does not run `rebuild_projection`.
+
+Evidence labels: the pool/migrations, wipe list, graph transaction/replay,
+backup, shim, and tests are `Implemented`; the rollback/atomicity and
+long-write-stall consequences are `Inferred` from the transaction/SQLite
+semantics; whether deployments run rebuild live, add backup/fsync/rollback
+outside the crate, or expect every unlisted table to have a rebuild path
+are `Unknown`. No target test, server, migration, or client was run. The
+finding is
+`findings/0365-sqlite-pool-migrations-and-rebuild-boundary.md`.
+
+README now says findings `0001` through `0365`, and its core coverage
+bullet adds the SQLite pool/migrations, atomic graph rebuild/redaction
+reapplication, `VACUUM INTO` backup, and row-level shim. `PROGRESS.md`
+says `0001`–`0365` and names 0365 in the latest-work sentence. The
+revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the row-level artifact-versioning chains and the
+`repo::*::migrate_to_current` call sites, plus the base project's backup
+operation (`backup_to` callers and any restore path). If that is closed,
+the next candidate is the projection writes/`oag_events::projector`
+itself: how each event type populates the wiped tables.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -595` and exits 1
+by design; it no longer reports a missing finding 0365. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: row-level artifact-versioning chains
+and `repo::*::migrate_to_current` call sites, then the projector's
+per-event writes.
