@@ -3226,3 +3226,74 @@ documented cross-repo connections/non-connections and find the next
 uncovered mechanism beyond the open-agent-graph deep dive. The
 redact-list/actor-assurance exposure is 0389; the evidence-FTS
 intended use remains the separate Unknown.
+
+## 2026-12-07 — finding 0390: cross-repository dependency boundaries and the test-only CONNECT tunnel
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0390 closes the journal's cross-repository connection-register gap. The
+repositories' only cross-repository edges are build/source links and one-shot
+storage reads, not event-log runtime integration. oag-mesh and
+oag-imagination git-depend on base `oag-core`, `oag-crypto`, and
+`oag-storage` at locked revisions `59ccf3de95d211f9acaf1766d2083335bac32ccf`
+and `4bdef2d00b706b9d210b9f2b1678978f94a2b4f1`; their adapters open the base
+database and read peers (and tensor pads for imagination) through
+`oag_storage::open_pool`. The inspected adapters do not write base graph rows,
+but `open_pool` can create/migrate base schema. No inspected repository reads
+another's event log: scoped searches for `oag_events`, `event_origins`,
+`event_refs`, `events_repo`, and `events::` over the mesh, imagination,
+listend, and collisions trees are empty. oag-listend and oag-collisions are
+standalone: their manifests contain only external crates and their source
+trees contain no OAG imports. data-roads has no executable implementation.
+The SPEC/README stack prose, including the "same carrier seam as imagination's
+`socket::Transport`" analogy, is Documented intent, not a data path.
+
+The CONNECT tunnel is test-only. The only CONNECT code is the minimal proxy
+in `crates/oag-listend/tests/tunnel.rs:21-56`, used by the test at
+`:73-130` to speak native frames through a local proxy. There is no CONNECT
+handler in `src/`, no proxy/tunnel argument in `main.rs`, and no tunnel in
+`main.rs:325-437`. The runtime carriers are native TCP, HTTP, UDP, Unix, and
+(opt-in) Reticulum; IPFS is an outbound mirror and a `/ipfs/<cid>` read path
+that re-sniffs but does not store. SPEC's top-level list (`SPEC.md:5-8`)
+presents the tunnel as part of the service surface, while its later text
+(`SPEC.md:503-505`) calls it a client-side wrapper, "so nothing to build";
+the top-level list is the mismatch.
+
+The connection register now has C-006 (oag-listend standalone), C-007
+(oag-collisions standalone), and C-008 (no event-log runtime reads; the
+base-storage links are one-shot adapter reads), plus a note that mesh/imagination
+are pinned to older base revisions and their adapters are load/save
+snapshots, not streaming subscriptions. README and PROGRESS now cover 0390.
+
+Labels: the manifest, import, adapter, tunnel, and no-import facts are
+Implemented; the SPEC/README stack prose and the tunnel's top-level
+presentation are Documented intent; the load/save-as-not-streaming and
+standalone/non-integration conclusions are Inferred; whether a real tunnel
+carrier was planned/removed, whether the locked core revisions are deliberate
+pins, and whether any future branch adds event-log or mesh/imagination
+runtime links are Unknown. No target test, server, migration, or client was
+run. No source repository was modified.
+
+Change since 0389: source heads unchanged; 0181-0191, 0350, 0195, 0033/0034,
+0313/0332, and 0028/0192-0194 already cover the individual mechanisms. 0390
+adds the dependency-boundary audit, the register's confirmed non-connections,
+and the CONNECT test-only correction. It does not supersede those mechanism
+findings. The `goal-check.sh` run after this journal entry was
+`SCORE: -910`, exit 1 by design; the earlier run before the entry reported
+`CHECK: JOURNAL.md missing finding 0390` and `SCORE: -940`.
+
+## Next investigation
+
+Named next file/symbol: the oag-collisions ranking experiments —
+`crates/oag-collisions/examples/ranking_margin.rs` and
+`crates/oag-collisions/examples/ordering.rs` — to document what they measure
+and whether they are example-only. 0350 references them in comments but does
+not record the experiment outputs. The connection-register non-connections
+are 0390; the evidence-FTS intended use remains the separate Unknown from
+0383.

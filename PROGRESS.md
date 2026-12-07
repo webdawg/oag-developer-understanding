@@ -123,7 +123,12 @@ answer (0377), and the embedding cache/recompute path: node-text
   corroboration), the human ?key=/GraphRead path and link key propagation, the no
   session/cookie/POST path, the human no-redaction/no-list/no-assurance route, the
   NULL/no-flag evidence rendering, the separate /ipfs-site routes, and the remaining
-  exposure/replacement Unknowns (0389). `JOURNAL.md` is the authoritative append-only record; this file is a
+  exposure/replacement Unknowns (0389). `0390` records the cross-repository dependency
+  boundaries: mesh/imagination's git-pinned base core/crypto/storage links and one-shot
+  peer/tensor-pad reads (with base-migration side effects) versus the confirmed
+  non-connections for oag-listend and oag-collisions (no OAG dependency/import), no
+  event-log reads at runtime, data-roads no implementation, and oag-listend's test-only
+  CONNECT tunnel. `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

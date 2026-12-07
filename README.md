@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0389`.
+2. [findings/](findings/) — mechanism findings `0001` through `0390`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -193,6 +193,14 @@ integration.
   process lifecycle; collisions prefix behavior, bounded tokenization,
   multi-probe recall, domain-separated primitive without a built dual index,
   multi-strategy experiments, and the separated physics aberration experiment.
+- The cross-repository dependency boundaries: oag-mesh and oag-imagination build
+  from base core/crypto/storage at locked git revisions and their adapters read
+  base peers/tensor pads through one-shot `open_pool` paths, with no event-log
+  read and no inspected graph-row write (though `open_pool` can run base
+  migrations); oag-listend and oag-collisions have no OAG dependency or import;
+  data-roads has no implementation; and the oag-listend HTTP CONNECT tunnel is a
+  test-only proxy, not a daemon carrier. No inspected repo reads another's event
+  log at runtime.
 - Data Roads proposal boundaries and unresolved requirements.
 
 No target tests or services were executed. Coverage is not complete.
