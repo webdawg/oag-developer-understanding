@@ -1454,3 +1454,106 @@ by design; it no longer reports a missing finding 0367. The remaining
 deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the projector's per-event writes and
 the repo functions each event type calls.
+
+## 2026-12-07 — finding 0368: the projector maps validated payloads to projections with caller-enforced idempotence and cross-event ordering
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0368` closes the projector gap. `projector::project`
+(`oag-events/src/projector.rs:28-76`) is exhaustive over ten payload
+variants: `AssertRelation`, `AddEvidence`, `VerifyAssertion`,
+`DisputeAssertion`, `RetractAssertion`, `SupersedeAssertion`,
+`ActorDeclare`, `ActorKeyAdd`, `ActorKeyRevoke`, and `NodeAlias`. It
+takes a mutable connection, event id, created_at, and payload; it does
+not insert the `events` row or `event_origins`; it returns
+`ProjectionOutcome::Unit` or `ActorDeclared { actor_id }` for
+`ActorDeclare`. Its doc says it runs inside the same transaction as the
+raw event row and that the caller must already have checked the event
+id is new; the projector itself has no event-id uniqueness check and is
+not self-idempotent. The rebuild wipes the projections first, so replay
+does not need that guard; the commit path does.
+
+The representative mappings: `AssertRelation` resolves/creates subject
+and object nodes, insert-or-missing the edge, inserts the assertion
+with id = event id and Active status, and adds refs for assertion,
+edge, and both nodes; it is the only arm that auto-creates nodes.
+`AddEvidence` requires the assertion, merges `pinned_cid` into evidence
+metadata (`ipfs_cid` wins; non-object metadata starts empty), inserts
+evidence with id = event id, and adds an assertion ref.
+`VerifyAssertion` requires the assertion, inserts an observation with
+id = event id, and adds an assertion ref. `DisputeAssertion`,
+`RetractAssertion`, and `SupersedeAssertion` require the relevant
+assertions (both for supersede), insert the dispute/retraction/
+supersession, set the old assertion status to Disputed/Retracted/
+Superseded respectively, and add refs. `ActorDeclare` parses the actor
+type and optional public key, derives the actor id from the public key
+or the event id, inserts the actor, and returns `ActorDeclared`; it does
+not check for an existing actor, so a repeated declaration with the same
+public key but a different event id derives the same id and is not
+idempotent by this arm. `ActorKeyAdd` parses the actor/key hash and
+filters unparseable permissions rather than rejecting them, then creates
+the key; it does not explicitly check the actor exists. `ActorKeyRevoke`
+parses the key hash and calls the tolerant revoke path. `NodeAlias`
+requires the node to exist and inserts the alias with
+`source_assertion: None`.
+
+The projector validates structural references and enums, not signatures
+or actor permissions; those are commit/ingest concerns. It is
+redaction-blind: the rebuild replays all events through it and then
+re-applies `redactions` and `actor_identity_uri_redactions`
+(`oag-graph/src/rebuild.rs:65-73`), because the immutable events would
+otherwise resurrect redacted values. The projector adds `event_refs` for
+the assertion/edge/node/event relationships in the six events that have
+them; `ActorDeclare`, `ActorKeyAdd`, `ActorKeyRevoke`, and `NodeAlias`
+do not add refs in this file. It does not insert `event_origins`; the
+commit/ingest path owns that.
+
+Cross-event ordering is significant: `AddEvidence`/`Verify`/
+`Dispute`/`Retract`/`Supersede` require existing assertions, and
+`NodeAlias` requires an existing node, so replay must follow insertion
+order (`ORDER BY rowid`, as the rebuild does). A forward reference
+returns `NotFound` and aborts the transaction; the projector does not
+auto-create the missing target. `AssertRelation` can create nodes, and
+its node/edge writes are insert-or-missing, but its assertion insert
+still uses the event id, so the projector itself is not idempotent
+without the caller's event-id guard. The rebuild's wipe makes replay
+safe; the commit path relies on the duplicate-event guard. A projector
+error aborts the caller's transaction; in the rebuild, that rolls back
+the wipe/replay/redactions.
+
+Evidence labels: the dispatch, mappings, reference checks, actor id
+derivation, metadata merge, ref writes, transaction/redaction split,
+and the no-self-idempotence contract are `Implemented`; the duplicate-
+actor primary-key conflict and the commit/ingest ownership of
+signatures/authorization/origins are `Inferred` from the code and
+architecture; whether every payload variant has the same cross-event
+contract and whether the filtered permissions are intended are
+`Unknown`. No target test, server, migration, or client was run. The
+finding is
+`findings/0368-projector-event-to-projection.md`.
+
+README now says findings `0001` through `0368`, and its core coverage
+bullet adds the projector mapping/caller-enforced idempotence/
+order-dependent references. `PROGRESS.md` says `0001`–`0368` and names
+0368 in the latest-work sentence. The revision table is unchanged
+because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the commit/ingest path that calls `project` and
+owns the event-row insert, `event_origins`, duplicate-event guard,
+signature/authorization checks, and the `ProjectionOutcome::ActorDeclared`
+use; then the repo write functions each projector arm calls.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -622` and exits 1
+by design; it no longer reports a missing finding 0368. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the commit/ingest path that calls
+`project` and owns the event-row insert, origins, duplicate guard, and
+signature/authorization checks.

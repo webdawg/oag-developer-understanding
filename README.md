@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0367`.
+2. [findings/](findings/) — mechanism findings `0001` through `0368`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -74,7 +74,9 @@ integration.
   subgraph limits and ordering, node and assertion JSON views, node-source
   evidence sweeps, subgraph soft bounds, and exact-then-FTS resolution.
   Database backup has one CLI caller and no restore command; identity
-  restore is key-only.
+  restore is key-only. The projector maps validated payloads to
+  projections with caller-enforced event-id idempotence and
+  order-dependent cross-event references.
 - Assertion identity, confidence, and extraction provenance, last-write status
   cache, origin-ordered history, human views, observation display versus
   scoring,
