@@ -1817,3 +1817,80 @@ row or merge the two chains (the only fork command found is the
 read-only `oag peer forks`), then the protocol/spec text on actor-key
 re-add and duplicate semantics to separate code behavior from intended
 policy.
+
+## 2026-12-07 — finding 0372: fork lifecycle, sticky forked flag, two pull loops, and no resolver/merge path
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0372` closes the fork lifecycle. A fork is a different event
+id at the same `(origin, sequence)`: `ingest_remote_event` upserts the
+peer, `record_fork` inserts the existing/incoming ids, detection time,
+and incoming signed JSON into `peer_forks` (`INSERT OR IGNORE` on
+`(peer_id, sequence)`, migration 0007 adds `event_b_signed_json`),
+`mark_forked` sets `peers.forked = 1`, commits, and returns
+`Forked` without projecting the incoming event or advancing the
+origin head. The existing event remains as previously projected; the
+fork transaction projects neither and does not re-project it.
+
+`upsert_peer` updates only `last_seen` and `name`, so the forked flag
+is sticky across later hellos. The only inspected way to clear it is
+`remove_peer` (via `oag peer remove`), which deletes addresses and the
+peer row but not `peer_forks`; the evidence table has no FK to
+`peers`, so the rows remain listable by peer id. `rebuild_projection`
+wipes graph projection tables, not peer tables, so evidence and flag
+survive a rebuild.
+
+Both pull loops use the same ingest/fork evidence. The core
+`oag-sync::SyncService::sync_with_peer` iterates `hello.heads` as a
+HashMap, fetches pages capped at 1000 by `get_events`/`list_range`,
+and on `Forked` increments `summary.forks` and breaks the inner
+loop; the head is parked, so the next tick re-encounters the fork,
+re-counts it, and never advances past it. There is no resolver/merge
+call. The default minimum trust is 0.0, so the forked origin is still
+fetched and retried; with positive minimum trust, `trust_score`
+returns 0.0 for a forked peer and `federation_allows` refuses it
+before the fetch (unless the same-cluster exception applies).
+Per-event forks/errors are not counted by `record_sync_error`/
+`peer_sync_errors`; the gossip loop logs applied/errors, and forks
+alone may not be logged, though the tensor-pad signal includes them.
+
+The one-shot `oag-reticulum::sync_with_peer` has the same
+HashMap/origin loop, fetch, ingest, and break on Forked/Err, writes
+the same evidence/flag, and tears down the transport after the call;
+its CLI `oag peer add-reticulum` prints the applied/known/forks
+summary. The core `oag peer add`/`peer sync` print the same summary;
+`oag peer sync` rejects a stored `reticulum:` address and directs the
+user to `oag peer add-reticulum`. The push `/events` path counts a
+fork as skipped and continues; it has no resolution either. The only
+fork commands found are the read-only `oag peer forks` (prints both
+ids and the incoming signed JSON) and the forked status in `oag peer
+list`; no resolver/merge command or background path exists in the
+inspected core, Reticulum, or oag-mesh source trees. `oag peer
+remove` is not a resolution: it removes the peer/flag, leaves the
+evidence orphaned, and does not fetch/merge either chain.
+
+Labels: the fork detection/evidence/flag/sticky upsert/remove scope/
+rebuild exclusion/two-loop break/CLI/trust floor are `Implemented`;
+the default loop's indefinite retry/re-count and the orphaned-evidence
+effect are `Inferred` (not executed); whether a resolver exists
+outside the inspected repositories, whether the protocol intends
+operator resolution/merge, whether the evidence is sufficient for a
+policy-compliant merge, and whether the flag should clear on a later
+successful hello are `Unknown`. README/PROGRESS now cover findings
+`0001`–`0372`; PROGRESS names 0372. The revision table is unchanged
+because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: actor-key re-add and duplicate semantics —
+`ActorKeyAdd`/`ActorKeyRevoke` in the payload/CLI surface,
+`oag-cli/src/commands.rs` key add/revoke commands,
+`oag-storage/src/repo/actors.rs::create_key`/`revoke_key`, and the
+protocol/spec text, to separate the hard duplicate-key failure and the
+committed revoke no-op from any intended re-add/merge policy.
