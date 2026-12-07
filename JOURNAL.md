@@ -2850,3 +2850,77 @@ unspecified order is intentional, and whether the read paths should
 filter redacted/suppressed evidence. That is the remaining
 read-surface follow-up after 0384; the evidence-FTS intended-use
 remains the separate Unknown.
+
+## 2026-12-07 — finding 0385: evidence redaction visibility in the read paths
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0385 closes the journal’s read-path visibility follow-up.
+`redact_evidence` requires Admin, checks the reason length, opens
+`BEGIN IMMEDIATE`, checks `redactions` (AlreadyRedacted), updates
+`evidence SET title=NULL, excerpt=NULL WHERE id=?` (rows_affected 0
+-> NotFound), inserts a `redactions` row with the evidence event id,
+`redacted_at`, and optional reason, and commits. The `redactions`
+table is `(event_id PK REFERENCES events(event_id), redacted_at,
+reason)`; the evidence id is the `ADD_EVIDENCE` event id. The table
+is excluded from the projection clear list; the rebuild replays and
+reapplies the tombstone, counting the tombstone list length. The
+evidence read paths — `list_evidence`, `find_sources`,
+`/assertions/{id}`, `graph_get_assertion`, `oag assertion get`, and
+the human views — do not join or filter `redactions`. The evidence
+row remains with `title`/`excerpt` NULL; the `Evidence` struct has
+Option fields and no redacted flag, so a read-only caller cannot
+distinguish redacted evidence from evidence that never had
+title/excerpt, and cannot see the tombstone/reason through the
+evidence read response. Only the Admin `redact list`/`GET
+/api/v1/redactions`/`graph_list_redactions` shows the tombstone and
+reason; the evidence read paths are `graph:read`. The `redact
+evidence` operation returns a status/CLI message, not the evidence or
+tombstone. The `redact_evidence` service does not check whether the
+evidence already had NULL title/excerpt; the update still affects the
+row and a tombstone is inserted, so a redacted tombstone can exist
+for an evidence item that had no free text to blank. Suppression is
+node-level and search-only (`search_suppressions`, the keyword
+`NOT IN`); the evidence read paths do not check it, so a suppressed
+node’s evidence is still returned. The evidence FTS (if queried)
+would see the redacted row’s NULL title/excerpt and remaining
+URI/content metadata; no inspected source queries it (0383).
+
+Labels: the redact/repo/schema/rebuild/count/no-join/no-flag/Option/
+Admin-vs-read/already-NULL-text update-no-text-check/suppression
+scope/FTS no-query facts are Implemented; the spec/17 redaction scope,
+docs/api endpoints, and test claims are Documented intent; the
+read-only indistinguishability, the tombstone/reason visibility-only-
+Admin conclusion, the already-NULL-text tombstone insertion, and the
+suppressed-evidence read behavior are Inferred; whether the read
+paths should join the tombstone/expose a flag (and whether the reason
+should be exposed to graph:read), whether they should filter
+redacted evidence, whether read-only callers should see redaction
+status without the reason, whether `redact_evidence` should refuse
+already-NULL-text evidence, and how a future evidence search should
+treat the redacted row are Unknown. No target test, server,
+migration, or client was run. README/PROGRESS now cover findings
+`0001`–`0385`; PROGRESS names 0385. The revision table is unchanged
+because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the redaction/suppression visibility policy
+and authorization boundary — the `redactions` table/repo,
+`GraphService::redact_evidence`/`list_redactions`, the evidence read
+paths (`list_evidence`/`find_sources`/`get_assertion`), the
+`search_suppressions` table and the keyword-only filter, and the
+Admin/`graph:read` authorization — to document whether a read-only
+caller should see redaction status without the reason, whether the
+read paths should filter redacted evidence, whether the tombstone
+should be joined into the evidence read response, and whether
+`redact_evidence` should refuse an evidence that already had NULL
+title/excerpt. The suppression visibility edge and the
+already-NULL-text tombstone are the remaining policy questions; the
+evidence-FTS intended-use remains the separate Unknown.
