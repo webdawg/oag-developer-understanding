@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0399`.
+2. [findings/](findings/) — mechanism findings `0001` through `0400`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -278,6 +278,15 @@ integration.
   the corpus and LCG are deterministic, but tied candidates are not guaranteed
   to order the same across processes. The records are not executed for this
   finding; no test/server/migration/client was run.
+- The oag-collisions multi-probe recall frontier (synthesis of 0392 and 0399): `collide_multi_probe`
+  adds the standard 57-bucket ladder plus perturbed 8-bit prefixes (65 for 1 flip, 93 for 2)
+  and sorts the union by Hamming, but does not re-apply the 8-bit floor. EXP-025 records
+  62/118/143 near-duplicate finds, 1/5/22 unrelated hits, and 14 vs 3.9 near-per-unrelated
+  ratios against the standard baseline (the 2-flip marginal over 1-flip is 25/17 ≈ 1.5). The
+  1-flip scheme recovers every 2/4/8-token variant and 18/20 at 16; the far end remains at
+  15/20 for 256 tokens even with 2 flips. The example counts all returned ids and does not
+  filter by `shared_bits`, so its false-positive counts include sub-threshold items. The
+  records are not executed for this finding; no test/server/migration/client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

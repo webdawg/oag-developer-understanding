@@ -3928,3 +3928,68 @@ recoverable by 1-flip probing, how many false positives that costs, and whether
 the remaining exclusion requires more flips or a full scan. If that join is
 considered closed, the next gap is the oag-listend/admission or oag-imagination
 surface not yet covered by a finding.
+
+## 2026-12-07 — finding 0400: the multi-probe recall frontier
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0400 closes the journal's next investigation: the multi-probe recall
+frontier. It documents `collide_multi_probe` in `lib.rs:661-699`: the standard
+57-bucket ladder plus perturbed 8-bit prefixes (8 extra for 1 flip, 28 for 2;
+65 and 93 total), the union of candidates, the Hamming sort, and the **absence
+of an 8-bit re-filter**. The example counts every returned id and does not
+filter by `shared_bits`, so the recorded unrelated hits include sub-threshold
+items. The probe count is a bucket-lookup count, not a count of returned items.
+
+The finding records the EXP-025 trade: standard 57 probes, 62/160 near, 1/160
+unrelated; 1 flip 65 probes, 118/160 near, 5/160 unrelated; 2 flips 93 probes,
+143/160 near, 22/160 unrelated. Against the standard baseline, 1 flip is 56
+near per 4 unrelated (14) and 2 flips is 81 near per 21 unrelated (3.9); the
+2-flip marginal over 1 flip is 25 near per 17 unrelated (≈1.5). The 1-flip
+scheme recovers every 2/4/8-token variant, 18/20 at 16, and 12/20 at 32; the
+2-flip scheme improves the far end (17/20 at 32, 14/20 at 64, 18/20 at 128,
+15/20 at 256). The far end remains: 256 tokens is 15/20 even with 2 flips, and
+no probe count short of a full scan reliably recovers it.
+
+The finding also records the arithmetic correction to the record's 3.9: it is
+the 2-flip total incremental ratio against the standard baseline, not the
+2-flip marginal over 1 flip. The 1-flip ratio is 14; the 2-flip marginal is
+25/17 ≈ 1.5. The 2-flip scheme increases the 1-flip false-positive rate by
+about 4.5x for 15.6 more near points. It does not propose a source change.
+
+Labels: Implemented for the multi-probe ladder, clamped parameters, candidate
+union, absent 8-bit re-filter, Hamming sort, the example's probe-count formula,
+corpus construction, and per-distance counting; Documented intent/recorded
+results for the 57/65/93, 62/118/143, 1/5/22, per-distance, and far-end tables;
+Inferred for the 1-flip near-end trade, the sub-threshold inclusion in the
+example's counts, the probe-count understatement, and the corpus-dependent far
+end; Unknown for reproduction, the effect of filtering by `shared_bits`, a
+different unrelated generator, and a different far-end distribution. No
+example, test, server, migration, or client was run.
+
+Change since 0399: collisions head unchanged; 0399 documented the
+detection-to-ranking chain and named the multi-probe recall frontier as next.
+0400 documents `collide_multi_probe` and EXP-025, including the 57/65/93 probe
+counts, the 62/118/143 and 1/5/22 results, the 14 vs 3.9 vs 1.5 ratio
+correction, the absent 8-bit re-filter, and the 256-token far-end limit. It
+does not supersede 0151, 0318, 0391, 0392, 0393, 0394, 0395, 0396, 0397, 0398,
+or 0399. The `goal-check.sh` run after this journal entry was
+`SCORE: -1020`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a new corpus or a finer far-end sweep for the same
+`collide_multi_probe` API, or, if the project needs a different repository, the
+oag-listend/admission or oag-imagination surface not yet covered by a finding.
+The direct next measurement is a corpus with a different unrelated generator
+and a wider edit-size distribution, to test whether the 1-flip 100% at 2/4/8
+and the 15/20 at 256 hold outside this synthetic corpus. The source-side
+question is whether filtering `collide_multi_probe` results by `shared_bits >= 8`
+changes the 1-flip trade; the example does not do that. Neither is a source
+change.
