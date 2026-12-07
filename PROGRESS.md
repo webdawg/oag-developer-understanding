@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0362` exist. The latest work documented the
+Findings `0001`–`0363` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -23,8 +23,9 @@ behavior (0357), and documented pull-merge trust and the anonymous
 timestamp non-idempotence (0359), the unauthenticated `/sync/*` read
 surface (0360), the responder inbox/claim-value read surfaces
 (0361), and the anonymous search/prune plus persistence-trigger
-gap (0362). `JOURNAL.md` is the authoritative append-only record;
-this file is a short status only.
+gap (0362), and the route-search fan-out/amplification bounds
+(0363). `JOURNAL.md` is the authoritative append-only record; this
+file is a short status only.
 
 ## Decisions
 

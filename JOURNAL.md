@@ -991,3 +991,94 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the distributed route-search fan-out
 and amplification bounds in `transport.rs` (`904-1059`), then the host
 persistence save policy/fsync entry.
+
+## 2026-12-07 — finding 0363: route search is a caller-budgeted, unvalidated fan-out under a node-wide limiter
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0363` closes the route-search fan-out/amplification gap.
+`receive_route_search` (`transport.rs:1023-1059`) parses the JSON, takes
+one token from a node-wide bucket (capacity 8, refill 2/s), returns 429 +
+`Retry-After` when empty, and otherwise runs `search_for_route` with the
+request fields. The handler does not semantically validate or clamp
+`remaining_hops`, `fanout_budget`, `already_asked`,
+`min_corroboration`, `from`, or `target`; the library default budget is
+256, but the HTTP handler uses the wire value. The `from` member is a
+query value, not an authenticated sender.
+
+`search_for_route` (`transport.rs:934-1017`) first tries the local
+`MeshTree::shortest_path`; if that fails, it returns `None` when
+`remaining_hops == 0` or `fanout_budget == 0`. Otherwise it filters out
+peers in `already_asked`, orders the rest by the in-memory
+`link_quality` ledger (best first, stable, unseen 0.5, never drops),
+asks `min(unasked peers, fanout_budget)` peers in parallel, spends one
+budget unit per outbound request, computes
+`remaining_for_children = fanout_budget - ask_count` and
+`per_child_budget = remaining_for_children / ask_count` (integer
+division), and propagates `remaining_hops - 1`, the extended
+`already_asked`, and the child budget. If the current peer list is at
+least the budget, children get 0 and the current hop used the whole
+budget; if there are fewer peers, the remainder is divided and integer
+division can leave slack unused or give every child 0 when the remainder
+is smaller than the child count. The budget is an upper bound, not a
+guarantee that the full budget is spent. The search keeps the shortest
+path found and aborts all tasks if a path of length <= 2 arrives.
+`already_asked` is per-branch, not a global ledger: two branches can ask
+the same peer. `remaining_hops` is the hard termination; the budget is
+the outbound-request bound.
+
+The link-quality ledger (`link_quality.rs:35-145`) is an in-memory map
+from peer address to attempts/successes/EMA score/updated_at. The EMA
+alpha is 0.1, an unseen peer starts at 0.5, ordering is stable and never
+drops an address, and the ledger is not one of the seven persisted
+stores. A peer is recorded delivered only if the child returned
+`Some(path)`; any HTTP error or `null` is a failure. A peer returning a
+syntactically valid but wrong path still scores as delivered. The
+route-search task records the observation after the HTTP call; early
+direct-path abort can cancel in-flight tasks and skip those records.
+
+The search returns the peer-supplied path without re-validating it or
+re-running a local shortest path. A malicious/compromised peer can return
+a short incorrect path and the search may return it; the spec's "real
+path" claim is a design assumption about honest peers, not a code check
+at the final node. The node-wide bucket is not per-requester, so one
+caller can exhaust or starve it; the per-request budget is
+caller-supplied and not clamped by the server. The search is read-only
+with respect to the bridge tree and the other stores; it changes only
+the in-memory link-quality ledger and the limiter.
+
+Evidence labels: the handler/recursive search/budget arithmetic/
+link-quality logic and the tests are `Implemented`; the unvalidated-path,
+starvation, caller-budget, integer-division-waste, and early-abort
+consequences are `Inferred`; whether deployments add gateway clamping,
+authentication, or path validation outside the crate, and whether the
+library default 256 is used, are `Unknown`. No target test, server, or
+service was run. The finding is
+`findings/0363-route-search-fanout-amplification.md`.
+
+README now says findings `0001` through `0363`, and its mesh coverage
+bullet adds the caller-budgeted route search and unvalidated returned
+path. `PROGRESS.md` says `0001`–`0363` and names 0363 in the
+latest-work sentence. The revision table is unchanged because no source
+head moved.
+
+## Next investigation
+
+Named next file/symbol: the host persistence call-site/automatic-save
+policy and the `OPEN_QUESTIONS.md` fsync/durability entry, including
+`MeshNodeAdapter::save`/`MeshState::save_to_dir` call sites and the
+seven-store commit-marker behavior. If that is closed, the next candidate
+is any deployment-level route-search path validation or gateway
+clamping of `fanout_budget`/`remaining_hops` outside the crate.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -577` and exits 1
+by design; it no longer reports a missing finding 0363. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the host persistence call-site and
+automatic-save policy, then the `OPEN_QUESTIONS` fsync/durability entry.

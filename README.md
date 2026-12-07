@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0362`.
+2. [findings/](findings/) — mechanism findings `0001` through `0363`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -124,7 +124,9 @@ integration.
   (unregister does not clear it), and the claim-value GETs are
   local-only, unauthenticated cross-checks. Anonymous search/prune are
   unauthenticated, and the persistence adapter is host-embedding: no
-  in-repo runnable path calls `MeshNodeAdapter::load`/`save`.
+  in-repo runnable path calls `MeshNodeAdapter::load`/`save`. Route
+  search is a caller-budgeted fan-out under a node-wide limiter; a
+  returned path is not re-validated.
 - Imagination's one-shot storage read, seed-dependent routing, bounded in-memory
   dream log, chained bounded forwarding, fallback random sources, inferred
   targets and resolver seams, scoped receipt verification, bounded TCP frames,
