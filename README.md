@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0401`.
+2. [findings/](findings/) — mechanism findings `0001` through `0402`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -303,6 +303,20 @@ integration.
   server is TCP-only for forwarding even though `gather_file_with` can use any
   `Transport`, and that the `pad_id` is a seam rather than a current selector.
   Source inspection only; no server, node, test, or client was run.
+- The oag-imagination target inference and resolver chain: `Target::infer`
+  maps URL/CID/peer prefixes to `Url`/`Cid`/`Peer`, other strings to `Query`,
+  and non-strings to `Other`, but never produces `Target::Store`. The example
+  composes `LocalResolver`, `StoreResolver`, `UrlResolver`, `CidResolver`, and
+  `PeerResolver`, yet the `Store` arms are unreachable through the engine's
+  `Target::infer` path; `StoreResolver` and the local store arm need a typed
+  `Target::Store` that no engine path constructs. `UrlResolver` answers HTTP
+  errors as a status JSON object, uses no explicit timeout, and returns `None`
+  for transport/non-UTF-8 failures; `CidResolver` trusts gateway bytes without
+  checking the CID; `PeerResolver` calls `fetch`, dropping the receipt that
+  `HttpPeerFetcher` can return and that `verify_receipt` can check. The
+  verifier and the signed transfer request exist, but the normal peer resolver
+  does not verify. Source inspection only; no resolver, network call, test,
+  server, or client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

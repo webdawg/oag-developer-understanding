@@ -4069,3 +4069,85 @@ target becomes and how the resolver answer is produced; it is the missing input
 to the `Engine::handle`/resolver step documented in 0401. If that is closed, the
 next gap is the dream log and receipt verification interaction
 (`Engine::dreams`, `verify_receipt`) rather than another transport carrier.
+
+## 2026-12-07 — finding 0402: target inference and the resolver chain
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0402 closes the target-inference next investigation. It documents
+`target.rs:8-548` and `examples/node.rs:38-53`:
+
+- `Target::infer` is a prefix match: `http://`/`https://` -> `Url`;
+  `Qm`/`bafy`/`bafk` -> `Cid`; `oagp_` -> `Peer`; any other string -> `Query`;
+  any non-string JSON -> `Other`. It has no `Target::Store` arm. The enum has a
+  `Store` variant and derives `Serialize`/`Deserialize`, but the engine calls
+  `Target::infer(&request.target)`, and no code in the crate constructs
+  `Target::Store` from the request JSON. The example composes
+  `LocalResolver`, `StoreResolver`, `UrlResolver`, `CidResolver`, and
+  `PeerResolver`, but the store arms are not reachable through the normal
+  `socket::serve` -> `Engine::handle` -> `Target::infer` path. A store can be
+  approximated by a `Query` key for `LocalResolver`, but that is not the
+  `StoreResolver` write path.
+- `CompositeResolver` tries its resolvers in insertion order and returns the
+  first `Some`; `None` means route onward. There is no parallel or per-resolver
+  timeout. `LocalResolver` answers `Store`/`Query` exact keys; `UrlResolver`
+  handles `Url` only, returns `Some({"status", "body"})` for HTTP success and
+  `Some({"status", "body": null})` for a non-success HTTP status, and returns
+  `None` for a transport error or a non-UTF-8 body. It has no explicit timeout
+  and ignores the payload.
+- `CidResolver` handles `Cid` only, calls a `CidFetcher`, and returns
+  `{"cid","length","body"}` with a lossy UTF-8 body; it does not verify the
+  CID. `HttpGatewayFetcher` GETs `<gateway>/ipfs/<cid>`, returns `None` on a
+  non-success/transport error, and otherwise returns the bytes without
+  verification. The example uses `https://ipfs.io`.
+- `PeerResolver` handles `Peer` only, takes the CID from `payload.as_str()?`,
+  calls `PeerFetcher::fetch`, and returns the bytes with a lossy body. It drops
+  the receipt. `HttpPeerFetcher` signs a transfer request with a fresh nonce,
+  the node identity, the current time, `relay_hops_remaining: 0`, and an empty
+  `relay_path`, POSTs to `<peer>/oag/transfer/v1/fetch`, and can parse an
+  `x-oag-transfer-receipt` header; `PeerResolver` does not use
+  `fetch_with_receipt`, so the receipt is discarded. `verify_receipt` checks
+  the client nonce, content hash, canonical unsigned JSON, 64-byte signature,
+  and the `OAG:TRANSFER_RECEIPT:v1:` domain, but the resolver chain does not
+  call it. `StoreResolver` handles `Target::Store` with a null-payload read and
+  a non-null write, in-memory behind a mutex; it is also unreachable through
+  `Target::infer`.
+- The source tests for inference, local/composite/url/store resolution, receipt
+  verification, peer resolution, and CID resolution are inspected, not run.
+
+Labels: Implemented for the enum/inference, the resolver trait, all concrete
+resolvers, the composite, the example composite, the signed request/receipt
+parser, and `verify_receipt`; Documented intent/recorded results for the
+example's "store (reads and writes)" comment, the `Target::infer` doc, the
+receiver doc/tests, and 0324; Inferred for the Store arm being unreachable
+through the normal path, the dropped receipt and unverified CID being trust
+boundaries or omissions, and the HTTP error JSON being an answer; Unknown for
+whether a typed `Target::Store` path exists outside `Target::infer`, whether
+the receipt/CID verification belongs in a different layer, whether `UrlResolver`
+should return `None` for HTTP errors, and whether the relay fields are used by
+another carrier. No resolver, network call, test, server, or client was run.
+
+Change since 0401: imagination head unchanged; 0401 documented the TCP serving
+loop and pad gather and named `target.rs` `Target::infer`/`Resolver` as next.
+0402 documents the target inference and resolver chain, the unreachable Store
+arms, the unwired receipt/CID verification, and the example composite. It does
+not supersede 0320-0326 or 0401. The `goal-check.sh` run after this journal
+entry was `SCORE: -1018`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the typed `Target` path and the receipt wiring: whether
+any caller can construct `Target::Store` from JSON (or whether a typed
+`Target` deserialization path exists outside `Target::infer`), and whether
+`PeerResolver` should call `fetch_with_receipt` and `verify_receipt` instead
+of `fetch`. The 0323/0324 findings cover the receipt verifier; the next finding
+should close the "is it wired?" question by tracing the transfer-protocol
+adapter and the `PeerFetcher` implementations outside `target.rs`. If that is
+closed, the next gap is the `Engine::handle` dream log and receipt interaction
+(`Engine::dreams`, `DreamLog`) rather than another resolver.

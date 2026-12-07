@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0401` exist. The latest work documented the
+Findings `0001`–`0402` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -204,7 +204,18 @@ answer (0377), and the embedding cache/recompute path: node-text
   one), the 32-way all-or-nothing `gather_file_with`, and the fact that the
   engine handle/resolver is not wrapped in a `Limits` timeout. It also records
   the TCP-only forwarding scope and the `pad_id` seam. Source inspection only;
-  no server/node/test/client was run. `JOURNAL.md` is the authoritative
+  no server/node/test/client was run. `0402` documents target inference and the
+  resolver chain: `Target::infer` maps URL/CID/peer prefixes to `Url`/`Cid`/
+  `Peer`, other strings to `Query`, and non-strings to `Other`, but never
+  `Target::Store`; the example composes `LocalResolver`, `StoreResolver`,
+  `UrlResolver`, `CidResolver`, and `PeerResolver`, yet the store arms are
+  unreachable through the engine's infer path. `UrlResolver` answers HTTP
+  errors as status JSON with no explicit timeout; `CidResolver` trusts gateway
+  bytes without CID verification; `PeerResolver` calls `fetch` and drops the
+  receipt that `HttpPeerFetcher` can return and `verify_receipt` can check. The
+  verifier and signed request exist but are not wired into the normal resolver
+  path. Source inspection only; no resolver/network/test/server/client was run.
+  `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions
