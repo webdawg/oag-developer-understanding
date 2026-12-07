@@ -4714,3 +4714,73 @@ is closed; the next mechanism is the full gather error mapping or the
 integration wiring.
 
 SCORE: -1011
+
+## 2026-12-07 — finding 0410: full file gather fan-out and first-error return
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0410 adds
+`findings/0410-full-file-gather-fanout.md` and records:
+
+- `MAX_CONCURRENT_GATHERS = 32` (`socket.rs:552-559`); the comment says a
+  1,000-pad file would otherwise cost a thousand sequential round-trips and
+  that the gather is all-or-nothing because `datapad::gather` needs every
+  shard, so fan-out is the only lever.
+- `gather_file_with` (`socket.rs:566-607`) creates a `Semaphore` in an `Arc`
+  and a `JoinSet`, spawns one task per node, each acquiring a permit,
+  sending `PadRequest { pad_id: String::new() }`, and returning the response;
+  maps semaphore/transport errors to `DataPadError::Transport`. The collector
+  loops `join_next` (completion order), maps join/panic errors to
+  `Transport`, requires `Message::PadResponse` (anything else is
+  `NotAPad`), and pushes pads. It then calls `datapad::gather` (manifest
+  `pad_ids` -> shards, missing pad/pad-without-shard -> `CountMismatch`
+  with the manifest index as `actual`) and `datapad::reconstruct` (count,
+  order, hash errors), returning the reconstructed bytes.
+- The request uses an empty pad ID; the server returns the local pad and
+  `datapad::gather` selects by manifest `pad_ids`. The pads vector is
+  completion order, but `gather` maps by pad ID, so the manifest order is
+  restored. The function does not deduplicate nodes, does not require
+  `nodes.len() == manifest.pad_ids.len()`, does not pre-validate the manifest
+  before fan-out (the task count is `nodes.len()`), does not cap total tasks
+  (only in-flight sends), and has no outer gather timeout; extra nodes are
+  ignored by `gather`, missing pads cause `CountMismatch`.
+- The loop returns on the first failing completion, not necessarily the
+  lowest-index node; the early return drops the `JoinSet` and abandons the
+  remaining tasks (Tokio `JoinSet` drop behavior, Inferred), so the result is
+  all-or-nothing and no partial file is returned. The transport calls already
+  made are not rolled back. The source tests documented in 0401 cover a
+  two-node and a custom-transport gather; they were not audited for every
+  mapping (task panic, semaphore failure, duplicate manifest pad IDs). No
+  gather/transport/node/test was run.
+- Labels: Implemented for the fan-out/semaphore/JoinSet/response matching/
+  error mapping/completion-order collection/datapad handoff and the early
+  returns; Documented intent/recorded results for the 1,000-round-trip and
+  all-or-nothing comments and the source tests' expectations; Inferred for
+  the `JoinSet` abort, the first-completing-error nuance, duplicate nodes
+  being usually redundant, and the empty-pad-id request being the intended
+  protocol; Unknown for expected error precedence, duplicate node/manifest
+  validation, an outer timeout/total-node cap, transport-timeout sufficiency,
+  and whether a specific-pad request should replace the empty one. No
+  gather/transport/node/test was run.
+
+Change since 0409: no source head moved; 0410 documents the full gather
+fan-out/error mapping named by 0409's next investigation and does not
+supersede 0401-0409. The `goal-check.sh` run after this journal entry was
+`SCORE: -1010`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the `oag-imagination-reticulum` crate's
+`ReticulumTransport` and `serve`/`serve_on` implementation (the separate
+crate that plugs a Reticulum `Link` into the imagination engine), and the
+test-only `crates/oag-imagination/src/integration.rs` end-to-end test. The
+full gather is closed; the next mechanism is the Reticulum adapter or the
+production composition.
+
+SCORE: -1010

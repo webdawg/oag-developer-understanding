@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0409` exist. The latest work documented the
+Findings `0001`–`0410` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -312,7 +312,21 @@ answer (0377), and the embedding cache/recompute path: node-text
   missing-pad-with-neighbors. Acquire errors become
   `NodeError::Sqlx(String)`, query/open errors `NodeError::Storage`; no
   retries/timeouts/address validation/sorting. Source inspection only; no
-  database/pool/engine/test was run. `JOURNAL.md` is the authoritative
+  database/pool/engine/test was run. `0410` documents the full file gather:
+  `gather_file_with` sends one empty-pad-id `PadRequest` per node over
+  `Arc<dyn Transport>` with a 32-permit semaphore and a `JoinSet`; each task
+  maps semaphore/transport/join errors to `DataPadError::Transport`, accepts
+  only `Message::PadResponse` (else `NotAPad`), and collects pads in
+  completion order; `datapad::gather` selects by manifest `pad_ids`, then
+  `datapad::reconstruct` applies count/order/hash checks. The first failing
+  completion returns immediately; the `JoinSet` drop abandons the remaining
+  tasks (Tokio behavior, Inferred), so the result is all-or-nothing and no
+  partial file escapes. The requests do not use manifest pad IDs (the server
+  returns the local pad and the manifest selects), nodes are not
+  deduplicated, the semaphore bounds concurrency not total tasks, and there
+  is no outer gather timeout. `gather_file` is the `TcpTransport` wrapper.
+  Source inspection only; no gather/transport/node/test was run.
+  `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions

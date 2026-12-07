@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0409`.
+2. [findings/](findings/) — mechanism findings `0001` through `0410`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -422,6 +422,20 @@ integration.
   `NodeError::Sqlx(String)`, query/open errors `NodeError::Storage`; no
   retries/timeouts/address validation/sorting. Source inspection only; no
   database/pool/engine/test was run.
+- The full file gather: `gather_file_with` sends one empty-pad-id
+  `PadRequest` per node over `Arc<dyn Transport>` with a 32-permit semaphore
+  and a `JoinSet`; each task maps semaphore/transport/join errors to
+  `DataPadError::Transport`, accepts only `Message::PadResponse` (else
+  `NotAPad`), and collects pads in completion order; `datapad::gather`
+  selects by manifest `pad_ids`, then `datapad::reconstruct` applies
+  count/order/hash checks. The first failing completion returns immediately;
+  the `JoinSet` drop abandons the remaining tasks (Tokio behavior, Inferred),
+  so the result is all-or-nothing and no partial file escapes. The requests
+  do not use manifest pad IDs (the server returns the local pad and the
+  manifest selects), nodes are not deduplicated, the semaphore bounds
+  concurrency not total tasks, and there is no outer gather timeout.
+  `gather_file` is the `TcpTransport` wrapper. Source inspection only; no
+  gather/transport/node/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
