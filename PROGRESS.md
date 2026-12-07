@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0405` exist. The latest work documented the
+Findings `0001`–`0406` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -252,7 +252,21 @@ answer (0377), and the embedding cache/recompute path: node-text
   and checks the blake3 hash against `file_id`, never using `shard_size`. The
   library is not erasure coding or redundancy; the socket's 32-way
   all-or-nothing fan-out is 0401. Source inspection only; no
-  split/gather/reconstruct/socket/test was run. `JOURNAL.md` is the
+  split/gather/reconstruct/socket/test was run. `0406` documents the
+  contribution randomness sources: `Engine::handle` draws each 32-byte
+  contribution from a `RandomSource`; the default is `SoftwareRandom` via
+  `Engine::new`/`NodeAdapter::load`. `MixedSource<F>` always draws a software
+  candidate, uses only `candidate[0] as f32 / 255.0` and a strict `<` against
+  the clamped `random_probability` to choose the candidate or a caller
+  `real_data` closure, and falls back to the candidate when the closure
+  returns `None`; the choice is a 256-bin approximation (at 1.0 one first-byte
+  value still takes the real-data branch; at 0.0 it always asks real data).
+  `HardwareRandom` is a software-fallback placeholder; `DeviceRandom` reads
+  exactly 32 bytes from a path (default `/dev/hwrng`) and falls back to
+  software on any open/read/short-read failure, with no log/retry. The
+  mixed/hardware/device sources are exported and tested but not the default
+  node path; the convergence example uses a custom `CounterSource`. Source
+  inspection only; no source/engine/example/test was run. `JOURNAL.md` is the
   authoritative
   append-only record; this file is a short status only.
 

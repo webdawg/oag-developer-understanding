@@ -4396,3 +4396,74 @@ or transport gap in this module; the next mechanism is the contribution
 randomness source that `Engine::handle` consumes at `engine.rs:518`.
 
 SCORE: -1015
+
+## 2026-12-07 — finding 0406: contribution randomness sources
+
+Fetch: all six source branches were fetched earlier in this invocation; no source
+head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0406 adds
+`findings/0406-contribution-randomness-sources.md` and records:
+
+- `RandomSource` is a `Debug` trait returning `[u8; 32]`; the engine stores it
+  as `Box<dyn RandomSource + Send + Sync>`, and `Engine::handle` calls
+  `self.source.next()` once before the resolver to set the contribution
+  `value`. The source is not consulted for routing, the pad, or the answer;
+  the pad is learned by `observe_hop`. The default is `SoftwareRandom` in
+  `Engine::new` and `NodeAdapter::load`.
+- `MixedSource<F>` always draws a software candidate, uses only
+  `candidate[0] as f32 / 255.0` and a strict `<` against the clamped
+  `random_probability` to choose the candidate or a caller `real_data`
+  closure, and falls back to the candidate when the closure returns `None`.
+  The choice is a 256-bin approximation: at 1.0 the first-byte value 255 still
+  takes the real-data branch (1/256); at 0.0 it always asks real data. The
+  candidate is always drawn and is the fallback; the closure is called only
+  on the real-data branch. The probability is clamped at use, not
+  construction; a NaN is not normalized and would take the real-data branch.
+  The manual `Debug` omits the closure.
+- `HardwareRandom` is a placeholder with a `kind` label and always software
+  randomness. `DeviceRandom` defaults to `/dev/hwrng`, reads exactly 32
+  bytes, and falls back to `random_bytes_32` on any open/read/short-read
+  failure; it does not distinguish error kinds, retry, or log. The source
+  comment says the fallback is documented rather than silent; the
+  documentation is the comment, not a log call.
+- The mixed/hardware/device sources are exported and have source tests, but
+  the default node construction uses `SoftwareRandom`; the convergence
+  example uses a custom `CounterSource` (`BLAKE3(counter)`) with
+  `Engine::with_source` for reproducibility. The source does not persist its
+  state or the random/real choice; the contribution value is in the request
+  chain. The source's output is not labeled random or real.
+
+Labels: Implemented for the trait, `SoftwareRandom`, `MixedSource`'s
+draw/decision/fallback logic and 256-bin quantization, the manual `Debug`,
+`HardwareRandom`, `DeviceRandom`'s 32-byte read/fallback and default path,
+the engine field/draw/default construction, and the public exports;
+Documented intent/recorded results for the source comments and the source
+tests' expectations; Inferred for the 256-bin effective probability, the NaN
+real-data branch, the unlogged device fallback as a scope/implementation
+choice, and the mixed/hardware/device sources being seams rather than the
+default; Unknown for production use of the mixed/device sources, an exact
+rather than quantized probability, logging/retrying the device fallback, a
+real `HardwareRandom` driver, and persisting source state or the
+random/real choice. No source, engine, example, test, server, or client was
+run. The source tests are inspected, not executed.
+
+Change since 0405: no source head moved; 0406 documents the contribution
+randomness source named by 0405's next investigation and does not supersede
+0401-0405. The `goal-check.sh` run after this journal entry was `SCORE: -1014`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the pad-learning path
+`Engine::observe_hop`/`reinforce`/`hop_answered_gain`/`hop_failed_penalty`/
+`HOP_STEP`/`PAD_FLOOR_FRAC` in `engine.rs`, and the convergence example's
+measurement, especially how the multiplicative update, normalization, and
+floor bound recovery. The source/randomness gap is closed; the next mechanism
+is how the pad learns from `HopOutcome` and how the floor bounds unlearning.
+
+SCORE: -1014

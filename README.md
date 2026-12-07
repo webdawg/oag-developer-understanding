@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0405`.
+2. [findings/](findings/) — mechanism findings `0001` through `0406`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -361,6 +361,21 @@ integration.
   not erasure coding or redundancy; a missing shard is an error. The socket's
   32-way all-or-nothing fan-out is 0401. Source inspection only; no
   split/gather/reconstruct/socket/test was run.
+- The contribution randomness sources: `Engine::handle` draws each 32-byte
+  contribution from a `RandomSource` (`source.rs:15-196`); the default is
+  `SoftwareRandom` via `Engine::new`/`NodeAdapter::load`. `MixedSource<F>`
+  always draws a software candidate, uses only `candidate[0] as f32 / 255.0`
+  and a strict `<` against the clamped `random_probability` to choose the
+  candidate or a caller `real_data` closure, and falls back to the candidate
+  when the closure returns `None`; the choice is a 256-bin approximation (at
+  1.0 one first-byte value still takes the real-data branch; at 0.0 it always
+  asks real data). `HardwareRandom` is a software-fallback placeholder;
+  `DeviceRandom` reads exactly 32 bytes from a path (default `/dev/hwrng`)
+  and falls back to software on any open/read/short-read failure, with no
+  log/retry. The mixed/hardware/device sources are exported and tested but
+  not the default node path; the convergence example uses a custom
+  `CounterSource`. Source inspection only; no source/engine/example/test was
+  run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
