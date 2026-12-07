@@ -800,3 +800,99 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the unauthenticated responder
 subscription/inbox and claim-value GET surfaces in `transport.rs`
 (`724-753`, `1131+`).
+
+## 2026-12-07 — finding 0361: responder inbox is an opaque-ID drain; claim-value GETs are local-only cross-checks
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0361` closes the responder subscription/inbox and claim-value
+read gap. The responder subscription is keyed by a responder-chosen
+opaque ID and an `EventFilter`; the handler accepts any string, does not
+enforce length/randomness/uniqueness beyond the registry map (a duplicate
+ID replaces the prior filter), and never records the responder's peer
+identity. `unregister` returns `204` or `404` only if the ID is absent;
+it does not clear the inbox. `get_responder_inbox` drains and returns the
+queued events and clears them, returning an empty list for an unknown ID
+rather than `404`; there is no pagination or cap. On an accepted
+anonymous event, `record_anonymous_event` records it and synchronously
+clones it into every matching subscription's inbox, then attempts the
+optional one-hop relay; a relay failure is logged and does not reject the
+submission. The filter is evaluated at dispatch time; re-registering
+does not re-run it against the log. The runtime subscription/inbox
+structures are in-memory, but `MeshState::save_to_dir`/`load_from_dir`
+persist `responder_subscriptions.json` and `responder_inbox.json`, and
+the round-trip test at `transport.rs:2614-2639` proves they survive that
+save/load; the crate does not call save automatically. The module/field
+comments say "in-memory only / a restart loses it," which is true only
+for a deployment that does not use the optional persistence. The finding
+records that nuance rather than treating the doc as the whole story.
+
+The claim-value GETs are read-only, node-local, unauthenticated, and
+single-claim. `best` (`transport.rs:1126-1134`) returns the locally best
+`ClaimAgreement { observed_value_hash, distinct_clusters, distinct_peers }`
+or `null`; there is no cross-node fan-out. `cross_checked`
+(`1149-1163`) drops reports whose self-asserted cluster is not attested
+in the local bridge tree with at least `min_bridge_corroboration`
+(default `1`) and returns
+`CrossCheckedAgreement { best, reports_dropped_unattested_cluster }`; a
+known claim with all reports dropped yields `best: null` plus a nonzero
+drop count, while a claim with no reports yields `{"result": null}`.
+`fully_cross_checked` (`1180-1201`) also drops reports whose reporter is
+not attested in the local membership registry with at least
+`min_membership_corroboration` (default `1`), returning
+`FullyCrossCheckedAgreement` with separate unattested-cluster and
+unattested-membership drop counts. It still does not verify the
+attesters' own standing. All three are unauthenticated and expose only
+the computed result and drop counts, not the raw report list; the `best`
+endpoint returns `null` for both no reports and no best value, while the
+cross-checked variants distinguish them via drop counts.
+
+The opaque ID is the only access factor: anyone who knows it can read or
+drain the inbox, and the node cannot distinguish that from the
+legitimate responder. Unregistering a subscription leaves its inbox
+intact, so re-registering the same ID can inherit old events. If the
+responder does not poll, the inbox grows without a cap. A panic/error
+between the log record and the inbox append would leave the event in the
+log but not the inbox; an ordinary process crash loses the in-memory log
+and inbox unless the optional save/load has been used. The
+claim-value GETs are read-only; they do not mutate stores, and a
+poisoned lock would panic rather than return a JSON error.
+
+Evidence labels: the handlers/dispatch/result structs and the optional
+save/load are `Implemented`; the opaque-ID-only access, inbox growth,
+inheritance of old events, and cross-check metadata exposure are
+`Inferred`; whether deployments use the optional save/load, whether IDs
+are actually unguessable, whether any deployment auth/rate-limits these
+routes, and whether the results are considered sensitive are `Unknown`.
+No target test, server, or service was run. The finding is
+`findings/0361-responder-inbox-and-claim-value-reads.md`.
+
+README now says findings `0001` through `0361`, and its mesh coverage
+bullet adds the responder inbox/claim-value read surfaces. `PROGRESS.md`
+says `0001`–`0361` and names 0361 in the latest-work sentence. The
+revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the anonymous event search/prune and the
+persistence trigger. Read `search_anonymous_events`/
+`prune_anonymous_events` (`transport.rs:673-711`), the
+`EventFilter`/`EventKind` matching (`anonymous_event.rs`), and every
+caller of `MeshState::save_to_dir`/`load_from_dir` to determine whether
+the optional subscription/inbox persistence is actually used by a
+deployment path. If that is closed, the next candidate is the
+distributed route-search fan-out and amplification bounds in
+`transport.rs` (`904-1059`).
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -559` and exits 1
+by design; it no longer reports a missing finding 0361. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the anonymous search/prune and the
+persistence trigger (whether the optional subscription/inbox save/load
+is used by a deployment path), then the route-search fan-out bounds.
