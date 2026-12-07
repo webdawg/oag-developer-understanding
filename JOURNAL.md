@@ -414,3 +414,73 @@ which this pass did not re-read. The shared-`tensor_pads` lost update
 stays `Inferred`/`Unknown` unless a two-process SQLite test is executed;
 this documentation pass does not run such a test, so it does not become
 `Observed`.
+
+## 2026-12-07 — finding 0356: mesh transport authentication is per-message, not per-connection
+
+Fetch: all six source branches were fetched. No source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. The imagination checkout is
+`/home/webdawg/DATA/CODE/oag-imagination-random-data-compute`;
+`specs/revisions.md` already used that path. The revision table's
+latest/explained cells are unchanged.
+
+Finding `0356` closes the journal's next investigation. It records that
+the mesh transport has no transport-level peer authentication: plain axum
+over TCP, no TLS/client-cert/handshake/session/source-identity/auth
+middleware. The signed message types—bridge declaration, claim report,
+membership attestation, and responder acknowledgment—are verified
+per message by parsing the claimed peer ID and public key, checking that
+they pair, verifying the domain-separated Ed25519 signature, checking the
+bounded clock skew, applying type-specific verifier checks, and then
+applying proof-of-work where required. The responder acknowledgment has
+no PoW. The recorded peer ID is the signer's ID from the payload, not the
+TCP source; the receiver does not bind a message to the connection. The
+anonymous-event path is identity-free with PoW and stores the event and
+PoW but not the source IP. The onion and route-search endpoints are
+deliberately unauthenticated and limited by node-wide token buckets; the
+read, prune, subscription, inbox, and snapshot GETs are unauthenticated
+node-local operations, with an opaque responder subscription ID and no
+learned responder identity. Per-attester membership and per-responder-ack
+limits run after verification; onion/route limits are node-wide and run
+before identity exists. Code facts are `Implemented`; the absence of a
+source/connection distinction is `Inferred`; replay behavior and any
+outer TLS/authenticating proxy are `Unknown`.
+
+A source-level correction was needed while drafting 0356: the bridge
+`SelfReference` check is constructor-only. `bridge::build_and_sign`
+(`bridge.rs:176-198`, check at `182-186`) rejects a member equal to the
+mesh group; `bridge::verify` (`bridge.rs:206-226`) and `MeshTree::add`
+(`bridge.rs:273-289`) do not check it. The receiver can therefore accept
+a validly signed declaration with `member == mesh_group` if the
+signature/key pairing, clock skew, and proof-of-work pass. That is a
+signing-side guard, not receiver-side authorization. The draft was still
+uncommitted when the correction was made, so 0356 was edited directly and
+no correction finding was created; if the same error had been committed,
+it would have needed a new correction finding.
+
+README now says findings `0001` through `0356` and its mesh coverage
+bullet adds the per-message/no-connection-auth distinction, including the
+constructor-only bridge self-reference check and the unauthenticated
+anonymous/onion/route-search/read-prune-subscription/inbox paths.
+`PROGRESS.md` now says findings `0001`–`0356` and names 0356 in the
+latest-work sentence. Neither source repository was modified.
+
+## Next investigation
+
+Named next file/symbol: per-type replay/nonce/dedup behavior. Read
+`crates/oag-mesh/src/anonymous_event.rs` and the message structs/dedup
+logic in `bridge.rs`, `corroboration.rs`, `membership.rs`, and
+`responder.rs`. Then the unauthenticated sync snapshot/read surface in
+`transport.rs` (`1131+`, `1206+`) and what a deployment must put in front
+of it. Finding 0356 itself remains `Unknown` for replay and for any
+TLS/proxy layer outside the crate.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -514` and exits 1
+by design; it no longer reports a missing finding 0356. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: per-type replay/nonce/dedup behavior,
+then the unauthenticated sync snapshot/read surface.

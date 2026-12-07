@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0355`.
+2. [findings/](findings/) — mechanism findings `0001` through `0356`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -105,7 +105,11 @@ integration.
   responder acknowledgments, distinct-attester membership, symmetric bridge
   paths, distinct-cluster claim corroboration, escalating anonymous
   proof-of-work, dispatch-and-relay acceptance, derived-key onion layers, and
-  the implemented base-to-mesh node adapter.
+  the implemented base-to-mesh node adapter. The mesh transport's per-message
+  Ed25519 authentication has no connection-level source check: the bridge
+  self-reference check is constructor-only, and the anonymous, onion,
+  route-search, read, prune, subscription, and inbox paths have no
+  requester authentication.
 - Imagination's one-shot storage read, seed-dependent routing, bounded in-memory
   dream log, chained bounded forwarding, fallback random sources, inferred
   targets and resolver seams, scoped receipt verification, bounded TCP frames,
