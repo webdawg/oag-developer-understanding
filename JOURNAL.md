@@ -1082,3 +1082,91 @@ by design; it no longer reports a missing finding 0363. The remaining
 deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the host persistence call-site and
 automatic-save policy, then the `OPEN_QUESTIONS` fsync/durability entry.
+
+## 2026-12-07 — finding 0364: persistence is a host-driven seven-file set with marker validation, no fsync, and no automatic save
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0364` closes the persistence durability/trigger gap.
+`MeshState::save_to_dir` (`transport.rs:321-377`) writes the seven stores
+in `persistence::STORE_FILES` order — bridge, claim, anonymous events,
+membership, responder acknowledgments, responder subscriptions, and
+responder inbox — each via `persistence::save_json`
+(`persistence.rs:165-183`), which serializes to a unique sibling temp
+file and renames it over the destination (atomic on Unix; Windows removes
+the destination first, which is not atomic). It records each file's
+BLAKE3 and then writes `commit.json` last with version 1 and the entries.
+There is no fsync/sync_all, no WAL, no cross-process locking beyond the
+unique temp name, no incremental write, and no store schema version/migration
+(the marker version is 1). A save that fails partway returns an error and
+may leave new files renamed with the old marker still present; there is
+no rollback.
+
+`load_from_dir` (`transport.rs:379-451`) calls
+`verify_commit_marker` (`persistence.rs:115-151`). No marker is `Legacy`,
+and the loader loads whatever files exist, defaulting missing store files
+to empty. A present marker with an unsupported version, a missing/
+unreadable file, or a hash mismatch is `TornSet`; `load_from_dir`
+returns the error and loads nothing. A malformed store JSON is `Parse`; a
+malformed marker JSON is `Parse`, while an unsupported version or
+mismatched files is `TornSet`. The loader does not fall back to the old
+set or to individual files. The adapter (`node.rs:59-101`) reads the base
+identity/peers and calls the seven-store loader/saver; it creates the mesh
+directory and missing parents via `create_dir_all`, but does not fsync.
+The only callers in the fetched `oag-mesh` tree are the adapter/tests;
+there is no runnable mesh binary and the core repo does not depend on
+`oag-mesh` (0362), so the persistence is host-embedding.
+
+The marker is a read-side consistency check, not a transaction or a
+durability guarantee. If the process crashes after some new store files
+are renamed but before the new marker is written, the old marker remains
+and now mismatches the new files; the next load returns `TornSet`, and
+the old set is not restored because the old files were overwritten. If
+the new marker is written but a power loss loses the rename/file data
+before fsync, the next load can see a missing/mismatched file and return
+`TornSet` (or whatever partial set the filesystem exposes). A host that
+never calls save loses the stores on restart; a host that saves
+periodically can lose up to the last save; a host that saves only on
+clean shutdown loses unclean crashes. The host owns the save cadence and
+must handle `TornSet`/`Parse` (start empty, retry, restore backup, or
+inspect files). The seven stores include the responder subscriptions/inbox;
+a save after inbox drains persists the remaining inbox, while the global
+event log is separate.
+
+Evidence labels: the save/load/marker/no-fsync/host-trigger code and the
+round-trip/torn/legacy tests are `Implemented`; the partial-overwrite/
+`TornSet`, power-loss, old-set-loss, and save-cadence consequences are
+`Inferred`; whether any host uses the adapter and when it saves, whether
+a deployment adds fsync/rollback/backup outside the crate, and whether
+store shapes will require migration are `Unknown`. The
+`OPEN_QUESTIONS` fsync/durability entry remains open. No target test,
+server, or service was run. The finding is
+`findings/0364-persistence-durability-and-trigger.md`.
+
+README now says findings `0001` through `0364`, and its mesh coverage
+bullet adds the host-driven seven-file persistence, no fsync/auto save,
+and torn-set refusal. `PROGRESS.md` says `0001`–`0364` and names 0364 in
+the latest-work sentence. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the host persistence save policy and the
+`OPEN_QUESTIONS.md` fsync/durability entry, including who calls
+`MeshNodeAdapter::save`/`MeshState::save_to_dir`, at what cadence, and
+whether any deployment adds fsync/rollback/backup outside the crate. If
+that is closed, the next candidate is the base project's `oag-storage`
+persistence/rebuild boundary and its own crash-recovery assumptions.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -586` and exits 1
+by design; it no longer reports a missing finding 0364. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the host persistence save policy and
+the fsync/durability entry, then the base project's `oag-storage`
+persistence/rebuild boundary if that is closed.
