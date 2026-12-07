@@ -657,3 +657,68 @@ by design; it no longer reports a missing finding 0358. The remaining
 deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the responder merge's dedup/sequence
 behavior, then the unauthenticated sync snapshot/read surface.
+
+## 2026-12-07 — finding 0359: responder merge is last-writer-wins, but equal-timestamp re-merge bumps the sequence
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0359` closes the responder-merge gap left by 0358.
+`ResponderAcknowledgmentLog::merge_snapshot` (`responder.rs:255-279`)
+merges per `(corroboration_nonce, responder_peer_id)`, keeping the more
+recent `acknowledged_at`. It drops unparsable responder IDs, does not
+re-check a signature or PoW, and trusts the source peer's prior
+verification (the same static-peer-list trust as the other merges). The
+state converges to the newest timestamp: a strictly newer entry replaces,
+an older entry is ignored. But the guard is strict `>`, so an
+equal-timestamp entry is inserted again and the sequence is bumped. The
+merge is therefore not sequence-idempotent for equal timestamps. The
+test at `responder.rs:415-432` covers a newer stand-down winning and an
+older claim not regressing, but it does not merge an equal-timestamp
+snapshot twice. The pull path normally skips an unchanged store via the
+heads check (`transport.rs:1527-1566`, `1614-1628`, `1681-1685`), so this
+is not the steady-state pull loop, but the function itself is not a pure
+data-changed counter; a direct `merge_snapshot`/`from_snapshot` call or a
+heads mismatch/instance change can re-apply equal timestamps.
+
+The push path's `add_verified` (`responder.rs:184-197`) uses the same
+strict `>` rule, so finding 0357's equal-timestamp push behavior and
+this merge behavior share one freshness rule. The merge is not
+transactional: it inserts as it walks and drops unparsable IDs while
+keeping earlier entries. A malicious static peer can inject a newer
+collapsed timestamp for a responder it does not control; the local node
+has no signature/PoW check and trusts the source peer's prior
+verification. If the sequence is used as a strict data-changed/version
+discriminator, the equal-timestamp re-merge can make the local responder
+log look newer without a state change.
+
+Evidence labels: the code and test facts are `Implemented`; the
+sequence-without-state-change and injected-newer-timestamp consequences
+are `Inferred`; whether the sequence is relied on as a strict
+data-changed counter, whether the same snapshot is re-merged outside the
+normal heads check, and whether deployments validate snapshots outside
+the crate are `Unknown`. No target test, server, or service was run. The
+finding is `findings/0359-responder-merge-equal-timestamps.md`.
+
+README now says findings `0001` through `0359`, and its mesh coverage
+bullet adds the responder merge's equal-timestamp sequence bump.
+`PROGRESS.md` says `0001`–`0359` and names 0359 in the latest-work
+sentence. The revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the unauthenticated sync snapshot/read surface in
+`crates/oag-mesh/src/transport.rs` (`1131+`, `1206+`)—the read-only
+`/sync/*` endpoints that expose the local stores and are used by the
+pull path—and what a deployment must put in front of them.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -541` and exits 1
+by design; it no longer reports a missing finding 0359. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the unauthenticated sync
+snapshot/read surface in `transport.rs` (`1131+`, `1206+`).

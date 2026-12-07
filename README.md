@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0358`.
+2. [findings/](findings/) — mechanism findings `0001` through `0359`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -115,7 +115,9 @@ integration.
   last-writer-wins, and anonymous events append duplicates with
   escalating PoW and exact-equality merge. Pull anti-entropy trusts
   static-list peers and does not re-verify; anonymous `AllClear` is a
-  `resolved`-set marker hidden by default, not an enforced state.
+  `resolved`-set marker hidden by default, not an enforced state. The
+  responder merge keeps the newest acknowledgment per responder but
+  re-bumps the sequence on equal-timestamp re-merge.
 - Imagination's one-shot storage read, seed-dependent routing, bounded in-memory
   dream log, chained bounded forwarding, fallback random sources, inferred
   targets and resolver seams, scoped receipt verification, bounded TCP frames,
