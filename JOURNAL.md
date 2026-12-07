@@ -2462,3 +2462,84 @@ admin commands around `redact_suppress_node` /
 survives rebuild and embedding recompute, whether the
 semantic/keyword asymmetry is intended, and whether the evidence FTS
 is dead schema or has an unsearched consumer.
+
+## 2026-12-07 — finding 0380: 0379 spec/07 correction and search-suppression lifecycle
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0380 first corrects 0379: `git grep -i evidence
+spec/07-search.md` returns no lines; the spec is node-only
+(`nodes_fts` over name/description/canonical_identifier). The
+evidence FTS is in `0001_init.sql:165-221` (schema comment, virtual
+table, triggers), not in spec/07. 0379's no-consumer conclusion
+stands; only its spec attribution was wrong. 0379 stays; this is a
+new correction finding.
+
+The suppression lifecycle: `search_suppressions(node_id BLOB PK,
+suppressed_at)` has no FK to `nodes` because nodes are wiped and
+replayed by rebuild; a FK would fail the delete while the tombstone
+survives. The opposite of `redactions.event_id`'s FK to `events`
+(the event log is never wiped). `suppress` is INSERT OR IGNORE, so a
+repeat is a no-op and the original `suppressed_at` is retained;
+`unsuppress` is a DELETE that is Ok even if absent; `list_all`
+selects the table with no join and no ORDER BY, so stale/unknown node
+ids remain listed while being inert for search; `is_suppressed` is a
+helper used by its own test, not by the search/service. The service
+methods all require Admin; there is no node existence lookup and no
+event. The table is not in the clear list; rebuild replays nodes and
+the live `NOT IN` still excludes replayed nodes (test
+`search_suppression_survives_rebuild`); `recompute_embeddings` clears
+only `node_embeddings`, so the suppression survives and the semantic
+path still does not filter it. Suppression is local-only: not signed,
+not replicated, not in the event log; other peers do not know. The
+CLI suppression commands use a synthetic admin and no `--force`
+(evidence/actor redactions require `--force`); the API/MCP require
+real admin and have no `--force`; the combined list is
+`redactions`/`suppressed_nodes`/`actor_redactions`. The API non-admin
+test uses a fake node id and expects 403; the admin round-trip tests
+use a real node. The spec/17 listing fix and live-verification claims
+are Documented intent/spec; the tests are source evidence. An admin
+suppressing a missing id and the stale-list lifecycle are
+Inferred (no test), not Observed.
+
+Evidence FTS: `0001_init.sql:198-221` defines `evidence_fts` over
+evidence title/excerpt/uri with ai/ad/au triggers; the
+`redact_evidence` update fires the update trigger; rebuild replays
+evidence/redactions. Across the six inspected source branches,
+`git grep evidence_fts` hits only open-agent-graph's schema/triggers;
+no query references it. `GraphService::search` and the repo
+`nodes::search`/`search_after` use `nodes_fts` only; semantic uses
+embeddings. The other five repos have no hits. It is a
+maintained-but-unqueried index in the inspected system; dead/reserved/
+legacy and any unsearched evidence-search consumer are Unknown.
+
+Labels: the schema/repo/service/search/rebuild/surface/no-query facts
+are Implemented; the spec/17 listing fix, live-verification claims,
+no-FK framing, and test claims are Documented intent; the
+admin-missing-id suppression, stale-list lifecycle, timestamp
+retention, and dead/reserved evidence-FTS conclusions are Inferred;
+whether missing-id suppression should be rejected, whether the list
+should join/filter, whether the first-wins timestamp is intended,
+whether suppression is intentionally local-only, whether API/MCP
+should have --force/warning, whether evidence_fts has a consumer, and
+whether the spec/17 live verification still holds are Unknown.
+README/PROGRESS now cover findings `0001`–`0380`; PROGRESS names
+0380. The revision table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the durable-operator-table set as a whole —
+`redactions` (FK to `events`, irreversible, `--force`, already-redacted
+error), `actor_identity_uri_redactions` (no FK to `actors`, rebuild
+reapplication), `search_suppressions` (no FK to `nodes`, live keyword
+filter, rebuild-surviving), and `peer_forks` (durable fork evidence,
+separate migration) — to audit the table invariants, the rebuild
+reapplication counts, and the FK/no-FK asymmetry in one place, and
+to resolve the evidence-FTS intended-use question (`evidence_fts` and
+any unsearched evidence-search path) after 0380's correction.
