@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0398`.
+2. [findings/](findings/) — mechanism findings `0001` through `0399`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -263,6 +263,21 @@ integration.
   saturates (56.8% to 99.2%). The record's "62.2% of detections" is a denominator
   error: 62.2% is of all trials, or 73.9% of the 84.2% detections. The example and
   record are not executed for this finding; no test/server/migration/client was run.
+- The oag-collisions detection-to-ranking chain (synthesis of 0398 and 0391): the
+  1-2-bit margin is a detection-confidence signal, not the ranking key. `collide`
+  searches prefixes 8..=64, returns the longest shared prefix and the full-hash
+  Hamming distance, and sorts by prefix; `collide_by_hamming` re-sorts the same
+  candidates by Hamming; `collide_multi_probe` widens the candidate set with
+  perturbed 8-bit prefixes but does not re-apply the 8-bit floor. EXP-024 records
+  +0.916 Hamming vs -0.443 prefix Spearman with edit distance, 22.3% prefix
+  inversion among 10,409 pairs (29.7% among 62 candidates), 62/160 candidates
+  (61% excluded), and a top-1 that is 4-token under prefix vs 2-token under
+  Hamming. EXP-023's 84.2% detection and 62.2%-of-all-trials 1-2-bit margin
+  (73.9% of detections) do not explain the ranking error; the candidate set is
+  the recall limit. The finding also notes the HashMap/sort-key tie-order caveat:
+  the corpus and LCG are deterministic, but tied candidates are not guaranteed
+  to order the same across processes. The records are not executed for this
+  finding; no test/server/migration/client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

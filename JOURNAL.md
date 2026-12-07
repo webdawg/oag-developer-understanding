@@ -3852,3 +3852,79 @@ next finding should synthesize 0398's margin distribution with 0391's ranking
 inversion rather than re-read either. If a different gap is preferred, the next
 candidate is the oag-listend/admission or oag-imagination surface not yet covered
 by a finding.
+
+## 2026-12-07 — finding 0399: the detection-to-ranking chain
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0399 closes the journal's next investigation: the EXP-023/EXP-024
+ranking join. It documents the chain in `lib.rs:583-699`:
+
+- `collide` searches prefixes 8..=64, keeps the maximum shared prefix per id,
+  computes `hamming` from the stored full hash, and sorts by `shared_bits`
+  descending. The 8-bit floor is implicit in the bucket search.
+- `collide_by_hamming` calls `collide` and re-sorts the same candidates by
+  `hamming` ascending. It changes order, not the candidate set.
+- `collide_multi_probe` adds perturbed 8-bit-prefix buckets, builds
+  `Collision` values for the union, and sorts by Hamming. It does not
+  re-apply the 8-bit floor, so it can return sub-threshold items; 0392
+  documents that asymmetry.
+
+The finding joins EXP-023's detection distribution with EXP-024's ranking
+inversion: 84.2% detection at a 2-token edit, 62.2% of all trials at 1-2 bits
+(73.9% of detections), and the stride step/blind-spot results from 0398; then
++0.916 Hamming versus -0.443 prefix Spearman with edit distance, 2,322/10,409
+(22.3%) inversions, 479/1,613 (29.7%) among the 62 candidates, 62/160
+candidates with 98 excluded (61%), and the per-distance exclusion table. The
+conclusion is that the thin margin is not the ranking bottleneck: the ranking
+uses the first differing bit, and the candidate set is the recall limit.
+`collide_by_hamming` fixes order within the candidate set; `collide_multi_probe`
+widens the set but trades recall for false positives (57/65/93 probes,
+62/118/143 near recalls, 1/5/22 unrelated hits, 1-flip recommended). The
+top-1 is a 4-token edit under prefix ranking and a 2-token edit under Hamming
+ranking; the closest detectable variant is a 2-token edit. The record's
+"one draw, not a rate" is the honest limit.
+
+The finding also records a source-reading caveat: the example calls the run
+"exactly reproducible" because the corpus, LCG, and tokenizer are fixed, but
+`CollisionIndex` uses a `HashMap` and `collide`/`collide_by_hamming` sort only
+by their key; tied candidates inherit hash iteration order, which is not
+guaranteed across processes. The example does not print ties, so the recorded
+top-1 may still be stable if the winner is unique, but the code does not
+guarantee it. This is a reproducibility caveat, not an observed failure.
+
+Labels: Implemented for the three APIs, the implicit 8-bit floor, the same-candidate
+re-sort, the multi-probe no-re-filter behavior, the `ranking_margin.rs` corpus and
+panels, and the HashMap/sort-key tie structure; Documented intent/recorded results
+for all EXP-023/EXP-024 tables and the 57/65/93, 62/118/143, 1/5/22 multi-probe
+numbers; Inferred for the chain conclusion, the candidate-set recall limit, the
+1-flip frontier, and the tie caveat; Unknown for process-to-process top-1
+reproduction on ties, the recoverability of the remaining exclusion, the
+corpus generality, and the deployment edit-size sensitivity. No example,
+test, server, migration, or client was run.
+
+Change since 0398: collisions head unchanged; 0398 documented `distribution.rs`
+and EXP-023 and named the EXP-023/EXP-024 ranking join as next. 0399 joins
+the two and names the multi-probe recall frontier as next. It does not
+supersede 0151, 0318, 0391, 0392, 0393, 0394, 0395, 0396, 0397, or 0398. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1021`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `examples/recall.rs` and `EXPERIMENTS.md:1350-1453`
+(EXP-025), specifically the multi-probe recall frontier against the 61%
+exclusion and the 8-bit floor. The 0392 finding documents `collide_multi_probe`,
+the 57/65/93 probe counts, the 62/118/143 near recalls, the 1/5/22 unrelated
+hits, and the 1-flip recommendation. The next finding should synthesize 0399's
+candidate-set limit with 0392's recall frontier: which excluded variants are
+recoverable by 1-flip probing, how many false positives that costs, and whether
+the remaining exclusion requires more flips or a full scan. If that join is
+considered closed, the next gap is the oag-listend/admission or oag-imagination
+surface not yet covered by a finding.
