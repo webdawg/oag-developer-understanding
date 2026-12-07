@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0424` exist. The latest work documented the
+Findings `0001`–`0425` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -652,6 +652,46 @@ answer (0377), and the embedding cache/recompute path: node-text
   would add reason assertions. The 0420/0421/0423 pad/route tests are
   server/pad tests and do not exercise this policy. Proposed, not
   present; the source repo is not modified and no test was run.
+  `0425` documents the four-choice multi-hop multi-choice pad/route
+  test: 0420 covered one choice, 0421 a 2x2, and 0423 a three-choice
+  chain. 0425 extends to A choosing B/X1, B choosing C/X2, C choosing
+  D/X3, and D choosing E/X4, with E the chosen leaf and X1–X4
+  non-chosen answerers; the chain is A->B->C->D->E. Proposed, test-only
+  design: keep A/B/C/D `Arc<Mutex<Engine>>` clones outside
+  `serve_on`, snapshot all four pre-forward pads, send one request, read
+  all four after `send` returns, then abort. Expected choices are
+  computed with `route` from the pre-forward pads and the contribution
+  chain values (A's seed is A's own contribution, first; B's second;
+  C's third; D's fourth); fixed `RandomSource` values make the seeds
+  reproducible, and the pads/fixed sources should be chosen/verified so
+  the expected choices are B at A, C at B, D at C, and E at D.
+  Scenarios: (1) four-choice Answered — A->B, B->C, C->D, D->E, E
+  answers; X1–X4 answer but are not chosen; response A/B/C/D/E, answer
+  E; A/B/C/D chosen slots gain exp(0.1); X1–X4 not contacted;
+  chosen/other ratios ~exp(0.1), means ~1.0. (2) four-choice Forwarded
+  at the last choice — E has no neighbors/`None` resolver and returns
+  `NoRoute`; X4 answers but is not chosen; E relays unanswered to D; D
+  observes E `Forwarded` (1.0), relays to C; C observes D `Forwarded`
+  (1.0); C relays to B; B observes C `Forwarded` (1.0); B relays to A;
+  A observes B `Forwarded` (1.0); response A/B/C/D/E with no answer (E's
+  contribution is present because E refused); X1–X4 not contacted; all
+  chosen/other ratios ~1.0 on the already normalized/floored pad.
+  (3) four-choice Failed at the last choice — E dead; D's connect to E
+  fails, so D observes `Failed` on E, penalizes E's slot by exp(-0.1),
+  and writes the local A/B/C/D request back unanswered; C observes D
+  `Forwarded` (1.0, not Failed); B observes C `Forwarded` (1.0); A
+  observes B `Forwarded` (1.0); response A/B/C/D with no answer; E is
+  not in the contributions because the connection failed; X1–X4 not
+  contacted; D's ratio ~exp(-0.1), C/B/A's ~1.0. The asymmetry is the
+  point: the failure is observed by D, the node that attempted the
+  forward, while C/B/A only see forwarded unanswered responses; the
+  Forwarded response includes E, while Failed stops at D. Assert the
+  first two slots at each node are routing and the rest padding; assert
+  the chosen/other ratio and mean, not the non-chosen slot's absolute
+  pre-send value (normalization can rescale it); f32-relative tolerance;
+  the 50ms sleep is not a readiness barrier; 0407 covers floor/recovery.
+  Proposed, not present; the source repo is not modified and no test was
+  run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
