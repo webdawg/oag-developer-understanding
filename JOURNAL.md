@@ -5327,3 +5327,89 @@ is closed; the next mechanism is the observation assertion or the client's
 unanswered-request policy.
 
 SCORE: -1004
+
+## 2026-12-07 — finding 0417: the client API contract and the absent unanswered policy
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0417 adds
+`findings/0417-client-api-contract-and-absent-unanswered-policy.md` and
+records:
+
+- The client surface is `send`/`send_with` over a `Transport` (TCP,
+  Reticulum, IPFS, HTTP, UDP, custom) plus the Reticulum
+  `ReticulumCarrier::send` Option API. `send`/`send_with` return
+  `Ok(Message::Request)` for any request response, including
+  `answer: None`; only a non-Request (`InvalidData` "expected a request
+  response"), transport error, malformed JSON, or the 16 MiB
+  `read_message` cap is Err. `TcpTransport` is a plain connect/write/read
+  with no client timeout/retry/answer check. The Reticulum crate has
+  `ReticulumCarrier::send` -> `Option` (any error -> None) and
+  `Transport::send` -> generic `TimedOut` io error "reticulum send
+  failed"; the loopback test uses the carrier directly. `gather_file_with`
+  is a separate PadRequest/NotAPad client, not the request/answer client.
+- Call-site audit: integration full-stack/3-node and socket 2-node assert
+  `Some` plus contributions; the full-server/limit test checks only
+  `is_ok()`/elapsed >=200ms and does not inspect the answer; the
+  unreachable test asserts `None` + one `node-a` contribution and treats
+  it as expected; IPFS publish/HTTP/tunnel/UDP/custom assert `Some`; the
+  IPFS retrieve test asserts only `request.id == "req-ipfs"` (the gateway
+  returns the published request, which had no answer); the Reticulum
+  success test retries every 200ms up to 45s at the test level, the
+  unknown/bad-address tests assert `None` and timing. No example or
+  production client implements retry/fallback/typed refusal; `examples/
+  node.rs` is a server and `examples/convergence.rs` is an engine-direct
+  pad-learning loop, not a TCP client. The base transfer client has a
+  different receipt/--out contract (0403) and is not the engine-response
+  client.
+- A client with `Ok` and `answer: None` can inspect the contribution
+  count/contents but cannot distinguish `NoRoute` from `TooManyHops`, or a
+  failed forward from a relayed dead end; `HandleOutcome`/pad are not on
+  the wire. One contribution at the origin is consistent with `NoRoute` or
+  a failed forward; a longer chain with a relayed dead end or a failed
+  forward after upstream hops; 64 contributions with `TooManyHops` or a
+  64-node dead end. The API has no retry/fallback/deadline/typed refusal.
+  The tests' differing strictness (Some, None, is_ok-only, ID-only) is a
+  map of what the suite guarantees; the full-server test would not notice
+  an unanswered response, and the IPFS retrieve test is an echo/ID check,
+  not an engine-answer check.
+- Labels: Implemented for the wire types, the `Transport`/`TcpTransport`/
+  `send`/`send_with` contract, the 16 MiB cap, the Reticulum Option/TimedOut
+  mappings, the `gather_file_with` contract, the call-site assertions, and
+  the absence of retry/fallback/policy in the inspected examples/tests;
+  Documented intent/recorded results for the doc comments, the test
+  comments (unanswered response, soft failure, 200ms/45s retry), and the
+  source tests' expectations; Inferred for the audit completeness, the
+  absence of a production policy, the ambiguity of `None`, the full-server
+  test not noticing an unanswered response, and the IPFS retrieve test
+  being an ID/echo check; Unknown for the desired client policy, whether a
+  status/typed refusal is planned, whether contributions suffice, whether
+  the base transfer receipt path should be reused, whether the Reticulum
+  None vs TCP Ok distinction is intentional, and whether the test-level
+  Reticulum retry should be reusable. No client/engine/test was run; the
+  tests are inspected, not executed.
+
+Change since 0416: no source head moved; 0417 documents the client-side
+unanswered-request policy named by 0416's next investigation and does not
+supersede 0401-0416. The pad-inspection test remains the other branch. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1023`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the pad-inspection test that keeps the
+`Arc<Mutex<Engine>>`/engine handle (or a callback) and reads `engine.pad`
+after a real TCP forward, asserting the one-hop gain/penalty and floor for
+`Answered`/`Failed`/`Forwarded` — or, if a client policy is to be built,
+the base transfer receipt client's error/outcome handling in
+`oag-api`/`oag-cli` (0403) as a possible typed-refusal model. The
+client-side policy is closed; the next mechanism is the pad-inspection
+test or a typed-refusal model.
+
+SCORE: -1023

@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0416`.
+2. [findings/](findings/) — mechanism findings `0001` through `0417`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -533,6 +533,23 @@ integration.
   client-relay write, so a client write failure still leaves the
   observation. Source inspection only; no engine/test/server/client/database
   was run; the arithmetic is derived, not executed.
+- The imagination client API contract: `send`/`send_with` return
+  `Ok(Message::Request)` for any request response, including
+  `answer: None`; only a non-Request/transport/JSON/16 MiB error is Err.
+  The Reticulum crate has `ReticulumCarrier::send` -> Option (any error ->
+  None) and `Transport::send` -> generic TimedOut io error. The repo's
+  client call sites are tests: integration full-stack/3-node, socket
+  2-node/full-server/unreachable/IPFS-publish/HTTP/tunnel/UDP/custom assert
+  Some or None/ID as appropriate; the full-server test checks only
+  is_ok/elapsed; the IPFS retrieve test checks the request ID, not the
+  answer; the Reticulum success test retries at the test level and asserts
+  None for unknown/bad destination. No example/production client implements
+  a retry/fallback/typed-refusal policy; `node.rs` is a server and
+  `convergence.rs` is an engine-direct learning loop. The base transfer
+  client has a different receipt/--out contract (0403). A client must add
+  the policy; `answer: None` is ambiguous among NoRoute/TooManyHops/failed
+  forward/relayed dead end, with contributions the only metadata. Source
+  inspection only; no client/engine/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

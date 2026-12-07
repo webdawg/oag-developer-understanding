@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0416` exist. The latest work documented the
+Findings `0001`–`0417` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -421,7 +421,24 @@ answer (0377), and the embedding cache/recompute path: node-text
   handle/callback or a second request. The pad is updated before the
   client-relay write, so a client write failure still leaves the
   observation. Source inspection only; no engine/test/server/client/database
-  was run; the arithmetic is derived, not executed.
+  was run; the arithmetic is derived, not executed. `0417` documents the
+  imagination client API contract: `send`/`send_with` return
+  `Ok(Message::Request)` for any request response, including
+  `answer: None`; only a non-Request/transport/JSON/16 MiB error is Err.
+  The Reticulum crate has `ReticulumCarrier::send` -> Option (any error ->
+  None) and `Transport::send` -> generic TimedOut io error. The repo's
+  client call sites are tests: integration full-stack/3-node, socket
+  2-node/full-server/unreachable/IPFS-publish/HTTP/tunnel/UDP/custom assert
+  Some or None/ID as appropriate; the full-server test checks only
+  is_ok/elapsed; the IPFS retrieve test checks the request ID, not the
+  answer; the Reticulum success test retries at the test level and asserts
+  None for unknown/bad destination. No example/production client implements
+  a retry/fallback/typed-refusal policy; `node.rs` is a server and
+  `convergence.rs` is an engine-direct learning loop. The base transfer
+  client has a different receipt/--out contract (0403). A client must add
+  the policy; `answer: None` is ambiguous among NoRoute/TooManyHops/failed
+  forward/relayed dead end, with contributions the only metadata. Source
+  inspection only; no client/engine/test was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
