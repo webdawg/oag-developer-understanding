@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0370`.
+2. [findings/](findings/) — mechanism findings `0001` through `0371`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -82,7 +82,11 @@ integration.
   `ProjectionOutcome::ActorDeclared` return; the repo write layer's
   insert-if-missing vs. plain-insert/foreign-key behavior, duplicate
   node/edge/actor/alias no-ops, duplicate assertion/key failures, and
-  the missing-actor ordering dependency.
+  the missing-actor ordering dependency; the pull-only sync apply
+  order (HashMap across origins, ascending sequence per origin), the
+  1000-event server page and next-tick continuation, fork evidence
+  with no in-loop resolution, and the actor foreign-key ordering
+  stall/recovery conditions.
 - Assertion identity, confidence, and extraction provenance, last-write status
   cache, origin-ordered history, human views, observation display versus
   scoring,

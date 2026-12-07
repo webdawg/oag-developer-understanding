@@ -1729,3 +1729,91 @@ an assertion before the actor declaration that the foreign keys
 require; then the protocol/spec text on actor-key re-add and duplicate
 semantics, if one exists, to separate code behavior from intended
 policy.
+
+## 2026-12-07 — finding 0371: pull-only sync apply order, 1000-event pages, fork blocking, and the actor dependency
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0371` closes the sync apply side. `SyncService::sync_with_peer`
+(`oag-sync/src/service.rs:349-459`) is pull-only: it verifies the
+remote hello/key, upserts the peer/address and replication heads, runs
+`discover_peers`, snapshots local heads, then iterates
+`hello.heads` — a `HashMap<String,u64>` (`wire.rs:20`) — in the client's
+HashMap iteration order. There is no sort, no origin priority, and no
+dependency ordering. For each origin it fetches
+`local_seq+1..remote_seq`; the server's `get_events`
+(`server.rs:82-107`) clamps `to` to `from + 999` (at most 1000 events)
+and `list_range` (`events.rs:185-201`) returns them `ORDER BY
+sequence`. The client ingests in that returned order and does not page
+within a call; the next tick uses the advanced local head. A
+`Forked` or per-event `Err` breaks the inner loop, records/counts the
+outcome, and the outer loop continues with the next origin; the next
+tick retries from the local head. A fetch error is recorded and the
+origin is skipped; a whole pre-loop failure returns `Err` and is the
+only case counted by `record_sync_error`; per-event errors/forks are
+not `peer_sync_errors` (OPEN_QUESTIONS leaves per-event accounting
+open).
+
+A fork is the `ingest_remote_event` different-id-at-same-
+(origin,sequence) path: it upserts the peer, `record_fork`s the
+existing/incoming ids and the incoming signed JSON, `mark_forked` sets
+`peers.forked = 1`, commits, and returns `Forked` without projecting
+either event or advancing the origin head. `record_fork` is
+`INSERT OR IGNORE` on `peer_forks(peer_id, sequence)`, so repeated
+detection at the same point does not duplicate evidence; the
+`event_b_signed_json` column comes from migration 0007. The sync loop
+counts the fork, breaks, and because the head did not advance, the next
+tick fetches the same fork point again, re-counts it, re-sets the flag,
+and never advances past it. `oag peer forks <peer_id>` is the read-only
+evidence viewer; no resolver/merge command was found in the inspected
+tree. `peers.forked` feeds `trust_score`, which returns 0.0 for a
+forked peer; with a nonzero minimum trust the origin is refused by
+`federation_allows`, but the default minimum trust is 0.0, so the pull
+still proceeds by default.
+
+The actor dependency follows from 0370: assertions, observations,
+disputes, retractions, supersessions, and actor keys have FKs to
+`actors`, and the projector creates nodes/edges but not actors. The
+sync loop neither pre-creates actors nor reorders/defers across
+origins. Within an origin, ascending sequence means a same-origin
+actor declaration before the assertion succeeds; one after it causes
+the assertion FK failure, an inner-loop break, and a persistent stall
+at the assertion because the later actor is never reached. Across
+origins, the outcome depends on the client's HashMap iteration order:
+if the actor origin is processed first, the assertion succeeds; if
+later, the assertion fails and the origin head stays before it, with
+recovery only on a later tick once the actor is present/processed
+earlier. If the actor origin is not in the remote's `hello.heads`, this
+pass cannot fetch it; discovery may learn keys/addresses for later
+passes but does not add origins to the current snapshot. The
+`/events` push path is separate and not used by the gossip loop: it
+processes the submitted body in order, caps at 1000, looks up each
+origin's local key (skipping unknown keys), counts
+`AlreadyKnown`/`Forked`/`Err` as skipped, does not break, does not
+retry, and does not fetch keys or dependencies.
+
+Labels: the loop order, page cap, break/continue, skip-continue push,
+fork evidence/PK/flag, trust floor, read-only CLI, and absence of a
+resolver call are `Implemented`; the same-origin later-actor stall and
+the cross-origin HashMap-order dependence are `Inferred` (not executed
+as a two-origin test); whether any external resolver/import exists,
+whether origin order is intended to matter, whether the actor ordering
+is a known limitation, and whether per-event failures should be
+counted/retried are `Unknown`. README and PROGRESS now cover findings
+`0001`–`0371`; PROGRESS names 0371. The revision table is unchanged
+because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: fork resolution/merge — determine whether any
+command, CLI/API, or background path can advance past a `peer_forks`
+row or merge the two chains (the only fork command found is the
+read-only `oag peer forks`), then the protocol/spec text on actor-key
+re-add and duplicate semantics to separate code behavior from intended
+policy.
