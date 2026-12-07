@@ -144,8 +144,16 @@ answer (0377), and the embedding cache/recompute path: node-text
   a 32-token edit, standard/1-flip/2-flip predicates, near-zero bit positions, and the
   recorded 20.8/50.0/95.8, 66.7/91.7/100, and 91.7/100/100 min/median/max with
   4.2/2.5/0.7 variant standard deviations, concluding base-dependent recall and multi-probe
-  stabilization. The example is recorded, not executed. `JOURNAL.md` is the authoritative
-  append-only record; this file is a short status only.
+  stabilization. The example is recorded, not executed. `0395` records the
+  sensitivity example and EXP-007: 10..800 tokens against 1..64 edits (capped at
+  half the document, 8 seeds), the ~19.5-bit unrelated noise floor, sensitivity
+  falling with unit count (800 units: 0.5 bits at e=1, 7.8 at e=64), and the
+  e2/e4 ranking gap collapsing from 5.1 bits at 10 units to 0.1 at 800; the
+  record concludes a ranking window, not a detection window. The same file's
+  fixed-50-budget/budget-sweep (EXP-014) and stride-vs-shuffle (EXP-015) panels
+  show the unit-count constraint is bypassable by a fixed budget and the stride's
+  structural step function. All recorded, not executed. `JOURNAL.md` is the
+  authoritative append-only record; this file is a short status only.
 
 ## Decisions
 

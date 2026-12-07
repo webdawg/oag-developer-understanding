@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0394`.
+2. [findings/](findings/) — mechanism findings `0001` through `0395`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -219,6 +219,16 @@ integration.
   min/median/max with 4.2/2.5/0.7 variant standard deviations, and
   concludes the recall is base-dependent and multi-probe stabilizes it.
   The example is recorded, not executed.
+- The oag-collisions sensitivity example and EXP-007: `sensitivity.rs`
+  maps 10..800 tokens against 1..64 edits (capped at half the document,
+  8 seeds) to bits moved; the record reports a ~19.5-bit unrelated noise
+  floor, sensitivity falling with unit count (800 units: 0.5 bits at e=1,
+  7.8 at e=64), and the e2/e4 ranking gap collapsing from 5.1 bits at 10
+  units to 0.1 at 800. The record concludes a ranking window, not a
+  detection window. The same file contains fixed-50-budget/budget-sweep
+  (EXP-014) and stride-vs-shuffle (EXP-015) panels whose records show the
+  unit-count constraint is bypassable by a fixed budget and the stride's
+  structural step function; all recorded, not executed.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

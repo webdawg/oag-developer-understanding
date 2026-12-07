@@ -3573,3 +3573,71 @@ the EXP-007 record — the unit-count/sensitivity surface, the noise floor,
 and the claim that document size, not tokenizer choice, is the binding
 constraint. The base-document finding is 0394; the evidence-FTS intended
 use remains the separate Unknown from 0383.
+
+## 2026-12-07 — finding 0395: the sensitivity example and the EXP-007 surface
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0395 closes the journal's next investigation: the sensitivity
+example. `sensitivity.rs` is example-only and multi-panel. Its primary
+panel is the EXP-007 surface: 10/20/50/100/200/400/800 token documents,
+edits of 1/2/4/8/16/32/64 tokens capped at half the document, unigram
+SimHash bits moved averaged over 8 seeds. The same file contains the
+e2/e4 ranking-gap panel, a fixed-50-unit-budget panel and budget sweep
+(EXP-014), a stride-vs-shuffle panel (EXP-015), and earlier bigram-weight
+and top-1 panels (EXP-010/011; the later margin metric is
+`ranking_tradeoff.rs`). It does not build an index for the main surface;
+it uses `simhash` directly and prints tables.
+
+The recorded EXP-007 table gives 800 units 0.5/0.9/1.0/2.2/4.0/5.0/7.8 bits
+for e=1..64, the ~19.5-bit unrelated noise floor, and the e2/e4 gap
+5.1/1.8/1.3/0.1 bits at 10/50/200/800 units. The record concludes the
+window is a ranking window, not a detection window; detection degrades
+gracefully while ranking near-duplicates against each other breaks. It
+also notes 60 tokens sits inside the resolvable band, so EXP-004's
+60-token failure is not explained by majority-vote sensitivity; EXP-006
+had recorded it as unexplained. The example's first-token replacement and
+`units / 2` cap explain the plateau columns.
+
+The later records: EXP-014 finds a fixed 50-unit budget flattens the
+surface (100/200/400/800 tokens in a 2.4–4.9 bit band versus 0.5/0.9 for
+unbudgeted 800), makes the budget sweep monotone (20: 5.2 ... 800: 0.9),
+and says the unit-count constraint is bypassable at the cost of coverage.
+EXP-015 finds the stride is a structural step function (1.0/0.0/1.0/0.0
+bits at offsets 0/2/4/6) while the shuffle is positive and smooth
+(0.9/0.9/0.6/1.5), with the stride always sampling index 0 as a bias.
+These are recorded results; the example's stdout was not executed.
+
+Labels: the helpers, loops, caps, fixed-budget and stride/shuffle panels,
+and the absence of an index/false-positive measurement in the main surface
+are Implemented; the EXP-007/010..015 tables and conclusions are
+Documented intent/recorded experiment results; the first-token/cap
+explanation, the fixed-budget flattening mechanism, the stride step
+function, and the e2/e4 gap as the ranking metric are Inferred; whether
+the surface holds on real corpora or other edit models, whether the
+60-token failure is outside sensitivity, whether stride/shuffle/window is
+the right budget policy, and whether the tables still hold without
+rerunning are Unknown. No example, test, server, migration, or client was
+run.
+
+Change since 0394: collisions head unchanged; 0394 documented
+`recall_variance.rs`/EXP-027 and named `sensitivity.rs` as next. 0395
+documents the multi-panel sensitivity example and the recorded EXP-007
+surface and related EXP-010..015 results. It does not supersede 0151,
+0318, 0392, 0393, or 0394. The `goal-check.sh` run after this journal
+entry was `SCORE: -1005`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-collisions/examples/ranking_tradeoff.rs`
+and the prefix-level API (`with_capacity_and_levels`, `prefix_levels`,
+`entries_per_item`): the memory cost of each extra level versus ranking
+resolution, and whether the answer depends on document length. The
+sensitivity-surface finding is 0395; the evidence-FTS intended use remains
+the separate Unknown from 0383.
