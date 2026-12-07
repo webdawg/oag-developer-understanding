@@ -896,3 +896,98 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the anonymous search/prune and the
 persistence trigger (whether the optional subscription/inbox save/load
 is used by a deployment path), then the route-search fan-out bounds.
+
+## 2026-12-07 — finding 0362: anonymous search/prune and the persistence trigger/caller
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0362` closes the anonymous search/prune and persistence-trigger
+gap. The search endpoint (`transport.rs:663-696`) takes an
+`EventFilter` plus `limit`/`offset`; the filter defaults are no kind,
+minimum severity, location prefix, or since, and
+`include_resolved=false`. The handler clamps `offset` to the total and
+`limit` to the 100 default / 1000 ceiling, then returns
+`events`, `total`, `limit`, and `offset`. `AnonymousEventLog::search`
+(`anonymous_event.rs:420-427`) iterates the `HashMap` of nonce-to-events
+with no sort and no stable cursor, so the response order is not a
+contract; new events can change the order, and `offset`/`limit` paging
+can skip or repeat events. The endpoint is unauthenticated, node-local,
+and has no cross-node fan-out. The default hides resolved nonces;
+`include_resolved=true` includes them.
+
+The prune endpoint (`transport.rs:698-711`) takes `{before: i64}` and
+calls `AnonymousEventLog::prune_before` (`anonymous_event.rs:462-481`),
+which removes events with `observed_at < cutoff`, removes now-empty nonce
+buckets, and bumps the sequence if anything was removed. It does not
+prune the separate `resolved` set, subscriptions, or inboxes. It is
+explicit, not automatic; `DEFAULT_EVENT_RETENTION_SECONDS` (30 days) is
+only a documented starting point, and nothing calls prune on a timer or
+on write. Prune is unauthenticated and destructive: any caller who can
+reach the port can delete history older than a cutoff, the removed events
+are not returned, and the `resolved` set can outlive the pruned events.
+A cutoff after an `AllClear` can leave the marker with no reports; a
+cutoff before the `AllClear` can leave later reports hidden by a marker
+whose triggering event is gone.
+
+The persistence trigger is `node::MeshNodeAdapter`: `load` (`node.rs:59-64`)
+reads the base identity and dialable peer list and calls
+`MeshState::load_from_dir` (`transport.rs:379-451`), which verifies the
+commit marker and loads the seven stores or starts empty; `save`
+(`node.rs:93-101`) creates `<data-dir>/mesh/` and calls
+`MeshState::save_to_dir`, which writes the seven files and a commit
+marker last with per-file BLAKE3 hashes. `persistence.rs:115-145` returns
+`Legacy` for no marker and `TornSet` for a present but inconsistent or
+unsupported marker; `load_from_dir` propagates the error. The save is not
+automatic. The key finding is the caller: in the fetched `oag-mesh` tree,
+the only callers of `MeshNodeAdapter::load`/`save` are the unit tests in
+`node.rs:129-184`; there is no `src/main.rs` or `[[bin]]`, so the crate
+is a library. The `open-agent-graph` tree does not depend on `oag-mesh`
+(the `OPEN_QUESTIONS.md` entry says so), so the core repo does not invoke
+the adapter. The adapter is production library code and is the
+integration point, but no runnable in-repo mesh-node binary calls it.
+The spec and `OPEN_QUESTIONS.md` say the adapter closes the missing-caller
+gap and the persistence layer "runs outside a test"; the accurate
+statement is that the integration point exists and is outside the test
+module, but the repository ships no binary that invokes it, and
+`save_to_dir` is still not automatic. A host must call `load` at startup
+and choose when to save; a host that never saves loses the mesh stores
+on restart, and there is no fsync, so a power loss can lose the last
+save.
+
+Evidence labels: the handlers, filters, clamping, prune logic, adapter,
+marker verification, and the absence of a runnable caller are
+`Implemented`; the pagination instability, stale-resolved-marker
+consequences, host-embedding status, and save-loss consequences are
+`Inferred`; whether an embedding host uses the adapter and when it saves,
+whether a mesh-node binary is intended outside these repos, and any
+deployment durability/auth policy are `Unknown`. No target test, server,
+or service was run. The finding is
+`findings/0362-anonymous-search-prune-and-persistence-trigger.md`.
+
+README now says findings `0001` through `0362`, and its mesh coverage
+bullet adds the anonymous search/prune and host-embedding persistence
+note. `PROGRESS.md` says `0001`–`0362` and names 0362 in the
+latest-work sentence. The revision table is unchanged because no source
+head moved.
+
+## Next investigation
+
+Named next file/symbol: the distributed route-search fan-out and
+amplification bounds in `crates/oag-mesh/src/transport.rs`
+(`904-1059`), including the fan-out budget, the deliverability ordering,
+and the node-wide route-search limiter. If that is closed, the next
+candidate is the persistence call-site/automatic-save policy in the host
+embedding and the `OPEN_QUESTIONS` fsync/durability entry.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -568` and exits 1
+by design; it no longer reports a missing finding 0362. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the distributed route-search fan-out
+and amplification bounds in `transport.rs` (`904-1059`), then the host
+persistence save policy/fsync entry.
