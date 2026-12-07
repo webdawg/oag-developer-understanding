@@ -3504,3 +3504,72 @@ and the EXP-027 record — the 24-base-document recall distribution, the
 standard/1-flip/2-flip comparison, and the base-document near-zero bit
 mechanism. The dual-hash finding is 0393; the evidence-FTS intended use
 remains the separate Unknown from 0383.
+
+## 2026-12-07 — finding 0394: `recall_variance.rs` and the EXP-027 base-document spread
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0394 closes the journal's next investigation: the base-document
+recall experiment. `recall_variance.rs` is example-only. It builds 24 base
+documents of 800 alphanumeric-only tokens each, window 3/budget 200, and
+24 variants per base at a 32-token run, with LCG `0x5EED`. For each base it
+computes the empty-domain SimHash, independently recomputes the 64 per-bit
+vote sums with BLAKE3(unit), marks bits with absolute sum <= 1 as
+near-zero, and records the highest near-zero bit. For each variant it
+counts the standard ladder (equal hash or first differing bit <= 8) and
+the 1-flip/2-flip multi-probe predicates (same, or the top 8 bits differ
+in at most `max_flips` positions). It prints the per-base arrays for the
+standard and 1-flip schemes and summarizes all three with mean/min/median/
+max/population standard deviation; it does not build an index, count bucket
+lookups, or include unrelated documents.
+
+The EXP-027 record reports standard 20.8/50.0/95.8% with a 4.2 variant
+standard deviation, 1-flip 66.7/91.7/100% with 2.5, and 2-flip
+91.7/100/100% with 0.7; the 2-flip scheme makes every base recall at
+least 19/24. The record's mechanism is that a near-duplicate's flipped
+bits are the base's near-zero vote-sum positions, which are effectively
+random per base, while the standard ladder only sees the first differing
+bit and multi-probe perturbs the high-order bits to cross a shallow
+near-zero bit. The record concludes recall is base-dependent, so a
+deployment should measure it per corpus, and that multi-probe both raises
+and stabilizes it. It cites EXP-025 for the 8/36 extra probes and 3.1%/13.8%
+unrelated-hit costs. The record's honest limits are one 32-token edit
+model, one size/window/budget, synthetic bases sharing a token shape, and
+multi-probe rows computed from the index condition rather than a built
+index; EXP-025 measured the built index and its per-distance table
+agrees. The example also prints a mean, which the record table omits.
+
+I did not run the example, so the table is a recorded experiment result,
+not `Observed`. The example is deterministic and prints to stdout; it
+writes no files.
+
+Labels: the construction, near-zero computation, predicates, per-base
+recalls, summaries, and absence of an index/false-positive measurement are
+Implemented; the EXP-027 table/mechanism/cost cross-reference/honest limits
+are Documented intent or recorded experiment results; the near-zero
+mechanism, the full-index correspondence, and the 19/24 lower bound are
+Inferred; whether the spread holds at other edit distances/sizes/windows/
+budgets/base shapes, whether the 24 bases are representative, whether the
+condition matches a built index on this exact setup, and whether the table
+still holds without rerunning are Unknown. No example, test, server,
+migration, or client was run.
+
+Change since 0393: collisions head unchanged; 0393 documented the domain
+hash and `dual_hash.rs` and named `recall_variance.rs` as next. 0394
+documents the base-document experiment and the recorded EXP-027 table. It
+does not supersede 0151, 0318, 0392, or 0393. The `goal-check.sh` run after
+this journal entry was `SCORE: -986`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-collisions/examples/sensitivity.rs` and
+the EXP-007 record — the unit-count/sensitivity surface, the noise floor,
+and the claim that document size, not tokenizer choice, is the binding
+constraint. The base-document finding is 0394; the evidence-FTS intended
+use remains the separate Unknown from 0383.

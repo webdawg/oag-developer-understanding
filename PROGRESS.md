@@ -140,8 +140,12 @@ answer (0377), and the embedding cache/recompute path: node-text
   EXP-026 `dual_hash.rs` experiment: two domains over the same 160 near/160 unrelated corpus,
   recorded A 117/160, B 36/160, union 121/160, unrelated 0/160, and the 2.5-point union gain
   and 50-point hash spread, as an experiment rather than a memory benchmark or an execution.
-  `JOURNAL.md` is the authoritative append-only record; this file is a
-  short status only.
+  `0394` records the base-document recall experiment and EXP-027: 24 bases x 24 variants at
+  a 32-token edit, standard/1-flip/2-flip predicates, near-zero bit positions, and the
+  recorded 20.8/50.0/95.8, 66.7/91.7/100, and 91.7/100/100 min/median/max with
+  4.2/2.5/0.7 variant standard deviations, concluding base-dependent recall and multi-probe
+  stabilization. The example is recorded, not executed. `JOURNAL.md` is the authoritative
+  append-only record; this file is a short status only.
 
 ## Decisions
 

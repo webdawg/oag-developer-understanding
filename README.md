@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0393`.
+2. [findings/](findings/) — mechanism findings `0001` through `0394`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -212,6 +212,13 @@ integration.
   121/160, and 0/160 unrelated, with the 2.5-point union gain and 50-point
   hash spread recorded as an experiment, not a memory benchmark or an
   execution.
+- The oag-collisions base-document recall experiment and EXP-027:
+  `recall_variance.rs` measures 24 bases x 24 variants at a 32-token edit
+  with standard/1-flip/2-flip predicates and near-zero bit positions; the
+  record reports 20.8/50.0/95.8, 66.7/91.7/100, and 91.7/100/100
+  min/median/max with 4.2/2.5/0.7 variant standard deviations, and
+  concludes the recall is base-dependent and multi-probe stabilizes it.
+  The example is recorded, not executed.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
