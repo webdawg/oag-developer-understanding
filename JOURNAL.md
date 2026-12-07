@@ -2709,3 +2709,70 @@ resolver/merge gap is now documented as an absence (0382); if the
 next gap is chosen elsewhere, the fork resolver would be the
 operational follow-up, but no source path exists to implement in
 this repository.
+
+## 2026-12-07 — finding 0383: evidence-FTS intended use and no unsearched search path
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0383 closes the evidence-FTS intended-use item. The evidence
+table (`0001_init.sql:109-122`) has id, assertion_id, evidence_type,
+uri, title, excerpt, content_hash, observed_at, retrieved_at, and
+metadata. `evidence_fts` is an FTS5 external-content table over
+title/excerpt/uri with ai/ad/au triggers (198-221). `git grep
+evidence_fts` returns only those schema/trigger lines; no
+`crates/*/src` file references the table. The only MATCH queries are
+the three `nodes_fts` queries in `nodes.rs` (search, current_rank,
+search_after); the semantic path uses embeddings. The evidence read
+paths are relational: `GraphService::list_evidence(assertion_id)`
+calls the assertions repo by assertion id; `GraphService::find_sources
+(node_id)` traverses edges to assertions and collects their evidence.
+The API `/assertions/{id}` and `/nodes/{id}/sources`, the CLI `oag
+assertion get`, the MCP `graph_get_assertion`/`graph_find_sources`,
+and the human UI evidence views use those paths. There is no
+evidence full-text/search-by-title/excerpt/uri endpoint, tool, or
+CLI command. The schema comment’s FTS5 coverage of evidence
+title/excerpt/uri is a documented design statement, not an
+implemented search. The spec/07 has no evidence mention; the
+spec/17 is redaction/suppression. The `redact_evidence` update nulls
+title/excerpt and fires the evidence update trigger; rebuild replays
+evidence and reapplies redactions; the index would reflect the
+redaction if queried, but nothing does. The other five repositories
+have no `evidence_fts` hits; the index is open-agent-graph-specific.
+The evidence FTS is not one of the durable operator/fork tables from
+0381; it is a derived index with no reapplication count.
+
+Labels: the schema/triggers/no-query/only nodes_fts MATCH/relational
+read paths/surfaces/other-repo no-hits are Implemented; the schema
+comment’s evidence-FTS coverage, the spec/07 node-only scope, the
+spec/17 redaction/suppression scope, and the docs/api relational
+endpoints are Documented intent; the dead/reserved/legacy
+conclusion, the redacted-row NULL behavior if queried, and the
+read-path completeness are Inferred; the intended use (reserved/
+unbuilt/legacy/accidental), whether the spec/07 omission is
+intentional, whether an evidence search is planned outside the
+inspected repos, whether the index should be dropped, and whether
+any evidence is unreachable from the read paths are Unknown. No
+target test, server, migration, or client was run. README/PROGRESS
+now cover findings `0001`–`0383`; PROGRESS names 0383. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the evidence retrieval traversal and its
+coverage — `GraphService::list_evidence` (`oag-graph/src/assert.rs:
+371-380`, `oag-storage/src/repo/assertions.rs:204`),
+`GraphService::find_sources` (`oag-graph/src/sources.rs:23`), the API
+`/assertions/{id}` and `/nodes/{id}/sources` handlers, the CLI
+`oag assertion get`, the MCP `graph_get_assertion`/
+`graph_find_sources`, and the human UI evidence views — to document
+whether the relational read paths cover every
+evidence/assertion/edge combination and whether any evidence is
+unreachable from the public read surfaces. The evidence-FTS
+intended-use remains the separate Unknown above; the next gap is the
+retrieval traversal, not the FTS schema.
