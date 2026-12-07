@@ -5698,3 +5698,97 @@ multi-neighbor design is closed as documentation; the next mechanism is
 the multi-hop multi-choice test or the typed-refusal client design.
 
 SCORE: -1060
+
+## 2026-12-07 — finding 0421: proposed multi-hop multi-choice TCP pad/route test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0421 adds
+`findings/0421-multi-hop-multi-choice-pad-route-test.md` and records the
+multi-hop multi-choice test named by 0420's next investigation:
+
+- 0420 covered one choice at the origin. The 2x2 extension has A choosing
+  between B/D and B choosing between C/E, with C/E as leaves and D as a
+  non-chosen neighbor at A. The 3-node integration (`integration.rs:70-139`)
+  has A -> B -> C but one neighbor per node, so it cannot distinguish the
+  pad's choice from the only option. No current test asserts the chosen
+  path at two nodes.
+- The test keeps A and B `Arc<Mutex<Engine>>` clones outside `serve_on`,
+  snapshots both pre-forward pads, and computes the expected choices with
+  `route` from the pre-forward pads and the relevant contribution chain
+  values: A's seed is A's own contribution (first in the response), B's
+  seed is B's own contribution (second). Fixed `RandomSource` values make
+  the seeds reproducible; the pads/fixed sources should be chosen (or
+  verified with `route`) so the expected choices are B at A and C at B.
+- Three scenarios: (1) **2x2 Answered** — A chooses B, B chooses C, C
+  answers, E answers but is not chosen, D is not chosen; response A/B/C,
+  answer C; A's B slot and B's C slot gain exp(0.1); D/E not contacted;
+  the chosen/other ratios at A and B are ~exp(0.1), means ~1.0. (2)
+  **2x2 Forwarded at the second hop** — A chooses B, B chooses C, C has no
+  neighbors/`None` resolver and returns `NoRoute`; E answers but is not
+  chosen; B observes C `Forwarded` (1.0, effectively unchanged on the
+  already normalized/floored pad), relays unanswered to A, and A observes
+  B `Forwarded` (1.0); response A/B answer None; D/E not contacted; the
+  chosen/other ratios at A and B are ~1.0. (3) **2x2 Failed at the second
+  hop** — A chooses B, B chooses C dead; E answers but is not chosen; B
+  observes `Failed` on C and applies exp(-0.1) to C's slot, writes the
+  local B request back unanswered; A reads an unanswered `Message::Request`
+  and classifies B `Forwarded` (1.0, not Failed); response A/B answer
+  None; B's chosen/other ratio ~exp(-0.1), A's ~1.0; D/E not contacted.
+  The asymmetry is the point: the failure is observed by B, the node that
+  attempted the failed connect, while A only sees a forwarded unanswered
+  response.
+- Assertions: keep both engine handles outside and read both pads after
+  `send` returns; the first two slots at each node are routing and the
+  rest padding; assert the chosen/other ratio and the whole-pad mean, not
+  the non-chosen slot's absolute pre-send value (normalization can
+  rescale it); f32-relative tolerance; the 0416 values are f64
+  derivations; the floor (0.01) should not bind in these one-hop-per-node
+  cases (0407 covers floor/recovery); assert the response answer,
+  contribution sequence, and absence of the non-chosen leaves; the
+  `Forwarded` response has A/B with no answer, and the second-hop
+  `Failed` response also has A/B with no answer even though the failure
+  was B's attempt to reach C. The existing 50ms sleep is not a readiness
+  barrier; do not depend on it as a guarantee.
+- Labels: Implemented for the per-node route/handle/observe/forward order,
+  the one-neighbor current tests, and the absence of a two-choice
+  multi-hop test; Documented intent for the route/floor/carrier comments;
+  Proposed for the 2x2 scenarios, fixed-source/expected-route control,
+  two-engine snapshot/read-after-response pattern, and assertions (not
+  present in the source repo); Inferred for the f32 tolerance, fixed-source
+  reproducibility, the non-chosen non-multiplication/normalization
+  rescaling, the expected-route computation, the second-hop failure being
+  observed by B and seen by A as `Forwarded`, and determinism with fixed
+  sources; Unknown for whether to add the test, the exact pads/fixed
+  sources, whether to assert only the first two slots or all 32, whether
+  to add a third choice/longer chain, `NoRoute` vs `TooManyHops` for the
+  `Forwarded` case, and whether the source repo should adopt the pattern.
+  No test/engine/server/client/database was run.
+
+Change since 0420: no source head moved; 0421 documents the multi-hop
+multi-choice pad/route test named by 0420's next investigation as a
+Proposed, test-only design and does not supersede 0413/0416/0418/0420.
+The source repository is not modified; no test/engine/server/client/
+database was run. The `goal-check.sh` run after this journal entry was
+`SCORE: -1079`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the concrete typed-refusal client design from
+0419, using `oag_api::transfer::fetch_and_verify`/`TransferError`/
+`peer_fetch` for the base error/status surface and the engine's
+`Engine::handle`/`HandleOutcome`/`socket::send_with` for the refusal
+envelope. The second mechanism is a longer multi-hop/multi-choice pad/route
+test (three multi-choice nodes, or a chain that exercises choices at every
+node), using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and
+`socket::forward_and_observe`. The 2x2 design is closed as documentation;
+the next mechanism is the typed-refusal client design or a longer
+multi-hop/multi-choice test.
+
+SCORE: -1079

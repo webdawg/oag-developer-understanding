@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0420` exist. The latest work documented the
+Findings `0001`–`0421` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -501,6 +501,35 @@ answer (0377), and the embedding cache/recompute path: node-text
   f32-relative tolerance; keep the `Arc` clones outside and read after
   `send` returns; the 50ms sleep is not a readiness barrier. Proposed,
   not present; the source repo is not modified and no test was run.
+  `0421` documents the multi-hop multi-choice pad/route test: 0420
+  extended to two multi-choice nodes, A choosing between B/D and B
+  choosing between C/E, with C/E leaves and D a non-chosen neighbor at
+  A. The 3-node `integration.rs:70-139` has one neighbor per node, so it
+  cannot distinguish the pad's choice from the only option. Proposed,
+  test-only design: keep A and B `Arc<Mutex<Engine>>` clones outside
+  `serve_on`, snapshot both pre-forward pads, and compute the expected
+  choices with `route` from the pre-forward pads and the relevant
+  contribution chain values (A's seed is A's own contribution, first in
+  the response; B's is B's own, second). Fixed `RandomSource` values make
+  the seeds reproducible; choose/verify the pads so the expected choices
+  are B at A and C at B. Scenarios: (1) 2x2 Answered — A->B, B->C, C
+  answers, E/D not chosen; response A/B/C, A/B chosen slots gain
+  exp(0.1), D/E not contacted; (2) 2x2 Forwarded at the second hop — C
+  has no neighbors/`None` resolver and returns `NoRoute`; B observes C
+  `Forwarded` (1.0), relays unanswered to A, and A observes B `Forwarded`
+  (1.0); response A/B answer None; D/E not contacted; chosen slots ~1.0
+  on the already normalized/floored pad; (3) 2x2 Failed at the second hop
+  — C dead; B observes `Failed` on C and penalizes C's slot by exp(-0.1),
+  writes the local B request back unanswered; A reads an unanswered
+  `Message::Request` and classifies B `Forwarded` (1.0), not Failed;
+  response A/B answer None; B's ratio ~exp(-0.1), A's ~1.0; D/E not
+  contacted. The failure asymmetry is the point: B observes the failed
+  connect; A sees a forwarded unanswered response. Assert the first two
+  slots at each node are routing and the rest padding; assert the
+  chosen/other ratio and mean, not the non-chosen slot's absolute
+  pre-send value (normalization can rescale it); f32-relative tolerance;
+  the 50ms sleep is not a readiness barrier. Proposed, not present; the
+  source repo is not modified and no test was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 

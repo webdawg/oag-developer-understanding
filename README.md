@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0420`.
+2. [findings/](findings/) — mechanism findings `0001` through `0421`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -613,6 +613,35 @@ integration.
   tolerance; keep the `Arc` clones outside and read after `send` returns;
   the 50ms sleep is not a readiness barrier. Proposed, not present; the
   source repo is not modified and no test was run.
+- Multi-hop multi-choice TCP pad/route test: 0420 extended to two
+  multi-choice nodes. A chooses between B/D and B chooses between C/E,
+  with C/E leaves and D a non-chosen neighbor at A; the 3-node
+  `integration.rs:70-139` has one neighbor per node, so it cannot
+  distinguish the pad's choice from the only option. Proposed, test-only
+  design: keep A and B `Arc<Mutex<Engine>>` clones outside `serve_on`,
+  snapshot both pre-forward pads, and compute the expected choices with
+  `route` from the pre-forward pads and the relevant contribution chain
+  values (A's seed is A's own contribution, first in the response; B's
+  is B's own, second). Fixed `RandomSource` values make the seeds
+  reproducible; choose/verify the pads so the expected choices are B at A
+  and C at B. Scenarios: (1) 2x2 Answered — A->B, B->C, C answers, E/D
+  not chosen; response A/B/C, A/B chosen slots gain exp(0.1), D/E not
+  contacted; (2) 2x2 Forwarded at the second hop — C has no neighbors/
+  `None` resolver and returns `NoRoute`; B observes C `Forwarded` (1.0),
+  relays unanswered to A, and A observes B `Forwarded` (1.0); response
+  A/B answer None; D/E not contacted; chosen slots ~1.0 on the already
+  normalized/floored pad; (3) 2x2 Failed at the second hop — C dead; B
+  observes `Failed` on C and penalizes C's slot by exp(-0.1), writes the
+  local B request back unanswered; A reads an unanswered `Message::Request`
+  and classifies B `Forwarded` (1.0), not Failed; response A/B answer
+  None; B's ratio ~exp(-0.1), A's ~1.0; D/E not contacted. The failure
+  asymmetry is the point: B observes the failed connect; A sees a
+  forwarded unanswered response. Assert the first two slots at each node
+  are routing and the rest padding; assert the chosen/other ratio and
+  mean, not the non-chosen slot's absolute pre-send value (normalization
+  can rescale it); f32-relative tolerance; the 50ms sleep is not a
+  readiness barrier. Proposed, not present; the source repo is not
+  modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
