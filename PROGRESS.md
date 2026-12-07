@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0375` exist. The latest work documented the
+Findings `0001`–`0376` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -48,7 +48,12 @@ rebuild exclusion (0372), and the actor API-key lifecycle:
   `identity_assurance` signal (0374), and the actor `identity_uri`
   redaction: Admin/local tombstone, rebuild reapplication, post-redaction
   assurance drop, original URI retention in the event log/other peers,
-  and repeat/unknown/admin behavior (0375). `JOURNAL.md` is the
+  and repeat/unknown/admin behavior (0375), and evidence redaction and
+search suppression: blank-only evidence fields/durable tombstones,
+rebuild reapplication, retained evidence metadata and continued
+evidence-strength contribution, the live search-only suppression
+filter, and the local-only/no-distributed-erasure scope (0376).
+`JOURNAL.md` is the
 authoritative append-only record; this file is a short status only.
 
 ## Decisions

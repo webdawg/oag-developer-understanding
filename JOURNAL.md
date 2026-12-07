@@ -2138,3 +2138,72 @@ path — `GraphService::redact_evidence`, `redactions_repo`,
 `search_suppressions_repo`, and how redacted evidence still contributes
 to `evidence_strength`/corroboration and how suppression is applied as
 a live search filter, including the rebuild reapplication counts.
+
+## 2026-12-07 — finding 0376: evidence redaction and search suppression, durable tombstones, and the evidence-strength answer
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0376` closes the evidence redaction and search-suppression
+path. Evidence redaction (`redaction.rs:39-87`) is Admin-gated and
+reason-limited: `BEGIN IMMEDIATE`, tombstone exists ->
+`AlreadyRedacted`, `UPDATE evidence SET title=NULL, excerpt=NULL
+WHERE id=?` (0 rows -> `NotFound`), insert `redactions(event_id PK
+REFERENCES events, redacted_at, reason)`, commit. Only title/excerpt
+are nulled; evidence type/URI/content hash/timestamps and the signed
+event remain. The `redactions` table has an FK to `events` and is
+excluded from `clear_projection_tables`; rebuild replays the
+ADD_EVIDENCE event and reapplies the tombstone, returning
+`redactions_reapplied` (the evidence count; actor redactions are a
+separate count). The evidence-strength loop
+(`corroboration.rs:239-260,322-326`) uses `content_hash`, `uri`, and
+`evidence_type`, not title/excerpt, so redacted evidence still
+contributes to `evidence_strength`, `source_groups`, and
+`source_independence`. The event log/other peers/backups retain the
+original; there is no unredact; repeat -> AlreadyRedacted, missing
+evidence row -> NotFound, non-admin -> PermissionDenied, oversized
+reason -> InvalidInput. The CLI `oag redact evidence <id>
+[--reason] --force` warns/forces; API/MCP require admin without
+--force; `GET /redactions`/`graph_list_redactions`/`oag redact list`
+include the combined view.
+
+Search suppression (`redaction.rs:150-168`,
+`search_suppressions.rs:1-64`, `nodes.rs:157-188`, schema
+`0006_redactions.sql:20-31`) is Admin-gated: `INSERT OR IGNORE` into
+`search_suppressions(node_id PK, suppressed_at)` (suppress twice keeps
+the first time), `DELETE` on unsuppress (no-op if absent), and
+`nodes::search` excludes the node with
+`AND nodes.node_id NOT IN (SELECT node_id FROM search_suppressions)`.
+It is a live SQL filter, not a cached `nodes` flag; the node, edges,
+assertions, direct reads, and corroboration remain. The table has no
+FK to `nodes` because nodes are wiped/replayed by rebuild; the
+suppression survives rebuild without reapplication (the table is not
+wiped), and `RebuildSummary` has no suppression count. The table can
+outlive a missing node row and still list it; the `NOT IN` then
+excludes nothing. Suppression is local-only, not a privacy control;
+other peers/search indexes are not told. The CLI/API/MCP surfaces
+require admin; the `redact list` view includes `suppressed_nodes`.
+
+Labels: the service/repo/schema/rebuild/live-filter/evidence-strength
+facts are `Implemented`; the numerically unchanged evidence-strength
+values and the "all search surfaces use nodes::search" scope are
+`Inferred`; the FK/no-FK asymmetry intent, whether other search
+paths should honor suppression, and whether evidence redaction should
+alter metadata for some privacy model are `Unknown`/Documented
+intent. README/PROGRESS now cover findings `0001`–`0376`;
+PROGRESS names 0376. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the authority/PageRank recomputation path —
+`oag-graph/src/authority.rs` and its CLI/REST/MCP exposure — to
+document what feeds the node authority score (evidence/assertion
+structure, redacted/suppressed data, recompute trigger/caching) and
+whether redaction or search suppression can change a previously
+recomputed authority rank without a recomputation.
