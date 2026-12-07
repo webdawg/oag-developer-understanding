@@ -580,3 +580,80 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the anti-entropy merge trust boundary
 and the anonymous `AllClear` resolution state, then the unauthenticated
 sync snapshot/read surface if that is closed.
+
+## 2026-12-07 — finding 0358: anti-entropy merge trust and the anonymous AllClear marker
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. No source head moved.
+
+Finding `0358` closes the next investigation. It records that
+`pull_and_merge` (`transport.rs:1527-1566`) pulls heads, identifies changed
+stores, merges only those stores, and records each store's head
+independently; a failed store keeps its old head and is retried, and a new
+`instance_id` forces a full pull. The function's doc note
+(`transport.rs:1513-1522`) is explicit that it does not re-check a
+signature or PoW: a snapshot has collapsed past the original signed
+message, and the merge trusts that the source is a peer on the static,
+operator-configured `MeshState.peers` list and verified what it reports.
+A compromised peer on that list can report unverified corroboration; the
+merge cannot catch it.
+
+The bridge merge (`bridge.rs:479-501`) unions declaring-peer sets, drops
+unparsable IDs, and bumps the sequence only on growth. The membership
+merge (`membership.rs:367-396`) unions attester sets, drops unparsable
+subject/attester IDs, and likewise bumps only on growth. The claim merge
+(`corroboration.rs:514-549`) appends exact `(peer_id, reporter_cluster,
+observed_value_hash)` tuples, drops unparsable peer IDs, and is not
+transactional. The anonymous merge (`anonymous_event.rs:429-460`) skips
+exact event equality and copies the peer's `resolved` set; it does not
+re-check PoW/validity and does not require an `AllClear` event for a
+resolved nonce. The responder merge is invoked at `transport.rs:1681-1685`;
+this finding does not re-read its implementation.
+
+The anonymous `AllClear` is a marker, not an enforced resolution.
+`record` (`anonymous_event.rs:371-386`) appends the event, inserts the
+nonce into `resolved`, and bumps the sequence again; it does not remove
+prior reports or refuse later records for a resolved nonce.
+`is_resolved` (`394-398`) and `search` (`420-427`) hide resolved nonces
+by default because `EventFilter::include_resolved` defaults to false
+(`90-93`). `record` does not check `resolved` before appending, so a later
+report is still stored and still counted by `corroboration_for`
+(`404-406`); it is hidden by default search but not removed.
+`prune_before` (`462-481`) removes old events and empty nonce entries but
+not `resolved` entries, so a resolved nonce can remain with an empty
+event vector. The `AllClear` doc (`37-44`) puts the superseding behavior
+on the consumer.
+
+Evidence labels: the code/trust-note facts are `Implemented`; the
+compromised-static-peer and resolved-without-AllClear consequences are
+`Inferred`; whether deployments restrict the peer list or validate
+snapshots outside the crate, whether consumers honor the `AllClear`
+convention, and the responder merge's dedup are `Unknown`. No target test,
+server, or service was run. The finding is
+`findings/0358-anti-entropy-merge-trust-allclear.md`.
+
+README now says findings `0001` through `0358`, and its mesh coverage
+bullet adds the pull-merge trust and anonymous `AllClear` marker. `PROGRESS.md`
+says `0001`–`0358` and names 0358 in the latest-work sentence. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: `ResponderAcknowledgmentLog::merge_snapshot` in
+`crates/oag-mesh/src/responder.rs` and its call at `transport.rs:1681-1685`,
+to complete the merge matrix. Then the unauthenticated sync
+snapshot/read surface in `transport.rs` (`1131+`, `1206+`) and what a
+deployment must put in front of it. If that is closed, the next candidate
+is the responder merge's dedup/sequence behavior and any snapshot trust
+assumption around it.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -532` and exits 1
+by design; it no longer reports a missing finding 0358. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the responder merge's dedup/sequence
+behavior, then the unauthenticated sync snapshot/read surface.
