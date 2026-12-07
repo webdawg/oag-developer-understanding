@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0396`.
+2. [findings/](findings/) — mechanism findings `0001` through `0397`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -235,7 +235,23 @@ integration.
   top-1, top ties, distinct bucket keys, and entry ratios. The record shows
   32 levels is the fewest without a tie (16/8 tied) while 60/20/8 tokens
   have no working level count; the default stays 64. The same file contains
-  later panels for EXP-012/013/016/017/019-022; recorded, not executed.
+  later panels for EXP-012/013/016/017/019-022; 0397 documents the sampling tokenizers
+  and those panels; all recorded, not executed.
+- The oag-collisions sampling tokenizers and the later EXP-016..022 panels: `WordsBudget`
+  strides word/shingle units and includes index 0; `WordsShuffledBudget` uses a seeded
+  Fisher-Yates subset restored to document order; `WordsWindowBudget` samples overlapping
+  windows by window start. All build the full unit vector before sampling, so the budget
+  bounds returned units and hashing, not transient allocation or index bucket storage. The
+  later panels record stride-versus-window 1.0/0.0/1.0/0.0 versus 1.0/1.0/2.0/1.0 differing
+  bits; false-negative rates 35.4% stride, 40.6% shuffle, 86.5% windows; window widths
+  40.7/86.5/97.2/95.4%; the absorption sweep peaks at budget 200 (86.5%) and falls to 44.9%
+  at 800; and the optimal-fraction sweep is withdrawn by EXP-022 because the 1600 peak
+  moves from 25.1% to 49.9% with the grid. The example labels the absorption panel
+  EXP-019; the record has no EXP-019 heading and folds it into EXP-020. The width-3 jump
+  is read as the stride-4 gap closing (width 2 leaves 2-token gaps, width 3 closes
+  the 2-token gap, widths 5/8 are continuous), and the budget-200 plateau is budgets 200-265; both are
+  inferred from the stride formula. The example and records are not executed for this
+  finding; no test/server/migration/client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

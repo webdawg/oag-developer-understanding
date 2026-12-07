@@ -3713,3 +3713,74 @@ panels (EXP-019..022), the stride-versus-window panel (EXP-016), and the
 `WordsBudget` / `WordsShuffledBudget` / `WordsWindowBudget` sampling
 semantics. The prefix-level finding is 0396; the evidence-FTS intended use
 remains the separate Unknown from 0383.
+
+## 2026-12-07 — finding 0397: sampling tokenizers and the later EXP-016..022 panels
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0397 closes the journal's next investigation: the rest of
+`ranking_tradeoff.rs` and the sampling tokenizers. It documents
+`crates/oag-collisions/src/lib.rs:177-243`:
+
+- `WordsBudget` builds all word/shingle units, clamps the target to at least 1, and if
+  the count exceeds the target samples every `ceil(len / target)`-th unit from index 0.
+  It is deterministic and has a periodic blind spot.
+- `WordsShuffledBudget` builds the same units, runs a seeded Fisher-Yates permutation
+  with the caller's LCG seed, truncates, and restores document order. It has no periodic
+  blind spot but clusters; for a fixed length and seed the sampled positions are fixed.
+- `WordsWindowBudget` builds every overlapping `window`-token window (or one joined unit
+  if the text is shorter), then strides over window starts. It has no shingle/weights and
+  every unit has weight 1.
+
+The budget bounds returned units and hashing, not transient allocation (all three branches
+build the full unit vector first) and not the index's `items * levels` bucket storage
+(`insert_units`, `lib.rs:519-531`). The index stores the tokenizer (`:425`, `:468-477`),
+so the sample is reproducible inside one index; the budget is not an index-storage or
+`max_items` control.
+
+The finding also covers the later panels: EXP-016 stride-versus-window differing bits
+(1.0/0.0/1.0/0.0 stride versus 1.0/1.0/2.0/1.0 windows); EXP-017/018 false-negative
+rates (stride 35.4%, shuffle 40.6%, windows 86.5%) and window widths (40.7/86.5/97.2/95.4%);
+the example's EXP-019 absorption panel, which the record has no heading for and folds into
+EXP-020 (budget 200 peaks at 86.5%, budget 800 is 44.9%); and EXP-021/022, whose 1600
+peak moves from 25.1% to 49.9% with the budget grid, so the constant-optimal-fraction
+conclusion is withdrawn and 25-50% is the only defensible range. The record's EXP-020
+table has no separate EXP-019 section; the example comments label that panel EXP-019.
+
+Inferred from the stride formula and the records: at stride 4, width 2 leaves 2-token gaps
+between sampled windows, width 3 closes the gap for every 2-token edit, and widths 5/8 are
+continuous; the budget-200 stride-4 plateau is budgets 200-265 for 798 windows. These are
+arithmetic readings, not new runs. The example's `shuffle` local at `:644` with seed 0 is
+unused; the loop uses `0x5EED + seed * 7919`.
+
+Labels: Implemented for the tokenizer branches, clamps, stride formula, shuffle LCG, window
+construction, index tokenizer storage, and the unused local; Documented intent/recorded
+results for all EXP-016..022 tables and conclusions; Inferred for the stride/overlap gap
+explanation and the 200-265 plateau; Unknown for whether the records reproduce, whether the
+stride step function fully explains the EXP-020 decline, whether the width-3 jump is pure
+gap closure, and whether the window gap closure holds for other edit sizes. No example,
+test, server, migration, or client was run.
+
+Change since 0396: collisions head unchanged; 0396 documented the prefix-level panel and
+named the rest of `ranking_tradeoff.rs` and the sampling tokenizers as next. 0397 documents
+those tokenizers and the later EXP-016..022 panels, including the missing EXP-019 heading
+and the record's EXP-020 withdrawal. It does not supersede 0151, 0318, 0392, 0393, 0394,
+0395, or 0396. The `goal-check.sh` run after this journal entry was
+`SCORE: -1023`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-collisions/examples/distribution.rs` and
+`EXPERIMENTS.md:1110+` (EXP-023). That entry measures the distribution over many
+(budget, position, seed) triples and reports that the rate is a step function of the
+stride. The open questions are whether the stride step function fully explains the
+EXP-020 decline above budget 200, whether the width-3 jump is pure stride-gap closure
+or also depends on the window count, whether the window gap closure holds for other edit
+sizes and widths, and whether the recorded tables reproduce. The next finding should read
+`distribution.rs` and the EXP-023 output rather than reinterpret 0397.

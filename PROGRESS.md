@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0389` exist. The latest work documented the
+Findings `0001`–`0397` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -159,7 +159,17 @@ answer (0377), and the embedding cache/recompute path: node-text
   keys, and entry ratios; the record shows 32 levels is the fewest without a
   tie (16/8 tied) while 60/20/8 tokens have no working level count, and the
   default stays 64. The same file contains later panels for EXP-012/013/016/
-  017/019-022; recorded, not executed. `JOURNAL.md` is the authoritative
+  017/019-022; recorded, not executed. `0397` documents the three budgeted tokenizers
+  (`WordsBudget` stride, `WordsShuffledBudget` seeded shuffle, `WordsWindowBudget`
+  overlapping windows) and the later panels: the stride/shuffle/window semantics, the
+  budget's effect on returned units but not transient allocation or index buckets, the
+  EXP-016 stride-versus-window table, the EXP-017/018 rates (35.4/40.6/86.5%) and widths
+  (40.7/86.5/97.2/95.4%), the example's EXP-019 versus the record's EXP-020 heading gap
+  and the budget-200 peak table, and the EXP-021/022 withdrawal of a constant optimal
+  budget fraction. The width-3 jump is read as the stride-4 gap closing, and the
+  budget-200 plateau is budgets 200-265; both are inferred from the stride formula. All
+  recorded, not executed; no example/test/server/migration/client was run. It names
+  `distribution.rs`/EXP-023 as next. `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions
