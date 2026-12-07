@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0387` exist. The latest work documented the
+Findings `0001`–`0388` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -108,7 +108,14 @@ answer (0377), and the embedding cache/recompute path: node-text
   tombstone-list count, `get_actor` no-join/no-flag read, the presence-only assurance
   1.0 -> 0.7 / 0.3 -> 0.0 drops, the mean (not max) edge aggregation and on-demand/no
   stored assurance, the `redact list` composition and Admin/graph:read split, local-only/
-  original-URI retention, and the already-NULL-URI edge (0387). `JOURNAL.md` is the authoritative append-only record; this file is a
+  original-URI retention, and the already-NULL-URI edge (0387), plus the --force/Admin
+  policy and human ?key= exposure: the CLI --force+synthetic Admin vs API/MCP real
+  Admin/no --force, the Admin security boundary and --force muscle-memory guard, the
+  human ?key=/authenticate_query graph:read path and link key propagation, the human
+  no-redaction-actions/no-redactions-list route, the human rendering of redacted
+  evidence/actor objects with NULL fields/no tombstone/flag, the separate
+  unauthenticated /ipfs-site routes, and the remaining --force/key-exposure policy
+  Unknowns (0388). `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

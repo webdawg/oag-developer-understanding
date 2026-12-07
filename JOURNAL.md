@@ -3087,3 +3087,75 @@ human URL key exposure is acceptable for the read surfaces, and
 whether the `redact list`/actor assurance exposure policy changes.
 The actor read/assurance parity is 0387; the evidence-FTS intended
 use remains the separate Unknown.
+
+## 2026-12-07 — finding 0388: --force/Admin policy and human ?key= exposure
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0388 closes the journal’s --force/Admin policy and human
+?key= follow-up. The CLI evidence/actor redactions require
+`--force` plus `cli_admin_auth()` (synthetic
+`oag-cli:local-operator`, Admin, never persisted/looked up); the
+suppression commands and `redact list` use the same synthetic Admin
+but no `--force`. The API/MCP redactions use a real bearer key and
+the service Admin check and have no `--force`/warning; the Admin
+permission is the security boundary, while `--force` is a CLI
+muscle-memory guard. The CLI reads use local filesystem trust and no
+bearer key. The human `/ui/search`, `/ui/nodes/{id}`, and
+`/ui/assertions/{id}` authenticate a `?key=` value with
+`authenticate_query` and require GraphRead (Admin also satisfies it
+via `AuthContext::require`); `node_link`/`assertion_link` append
+`?key={key}` to every link, so the read key travels in the URL and
+subsequent links. The human UI has no redaction actions and no
+redactions-list route; it only reads. The `/ipfs-site/*` routes are
+deliberately unauthenticated and separate. The human evidence view
+maps the evidence row; redacted evidence has NULL title/excerpt and
+no redaction flag/tombstone/reason; the human assertion page shows
+the assertion/evidence/observations/disputes/retractions/actor
+name/type/id, not the redactions list or actor assurance. The actor
+redaction nulls identity_uri; the human UI shows no redaction flag;
+the actor redactions list is Admin. The `?key=` exposure is a
+read-key exposure (blast radius read, not Admin/redaction), but the
+key may appear in browser history/referer/proxy/server logs/shared
+URLs; the human UI propagates it via links. The human UI is not an
+Admin console. The /ipfs-site/* pages are separately unauthenticated.
+
+Labels: the CLI --force/synthetic Admin, suppression/no-force, API/MCP
+real Admin/no-force, the Admin security boundary, the human ?key=/
+graph:read path, the link key propagation, the human no-redaction
+actions/no-list route, the human NULL/no-tombstone rendering, and the
+separate /ipfs-site routes are Implemented; the spec/17
+--force/synthetic-admin statements, docs/api/human-UI descriptions,
+and the test claims are Documented intent; the read-key blast-radius
+conclusion, the Admin-key-in-URL still-read-only human UI
+conclusion, and the rendered NULL/no-tombstone human evidence are
+Inferred; whether --force should be replicated to API/MCP or Admin
+is the only intended guard, whether the human ?key= exposure is
+acceptable or should be a session/cookie/POST/flow, whether the
+human UI should expose redaction status/redactions list to an Admin
+key, whether the redact list/actor assurance exposure should change,
+and whether the key-in-URL propagation should be restricted
+(Referrer-Policy/no-log/different link scheme) are Unknown. No target
+test, server, migration, or client was run. README/PROGRESS now
+cover findings `0001`–`0388`; PROGRESS names 0388. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the `redact list`/actor assurance exposure
+policy and the human `?key=` replacement — `list_redactions`/
+`list_actor_redactions`/the combined JSON, the actor assurance
+computation/exposure, the human `authenticate_query`/`KeyQuery`/
+link helpers, and the docs/spec permission statements — to document
+whether the Admin list should include the assurance, whether the
+actor read/edge corroboration should expose a redacted flag, and
+whether the human ?key= should be replaced by a session/cookie/POST/
+flow. The --force/Admin policy and human ?key= exposure are 0388;
+the actor read/assurance parity is 0387; the evidence-FTS intended
+use remains the separate Unknown.
