@@ -1,22 +1,37 @@
 # Progress
 
-## State
+## State (2026-12-07)
 
-Loop spec now tracks `origin/<branch>` instead of frozen pins. Findings
-`0001`–`0130` still describe the `explained` SHAs in `specs/revisions.md`.
-Fetched `latest` is ahead for core (424), mesh (44), listend (39), collisions
-(3), and imagination (3). Data Roads matches.
+All six source repositories are at their latest fetched heads, and
+`specs/revisions.md` records `latest == explained` for each:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Findings `0001`–`0354` exist. The latest work documented the
+out-of-workspace `oag-brain` attention exchanger (0353) and corrected the
+“core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
+collisions (0354). `JOURNAL.md` is the authoritative append-only record;
+this file is a short status only.
 
 ## Decisions
 
 - Never `LOOP_DONE`. The check always exits 1.
 - A drifted `latest` cell is fixed before any new mechanism.
-- Catch-up re-audits `explained..latest` one repo, then one stale file, per turn.
+- A false citation gets a new correction finding; existing findings are not
+  rewritten.
+- Re-audit `explained..latest` before treating a mechanism as covered.
+- A mechanism is only called `Observed` when it was executed under recorded
+  conditions; source reading is `Implemented` or `Documented intent`.
 
 ## Next three steps
 
-1. Fetch. If `specs/revisions.md` matches `origin`, begin the core catch-up:
-   `git -C /home/webdawg/DATA/CODE/rust-ai diff --stat 87f9e8c1c2bc8cbfbec1c34800fbf40b2fdae6fe..origin/main`.
-2. Write `specs/inventory/open-agent-graph.txt` from that `origin/main` tree and
-   mark changed paths `stale` in `specs/coverage.md`.
-3. Re-audit one stale path, or if none exist yet, `crates/oag-events/src/projector.rs` at `origin/main`, as finding `0131`.
+1. Fetch every source branch and compare `origin/<branch>` with
+   `specs/revisions.md`.
+2. Choose the next real gap: a source file or area at the latest head with
+   no finding, or a claim that no longer matches the current source.
+3. Run `bash scripts/goal-check.sh` (it always exits 1 by design) and append
+   the result and the next target to `JOURNAL.md`.

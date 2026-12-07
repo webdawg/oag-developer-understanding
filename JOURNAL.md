@@ -277,3 +277,88 @@ read in full; findings/ directory listing shows no finding for this RFC.
 ## Next investigation
 
 Correction (2026-11-30): finding 0352 documents `oag-mesh/spec/06-owner-controlled-cancer-research-data-rfc.md` as a proposed design, so that proposed design is no longer open. The Data Roads RFC remains documented as a proposal across findings 0033, 0034, 0157. The README coverage paragraph is verified free of stale claims (finding 0351b). No unresolved mechanism or proposed design remains outstanding.
+
+## 2026-12-07 — finding 0353: oag-brain, the out-of-workspace attention pad exchanger
+
+Fetch: `git fetch origin main` in all six repositories. All six were already
+at their recorded heads; no source head moved. The revision table is
+unchanged from the previous entry.
+
+Finding `0353` documents `oag-brain/`, which is present at core
+`fb54e431332a030a566099c76fb2558084765422` but was not covered by any
+prior finding. It is a separate Cargo workspace root (empty `[workspace]`,
+own `Cargo.lock`), not a member of the root workspace, so root workspace
+builds/tests do not include it. It has two modes:
+
+- `--peer <url>`: read the local `tensor_pads` row, POST `{"pad": [...]}` to
+  `{url}/brain/exchange`, parse the returned `pad`, coerce it to 32 values,
+  upsert it as the local row, print and exit.
+- `--listen <addr>` (default `127.0.0.1:19801`): serve
+  `POST /brain/exchange`. The handler reads this node's own row, runs
+  `Brain::attend` over a 2x32 matrix (own row 0, caller row 1), writes row 0
+  back, and returns row 1. The weights are fixed 32x32 matrices from a
+  ChaCha8 seed `0xA17_BEEF` with entries uniform in `[-0.1, 0.1]`; nothing
+  is trained. The only persistent state is the `tensor_pads` row
+  (`peer_id BLOB PRIMARY KEY`, little-endian `f32` `pad_values`, Unix
+  `updated_at`); the table is outside the rebuild wipe list.
+
+The finding also records what the code does not do: no authentication, no
+sender identity, no signature, no request/rate timeout, no body-length check
+at the application layer, no transaction or version guard around the
+read/compute/upsert, and no routing, data-pad, or pad-combination use. The
+`tensor_pads` row can be overwritten by `oag_sync`'s four-element EMA after
+every sync round; the brain and sync do not coordinate. The read-compute-
+write has no guard, so a lost update is possible if another writer changes
+the row between the read and the upsert. That is labelled Inferred, not
+Observed: no concurrency test was run. `spec/23`'s larger story (traffic-
+strengthened routing, pads as data shards, test trace collection) is
+Documented intent/future, not Implemented; `git grep -n traces` over the
+tracked source finds nothing.
+
+The source unit tests in `oag-brain/src/brain.rs:96-159` were not executed;
+their passing is Unknown. No target test, server, or service was run.
+
+## 2026-12-07 — finding 0354: correction of the “core” labels on 0348, 0349, and 0350
+
+Findings 0348, 0349, and 0350 all say “at core `<sha>`”, but the SHAs are
+not in open-agent-graph. `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574` is
+`oag-mesh` `origin/main`; `b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b` is
+`oag-collisions` `origin/master`. `git cat-file -e` fails for both in the
+core checkout, and core has no `oag-collisions/src/lib.rs` path.
+
+Finding 0350’s mechanism and line references are correct for
+`crates/oag-collisions/src/lib.rs` at `b19fc44` (lines 434-623 contain the
+`CollisionIndex`, bucket insertion, eviction, and `collide` methods). The
+only false part is the repository label. Findings 0348 and 0349 describe
+mesh mechanisms at `45f9fa8`; their mechanisms stand. This correction does
+not rewrite the three findings. Existing history is preserved.
+
+## README and progress updated
+
+README now says findings `0001` through `0354` and adds the `oag-brain`
+coverage bullet. `PROGRESS.md` was updated from its 2026-11-26 loop
+snapshot to the current six-head state; `JOURNAL.md` remains the
+append-only record. Neither source repository was modified.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
+## Next investigation
+
+Named next file/symbol: the lost-update question at the shared
+`tensor_pads` row. The next files to read are
+`crates/oag-storage/src/pool.rs` (WAL and busy-timeout behavior) and
+`crates/oag-sync/src/service.rs:461-484` (the other writer). A two-process
+test against a real SQLite file is required to move that from Inferred to
+Observed; it was not run. If that is closed, the next candidate is the mesh
+transport peer authentication in `oag-mesh/src/transport.rs` at
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, which this pass did not
+re-read. The journal’s next entry should name whichever of those is chosen.
