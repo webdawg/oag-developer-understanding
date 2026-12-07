@@ -2543,3 +2543,93 @@ separate migration) — to audit the table invariants, the rebuild
 reapplication counts, and the FK/no-FK asymmetry in one place, and
 to resolve the evidence-FTS intended-use question (`evidence_fts` and
 any unsearched evidence-search path) after 0380's correction.
+
+## 2026-12-07 — finding 0381: the durable operator/fork table set
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0381 is the cross-table synthesis requested by the journal's
+next investigation: four durable tables, not one mechanism.
+`redactions` (evidence), `actor_identity_uri_redactions` (actor URI),
+and `search_suppressions` (node search) are operator overlays
+excluded from `clear_projection_tables`; `peer_forks` is ingest fork
+evidence in the peer-network group, also outside the projection clear
+list. The FK/no-FK shape tracks the target's rebuild treatment:
+`redactions.event_id` has an FK to `events` (never wiped), while the
+other two have no FK because `actors`/`nodes` are wiped/replayed (a
+FK would make the clear delete fail while the tombstone survives);
+`peer_forks` has no FK to `peers`, and `remove_peer` deletes
+addresses + peer row but not fork evidence. The pool enables
+`foreign_keys = ON`, so the redactions FK is enforced; the no-FK
+tables are load-bearing for the clear/replay.
+
+Rebuild: `clear_projection_tables` deletes the 11 base projection
+tables child-first (evidence ... nodes), excluding the three operator
+tables and all peer tables; `rebuild_projection` replays the log in
+one `BEGIN IMMEDIATE`, then lists and re-applies `redactions` via
+`assertions::redact_evidence` and `actor_identity_uri_redactions` via
+`actors::redact_identity_uri`, then commits. The summary reports
+`redactions_reapplied`/`actor_redactions_reapplied` as the tombstone
+list lengths, not rows changed; the reapply calls ignore the update
+bool, so a tombstone whose target is missing at rebuild still counts
+(Inferred; no missing-target rebuild executed). `search_suppressions`
+is not re-applied: it was not cleared and the live keyword `NOT IN`
+excludes replayed nodes. `peer_forks` is not touched: peer tables are
+not projection tables; the fork evidence and sticky `peers.forked`
+survive; the rebuild does not resolve or re-evaluate them. No
+suppression/fork counts exist in `RebuildSummary`.
+
+Lifecycle contrast: evidence/actor redactions are Admin-gated,
+irreversible tombstones with `--force` in the CLI and typed
+`AlreadyRedacted`/`ActorAlreadyRedacted`/`NotFound` live paths; their
+repo inserts are plain INSERT and the service pre-checks the
+tombstone; they carry `redacted_at`/optional `reason` (<= 2048).
+Suppression is Admin-gated, reversible, idempotent (`INSERT OR
+IGNORE`, first `suppressed_at` retained), `unsuppress` is a DELETE
+no-op, no reason, no `--force`. `peer_forks` is written by ingest on
+fork detection: `record_fork` is `INSERT OR IGNORE` on
+`(peer_id, sequence)` with both ids and the incoming signed JSON;
+`mark_forked` sets a sticky `peers.forked`; the incoming event is not
+projected and the head does not advance; `remove_peer` orphans the
+evidence; no resolver/merge. The three operator lists combine in
+`redact list`/`GET /api/v1/redactions`/`graph_list_redactions`;
+`oag peer forks` is the separate read-only fork viewer; there is no
+API/MCP peer-fork surface.
+
+The evidence FTS is outside this set: `0001_init.sql:198-221`
+defines/triggers it on evidence changes, it is derived/external
+content, it has no operator write path or reapplication count, and no
+inspected query references it; `GraphService::search` and the repo
+node search use `nodes_fts`. 0379's correction and 0380's no-query
+finding stand; the FTS intended-use remains Unknown.
+
+Labels: the schema/FK/clear-list/replay/reapply/count/idempotence/
+surfaces/no-query facts are Implemented; the spec/17 "related third
+durable audit table" fork paragraph, the spec/02/docs replication
+fork descriptions, the no-FK/rebuild explanations, and the test
+claims are Documented intent; the missing-target reapply count, the
+remove_peer orphan permanence, the repeated-fork first-row retention,
+and the dead/reserved evidence-FTS conclusion are Inferred; whether
+the counts should be rows changed, whether the no-FK/no-resolver/
+orphan shapes are intentional beyond the comments, whether a fork
+resolver is intended, and whether the evidence FTS has a consumer are
+Unknown. README/PROGRESS now cover findings `0001`–`0381`; PROGRESS
+names 0381. The revision table is unchanged because no source head
+moved.
+
+## Next investigation
+
+Named next file/symbol: the evidence-FTS intended-use and any
+unsearched evidence-search path (`evidence_fts`, `0001_init.sql:198-
+221`, `GraphService::search`/`nodes::search`/`search_after`), and then
+the fork resolver/merge gap from 0372 (`record_fork`/`mark_forked`,
+the two pull loops, `oag peer forks`, and the absence of a resolver
+command). The first closes the 0380 correction's remaining Unknown;
+the second is the operational fork-stuck gap that 0372 documents but
+does not resolve.
