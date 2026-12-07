@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0390`.
+2. [findings/](findings/) — mechanism findings `0001` through `0391`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -193,6 +193,11 @@ integration.
   process lifecycle; collisions prefix behavior, bounded tokenization,
   multi-probe recall, domain-separated primitive without a built dual index,
   multi-strategy experiments, and the separated physics aberration experiment.
+- The oag-collisions example-only ranking and ordering experiments: EXP-024's
+  prefix-versus-Hamming inversion, candidate-set, and top-1 measurement and
+  EXP-008's unigram order invariance versus bigram order sensitivity, through
+  `collide_by_hamming` and `collide_text`; the `EXPERIMENTS.md` result tables
+  are recorded, not executed.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

@@ -3297,3 +3297,77 @@ and whether they are example-only. 0350 references them in comments but does
 not record the experiment outputs. The connection-register non-connections
 are 0390; the evidence-FTS intended use remains the separate Unknown from
 0383.
+
+## 2026-12-07 — finding 0391: the oag-collisions ranking and ordering examples
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0391 closes the journal's next investigation: the oag-collisions
+ranking and ordering examples. `ranking_margin.rs` is an example-only
+experiment that builds an 800-token window-sampled corpus (window 3, budget
+200), inserts 20 variants at each edit distance 2..256 into a 10,000-item
+index, and measures prefix versus Hamming signals: per-distance means,
+pair inversion rate, Spearman correlations, the candidate set via
+`collide`, the same candidates re-ranked by `collide_by_hamming`, candidate
+counts per distance, and the index top-1 versus a Hamming scan. It uses a
+fixed LCG and prints panels; it writes no files and has no production
+caller. `ordering.rs` builds a 200-token document, substitutes two tokens,
+reverses it, and swaps two adjacent tokens, computes Hamming distances under
+word unigrams and word unigrams-plus-bigrams, inserts the base and reversed
+documents into a 64-level default-unigram index, and prints whether the
+reversed document collides and at how many shared bits. It is also
+example-only and prints to stdout.
+
+The library facts are `Collision { shared_bits, hamming }`,
+`collide`'s prefix ladder with `MIN_COLLISION_BITS = 8` and prefix sort,
+`collide_by_hamming`'s same-candidate Hamming sort, and
+`collide_multi_probe`'s high-order bucket expansion. The examples exercise
+`collide`/`collide_by_hamming`/`collide_text`, not multi-probe; `recall.rs`
+is the separate multi-probe experiment.
+
+The `EXPERIMENTS.md` records prior results: EXP-008 records unigram 0/0/0 and
+bigram 1/24/2 for substitution/reversal/adjacent swap, and a 64-shared-bit
+reversed collision; EXP-024 records 22.3% inversions among 10,409 comparable
+pairs, 29.7% among the 62 candidates, and 98 of 160 variants excluded
+(61%), and a
+top-1 that is a 4-token edit under prefix ranking versus a 2-token edit under
+Hamming ranking. I did not run either example, so those numbers remain
+recorded experiment results/Documented intent, not `Observed`.
+
+The unigram invariance is structural: `Words { shingle: 1, bigram_weight: 0 }`
+emits one unit per token and `simhash_weighted` sums per-bit votes, so a
+permutation preserves the multiset and the hash; the source test
+`lib.rs:904-922` asserts equality for reversal and adjacent swap, and
+`lib.rs:864-902` asserts the unigram/bigram contrast. The prefix re-rank
+cannot change the candidate set; it only orders what the prefix ladder
+found. The examples do not modify the library.
+
+README, PROGRESS, and the findings range now cover 0391. Labels: the example
+code, corpus/variant construction, library methods, and absence of a
+production caller are Implemented; the EXPERIMENTS.md tables and the
+22.3%/29.7%/61% exclusion (62 of 160 candidates)/0/1/0/24/0/2/64-bit claims are Documented intent or
+recorded experiment results; the unigram invariance and candidate-set
+boundary are Inferred from the code; whether the recorded outputs still hold
+without rerunning the examples, and whether the examples are the sole
+measurement, are Unknown. No target test, example, server, migration, or
+client was run.
+
+Change since 0390: collisions head unchanged; 0350 and 0195 already cover
+the index and aberration, and 0350 references ranking_margin in comments
+without recording outputs. 0391 adds the example-only layer and the
+experiment/result distinction. The `goal-check.sh` run after this journal
+entry was `SCORE: -929`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-collisions/examples/recall.rs` and
+`CollisionIndex::collide_multi_probe` (`lib.rs:647-699`) — the multi-probe
+candidate expansion, the recall/false-positive table, and the EXP-025
+record. The ranking/ordering finding is 0391; the evidence-FTS intended use
+remains the separate Unknown from 0383.

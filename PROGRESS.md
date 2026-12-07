@@ -128,7 +128,11 @@ answer (0377), and the embedding cache/recompute path: node-text
   peer/tensor-pad reads (with base-migration side effects) versus the confirmed
   non-connections for oag-listend and oag-collisions (no OAG dependency/import), no
   event-log reads at runtime, data-roads no implementation, and oag-listend's test-only
-  CONNECT tunnel. `JOURNAL.md` is the authoritative append-only record; this file is a
+  CONNECT tunnel. `0391` records the example-only oag-collisions ranking and ordering
+  experiments: EXP-024's prefix-vs-Hamming inversion/candidate/top-1 measurement and
+  EXP-008's unigram order invariance versus bigram order sensitivity, with the
+  `collide_by_hamming`/`collide_text` library paths and the recorded (not executed)
+  EXPERIMENTS.md tables. `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions
