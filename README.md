@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0408`.
+2. [findings/](findings/) — mechanism findings `0001` through `0409`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -408,6 +408,20 @@ integration.
   is a trait seam with no implementation. The UDP server has no TCP-style
   limits/timeouts. Source inspection only; no carrier/proxy/IPFS/UDP/test was
   run.
+- The imagination node read adapter: `NodeAdapter::load` opens the oag pool
+  with `open_pool` (base migrations only), acquires one connection, reads
+  this node's pad from `tensor_pads` (missing -> empty `Vec<f32>`), lists
+  peers, skips self and peers with no address, takes each peer's first
+  address, and builds `Engine::with_source(hex(node_peer_id), pad,
+  neighbors, SoftwareRandom)` with shard `None`. It writes no pad/peer rows,
+  adds no migrations, and returns only the engine; the pool/connection
+  drop, so it is a one-shot snapshot, not a subscription. A missing pad with
+  neighbors is zero-filled to the neighbor count by `with_source`; the
+  tests cover a loaded pad/one address and missing-pad/self/no-address, but
+  not missing-pad-with-neighbors. Acquire errors become
+  `NodeError::Sqlx(String)`, query/open errors `NodeError::Storage`; no
+  retries/timeouts/address validation/sorting. Source inspection only; no
+  database/pool/engine/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

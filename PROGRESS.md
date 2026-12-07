@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0408` exist. The latest work documented the
+Findings `0001`–`0409` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -298,7 +298,21 @@ answer (0377), and the embedding cache/recompute path: node-text
   request back (local answers only, no routed forwarding, no pad requests);
   `ReticulumCarrier` is a trait seam with no implementation. The UDP server
   has no TCP-style limits/timeouts. Source inspection only; no
-  carrier/proxy/IPFS/UDP/test was run. `JOURNAL.md` is the authoritative
+  carrier/proxy/IPFS/UDP/test was run. `0409` documents the node read
+  adapter: `NodeAdapter::load` opens the oag pool with `open_pool` (base
+  migrations only), acquires one connection, reads this node's pad from
+  `tensor_pads` (missing -> empty `Vec<f32>`), lists peers, skips self and
+  peers with no address, takes each peer's first address, and builds
+  `Engine::with_source(hex(node_peer_id), pad, neighbors, SoftwareRandom)`
+  with shard `None`. It writes no pad/peer rows, adds no migrations, and
+  returns only the engine; the pool/connection drop, so it is a one-shot
+  snapshot, not a subscription. A missing pad with neighbors is
+  zero-filled to the neighbor count by `with_source`; the tests cover a
+  loaded pad/one address and missing-pad/self/no-address, but not
+  missing-pad-with-neighbors. Acquire errors become
+  `NodeError::Sqlx(String)`, query/open errors `NodeError::Storage`; no
+  retries/timeouts/address validation/sorting. Source inspection only; no
+  database/pool/engine/test was run. `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions

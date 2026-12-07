@@ -4632,3 +4632,85 @@ carriers are closed; the next mechanism is the full gather error mapping or
 the node storage integration.
 
 SCORE: -1012
+
+## 2026-12-07 — finding 0409: the node read adapter and one-shot storage load
+
+Fetch: all six source branches were fetched earlier in this invocation; no source
+head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0409 adds
+`findings/0409-node-read-adapter-storage-load.md` and records:
+
+- `NodeAdapter::load` opens the oag pool with `open_pool` (base migrations
+  only), acquires one connection, reads this node's pad from
+  `tensor_pads` (missing row -> empty `Vec<f32>`), lists peers, skips the
+  node itself and peers with no address, takes each peer's first address,
+  and builds `Engine::with_source(hex(node_peer_id), pad, neighbors,
+  SoftwareRandom)` with shard `None`. It writes no pad/peer/address rows,
+  adds no migrations of its own, and returns only the `Engine`; the pool and
+  connection drop when it returns. It is a one-shot snapshot, not a
+  subscription or a live reload.
+- The missing-pad + neighbors case is the subtle one: the storage read yields
+  an empty `Vec<f32>`, but `Engine::with_source` resizes it to the neighbor
+  count with seed 0.0, the zeros stay 0.0, normalization leaves a zero-sum
+  pad alone, and the floor returns on a zero mean. The effective engine pad
+  is a zero vector of length `neighbors.len()`, and `route` floors uniformly.
+  The test `a_node_with_no_pad_starts_empty_and_peers_without_addresses_are_skipped`
+  has no neighbors, so it asserts an empty pad; it does not cover
+  missing-pad-with-neighbors.
+- The neighbor order is the `peers::list_peers` order with each peer's first
+  address; the adapter does not sort, dedupe, prefer an address type, or
+  validate reachability. The node's own peer row is skipped. Only the first
+  address per peer is used; extra addresses are ignored. The engine's
+  `node_id` is the 64-character hex encoding of the raw 32-byte PeerId, not
+  the `peer:<id>` canonical form. The source is hard-coded to
+  `SoftwareRandom`; the adapter does not load a shard or a custom source.
+- Errors: `open_pool`/query failures become `NodeError::Storage`; the
+  `pool.acquire` failure becomes `NodeError::Sqlx(e.to_string())`, reducing
+  the sqlx error to a string. There are no retries, per-query timeouts, or
+  query-error fallback. A missing pad is not an error; a peer with no address
+  is skipped, not an error; an unreachable/malformed address is included and
+  fails later at routing/carrier time. A fresh migrated DB with no rows can
+  yield an empty/zero-filled engine rather than a "not an oag node" error.
+- The tests cover a loaded pad/one-address peer and the missing-pad/self/
+  no-address case; they do not cover missing-pad-with-neighbors. They are
+  source-inspected, not executed. No database, pool, migration, engine,
+  server, or client was run.
+
+Labels: Implemented for the `NodeError` mapping, the `NodeAdapter` wrapper,
+the `load` sequence, the self/no-address skips, the first-address policy,
+the `Engine::with_source` construction with `SoftwareRandom`, the hex node
+id, the shard-`None` behavior, and the one-shot/no-write/no-subscription
+behavior; Documented intent/recorded results for the adapter's not-a-writer/
+not-a-migration comments, the missing-pad empty-pad comment, the
+`TensorPad::default`/zeroed wording, the load/save-snapshot posture in
+0390/0401, and the source tests' expectations; Inferred for the storage
+getter's empty `Vec<f32>` default, the `with_source` zero-fill to the
+neighbor count, the first-address/storage order being the effective policy,
+and a fresh migrated DB yielding an empty/zero-filled engine rather than a
+"not found" error; Unknown for whether missing-pad-with-neighbors should be
+an error or an empty/zero pad, whether the first address is the intended
+policy, whether the adapter should load a shard/custom source, whether the
+application should reload periodically, and whether the `Sqlx(String)` loss
+of error type is intentional. No database, pool, migration, engine, server,
+or client was run. The source tests are inspected, not executed.
+
+Change since 0408: no source head moved; 0409 documents the node read
+adapter named by 0408's next investigation and does not supersede
+0401-0408. The `goal-check.sh` run after this journal entry was `SCORE: -1011`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the full `gather_file_with` fan-out/error mapping in
+`socket.rs:552-607`, including the semaphore/JoinSet behavior, the
+`NotAPad`/`Transport` mapping, and the `datapad::gather`/`reconstruct`
+handoff; or the `integration.rs` Reticulum/IPFS wiring. The node read adapter
+is closed; the next mechanism is the full gather error mapping or the
+integration wiring.
+
+SCORE: -1011
