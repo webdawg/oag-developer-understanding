@@ -3005,3 +3005,85 @@ path joins the tombstone (it does not), how the post-redaction
 evidence-specific visibility matrix is 0385; the actor parity and
 assurance effect are the remaining follow-up; the evidence-FTS
 intended-use remains the separate Unknown.
+
+## 2026-12-07 — finding 0387: actor-specific redaction read/assurance parity
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0387 closes the journal’s actor-specific follow-up.
+`redact_actor_identity_uri` requires Admin, checks the reason
+length, opens `BEGIN IMMEDIATE`, checks the actor tombstone
+(`ActorAlreadyRedacted`), updates `actors.identity_uri = NULL`
+(`NotFound` on zero rows), inserts the
+`actor_identity_uri_redactions` tombstone, and commits.
+`get_actor` reads the actor row with `actors::get_by_id` and does
+not join the tombstone; the API `/actors/{id}` and MCP
+`graph_get_actor` use `authenticate_read`/graph:read and return the
+actor with NULL identity_uri and no redacted flag/reason; the CLI
+`oag actor get` is local. Only the Admin `list_actor_redactions`/
+`redact list` shows the tombstone/reason. The actor tombstone has no
+FK to actors, is excluded from the projection clear list, and the
+rebuild reapplies it, counting `actor_redactions_reapplied` as the
+tombstone list length (not rows changed). The actor redaction is
+local-only; the original URI remains in the ActorDeclare
+event/other peers/backups. The repeat/unknown errors are Admin-only;
+the actor read does not expose them. The already-NULL-URI edge
+applies: the update affects the row and inserts a tombstone even if
+the URI was already NULL; the actor read still shows NULL with no
+flag.
+
+The assurance is presence-only:
+`identity_assurance_score` = key+URI 1.0, key only 0.7, URI only
+0.3, neither 0.0. Redaction nulls the URI, so key+URI drops
+1.0 -> 0.7 and URI-only drops 0.3 -> 0.0; key-only/bare are
+unchanged. The spec/17:67-69 calls the drop an expected side effect,
+not a correctness break. `get_edge_corroboration` computes the mean
+of `identity_assurance_score` across distinct actors, not the max;
+a redacted actor that is a distinct actor lowers the edge’s
+`identity_assurance`. The assurance is computed on demand, not
+stored; the actor read does not include it; the edge corroboration
+includes `identity_assurance`; the `redact list` shows the
+tombstone/reason, not the assurance. The `redact list` combines
+evidence tombstones, suppressed nodes, and actor tombstones; the
+actor-specific list is Admin; the actor read is graph:read. The
+`redact actor-identity-uri` CLI requires `--force` plus the synthetic
+Admin; the API/MCP actor redaction has no `--force` and uses a real
+admin key. The evidence-FTS no-query boundary stands.
+
+Labels: the actor redaction/tombstone/read/rebuild/no-FK/reapply/
+count, the presence-only assurance and drops, the mean edge
+aggregation, the on-demand/no stored assurance, the `redact list`
+composition, the Admin/graph:read split, the local-only/original-URI
+retention, and the already-NULL-URI edge are Implemented; the
+spec/17 actor redaction/assurance-drop statements, docs/api endpoints,
+and test claims are Documented intent; the read-only
+indistinguishability, the already-NULL-URI tombstone insertion, and
+the redacted-actor edge-mean effect are Inferred; whether the actor
+read/edge corroboration should expose a redacted flag/assurance,
+whether `redact list` should include the assurance, whether the
+actor read should filter redacted actors, whether
+`redact_actor_identity_uri` should refuse an already-NULL URI, and
+how a later same-key declaration/new URI interacts are Unknown. No
+target test, server, migration, or client was run. README/PROGRESS
+now cover findings `0001`–`0387`; PROGRESS names 0387. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the `--force`/Admin policy for API/MCP and
+the human `?key=` exposure — the CLI `--force` guards
+(`redact_evidence`/`redact_actor_identity_uri`), the API/MCP
+redaction handlers/tools (no `--force`), the human
+`authenticate_query`/`?key=` path, and the docs/spec permission
+statements — to document whether `--force` should be replicated to
+API/MCP or the Admin key is the only intended guard, whether the
+human URL key exposure is acceptable for the read surfaces, and
+whether the `redact list`/actor assurance exposure policy changes.
+The actor read/assurance parity is 0387; the evidence-FTS intended
+use remains the separate Unknown.
