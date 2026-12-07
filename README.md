@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0356`.
+2. [findings/](findings/) — mechanism findings `0001` through `0357`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -109,7 +109,11 @@ integration.
   Ed25519 authentication has no connection-level source check: the bridge
   self-reference check is constructor-only, and the anonymous, onion,
   route-search, read, prune, subscription, and inbox paths have no
-  requester authentication.
+  requester authentication. Replay and dedup are per-type: bridge and
+  membership set inserts are idempotent, claim appends duplicates while
+  distinct counts deduplicate, responder acks are timestamp
+  last-writer-wins, and anonymous events append duplicates with
+  escalating PoW and exact-equality merge.
 - Imagination's one-shot storage read, seed-dependent routing, bounded in-memory
   dream log, chained bounded forwarding, fallback random sources, inferred
   targets and resolver seams, scoped receipt verification, bounded TCP frames,

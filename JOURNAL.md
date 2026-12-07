@@ -484,3 +484,99 @@ by design; it no longer reports a missing finding 0356. The remaining
 deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: per-type replay/nonce/dedup behavior,
 then the unauthenticated sync snapshot/read surface.
+
+## 2026-12-07 — finding 0357: replay/nonce/dedup are per-type, and only some paths are idempotent
+
+Fetch: all six source branches were fetched and remain at the recorded heads:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`. The imagination checkout is
+`/home/webdawg/DATA/CODE/oag-imagination-random-data-compute`, matching
+`specs/revisions.md`. No source head moved.
+
+Finding `0357` closes the journal's replay/nonce/dedup investigation. It
+records that the proof-of-work is content-bound and anti-cross-message-
+reuse, but log dedup is type-specific:
+
+- Bridge declaration: `MeshTree::required_difficulty_bits` (`bridge.rs:250-264`)
+  returns 0 when the peer already declared the edge, and `add`
+  (`bridge.rs:273-289`) inserts the peer ID into a set. A duplicate is a
+  no-op for both the set and the sequence; a new peer is a new
+  corroboration and may need escalated PoW. The test at `bridge.rs:913-930`
+  confirms a fresh-timestamp re-declaration needs no PoW and the count
+  stays 1. The bridge self-reference check remains constructor-only
+  (0356).
+- Claim report: `ClaimCorroboration::required_difficulty_bits`
+  (`corroboration.rs:285-302`) returns 0 when the reporter cluster has
+  already reported, and `add` (`corroboration.rs:312-325`) pushes a new
+  `RecordedReport` unconditionally. A repeat from an already-counted
+  cluster is accepted at 0-bit work and appends a duplicate; it bumps the
+  sequence. `best_corroborated_value` (`333-341`) and
+  `cluster_corroboration_for` (`460-481`) count distinct clusters/peers,
+  so the duplicate does not inflate the distinct corroboration number.
+  The test at `corroboration.rs:887-900` confirms the same-cluster repeat
+  with an unsolved PoW leaves the cluster count at 1. The merge
+  (`514-549`) skips exact `(peer_id, reporter_cluster,
+  observed_value_hash)` entries, does not re-check signature/PoW, drops an
+  unparsable peer ID, and is not transactional.
+- Membership attestation: `MembershipRegistry::required_difficulty_bits`
+  (`membership.rs:254-267`) returns 0 when the attester already attested
+  the fact, and `add_verified` (`286-307`) inserts the attester into a
+  set. A duplicate is a no-op for the set and sequence. The test at
+  `membership.rs:575-591` confirms a re-attestation with an unsolved PoW
+  leaves the count at 1.
+- Responder acknowledgment: `ResponderAcknowledgmentLog::add`
+  (`responder.rs:176-180`) verifies and calls `add_verified`
+  (`184-197`); there is no PoW. The log keeps one entry per
+  `(corroboration_nonce, responder)`. A strictly older incoming
+  `acknowledged_at` is ignored; equal or newer replaces and bumps the
+  sequence. A stale out-of-order ack cannot regress a newer stand-down
+  (test `360-386`), but an equal-timestamp replay is not a no-op: the
+  guard is strict `>`, so it replaces and bumps the sequence. The log does
+  not check that the nonce corresponds to a real event.
+- Anonymous event: `AnonymousEventLog::record` (`anonymous_event.rs:371-386`)
+  validates, computes the required difficulty from the current count
+  (`362-364`, `254-258`), checks the content-bound PoW (`261-274`), and
+  pushes unconditionally. There is no duplicate `event_id` check. A stale
+  replay may fail the escalating requirement; a replay with a fresh proof
+  at the current difficulty is accepted as a duplicate with the same
+  `event_id`, and `corroboration_for` counts it. `merge`
+  (`429-460`) skips exact event equality and copies the resolved set, but
+  does not re-check PoW/validity; the doc assumes a verified log from a
+  trusted peer. `AllClear` is stored like any other event and inserts the
+  nonce into `resolved`, but it does not remove prior reports or prevent
+  later records; the consumer is responsible for treating it as
+  superseding.
+
+Evidence labels: the code and test facts are `Implemented`; the
+type-dependent replay consequences and the duplicate-durability claim are
+`Inferred`; the merge trust assumption, client pre-solving of the
+required difficulty, and the lack of an enforced anonymous
+resolution state are `Unknown`. No target test, server, or service was
+run. The finding is `findings/0357-replay-nonce-dedup-per-type.md`.
+
+README now says findings `0001` through `0357`, and its mesh coverage
+bullet adds the per-type replay/dedup summary. `PROGRESS.md` says
+`0001`–`0357` and names 0357 in the latest-work sentence. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the anti-entropy merge trust boundary and the
+anonymous `AllClear` resolution state. Read `transport::pull_and_merge`
+and the merge paths in `bridge.rs`, `corroboration.rs`, and
+`anonymous_event.rs` (`merge`, `resolved`), then decide whether the next
+finding is the unauthenticated sync snapshot/read surface in
+`transport.rs` (`1131+`, `1206+`) or the anonymous event's lack of an
+enforced resolution state. If that is closed, the next candidate is the
+transport's sync/pull trust assumptions.
+
+Loop check: `bash scripts/goal-check.sh` reports `SCORE: -523` and exits 1
+by design; it no longer reports a missing finding 0357. The remaining
+deductions are the pre-existing aggregate format gaps in older findings.
+No source head moved. Next target: the anti-entropy merge trust boundary
+and the anonymous `AllClear` resolution state, then the unauthenticated
+sync snapshot/read surface if that is closed.
