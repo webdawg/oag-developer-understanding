@@ -2776,3 +2776,77 @@ evidence/assertion/edge combination and whether any evidence is
 unreachable from the public read surfaces. The evidence-FTS
 intended-use remains the separate Unknown above; the next gap is the
 retrieval traversal, not the FTS schema.
+
+## 2026-12-07 — finding 0384: evidence retrieval traversal and coverage
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0384 closes the journal's named retrieval-traversal item.
+`find_sources(node)` calls `edges::list_touching` (`SELECT * FROM
+edges WHERE subject_node_id = ? OR object_node_id = ?`), then
+`assertions_repo::list_by_edge` per edge, then
+`list_evidence` per assertion, extending a flat `Vec<Evidence>`.
+`list_evidence` is `SELECT * FROM evidence WHERE assertion_id = ?`.
+Neither has a status filter, ORDER BY, pagination, or dedup. The
+`OR` query returns a self-loop once, so a consistent projection does
+not duplicate self-loop evidence. The flat `Evidence` includes
+assertion_id but not edge/node/assertion-status context. The API
+`/nodes/{id}/sources` and MCP `graph_find_sources` return the flat
+node-traversal list; `/assertions/{id}` and
+`graph_get_assertion` return the assertion plus evidence,
+observations, disputes, and retractions; the CLI `oag assertion get`
+returns assertion+evidence only; the human node/assertion pages add
+rendered context. `/nodes/{id}/assertions` lists assertions but not
+evidence. The read paths do not apply `search_suppressions` and do
+not filter redacted evidence: a suppressed node's evidence is still
+returned, and redacted evidence still appears with NULL title/excerpt
+(the `redactions` tombstone is separate). The evidence FTS is not
+used (0383).
+
+Coverage: the schema chain is evidence.assertion_id -> assertions.id
+-> assertions.edge_id -> edges.id -> edges.subject/object_node_id ->
+nodes.id. Every evidence row in the projection with its assertion/
+edge/nodes in the projection is reachable by its assertion id or by
+either endpoint node's `/sources` traversal. The only evidence not
+reachable is evidence not in the projection (e.g. a fork branch
+parked in `peer_forks`) or evidence whose assertion/edge is missing
+from an inconsistent projection; fork evidence is separate and read
+by `oag peer forks`. `rebuild_projection` replays the event log and
+reapplies redactions; if the ADD_EVIDENCE event is in the log, the
+evidence returns. Redacted evidence is still returned with NULL text;
+suppressed-node evidence is still returned by these non-search reads.
+
+Labels: the traversals/queries/no status/order/dedup/self-loop/flat
+list/surfaces/non-filtering/projection boundary/fork separation are
+Implemented; the spec/01 section 81 explainability and docs/api
+read descriptions and the test claims are Documented intent; the
+completeness for projection evidence, the self-loop non-duplication,
+the redacted/suppressed read behavior, and the not-in-projection
+unreachability are Inferred; the flat-list context/status question,
+the CLI observations/disputes/retractions omission, whether the reads
+should filter redacted/suppressed evidence, the unspecified order,
+and any real-deployment unreachable evidence are Unknown. No target
+test, server, migration, or client was run. README/PROGRESS now
+cover findings `0001`–`0384`; PROGRESS names 0384. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the evidence read-path context/parity and
+ordering — `GraphService::find_sources`/`list_evidence`, the API
+`get_node_sources`/`get_assertion`, the MCP
+`graph_find_sources`/`graph_get_assertion`, the CLI
+`oag assertion get`, and the human evidence views — to document
+whether the flat `/nodes/{id}/sources` should include
+edge/assertion-status context, whether the CLI should include
+observations/disputes/retractions like the API/MCP, whether the
+unspecified order is intentional, and whether the read paths should
+filter redacted/suppressed evidence. That is the remaining
+read-surface follow-up after 0384; the evidence-FTS intended-use
+remains the separate Unknown.

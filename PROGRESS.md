@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0383` exist. The latest work documented the
+Findings `0001`–`0384` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -86,7 +86,13 @@ answer (0377), and the embedding cache/recompute path: node-text
   (only `nodes_fts` MATCH queries), relational evidence reads by assertion id or
   node traversal across API/CLI/MCP/human, no full-text evidence search, the other
   five repositories’ no hits, the redaction/rebuild trigger maintenance, and the
-  intended use still Unknown (0383). `JOURNAL.md` is the authoritative append-only record; this file is a
+  intended use still Unknown (0383), plus the evidence retrieval traversal/coverage:
+  `find_sources`’ OR edge/assertion/evidence traversal and `list_evidence`’s direct read,
+  no status/order/dedup, the flat Evidence list with assertion id but no edge/node
+  context, the API/MCP/CLI/human differing context (flat sources vs
+  assertion+observations/disputes/retractions vs CLI assertion+evidence only),
+  suppression/redaction non-filtering, self-loop-once, the projection/event-log
+  coverage boundary, and fork-evidence separation (0384). `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0383`.
+2. [findings/](findings/) — mechanism findings `0001` through `0384`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -77,8 +77,12 @@ integration.
   separate fork viewer, and the evidence-FTS boundary), the evidence-FTS
   no-consumer/no-unsearched-search-path conclusion (schema/trigger-only index, only
   `nodes_fts` MATCH queries, relational evidence reads, no full-text evidence search,
-  intended use still Unknown), CLI synthetic admin, migrate force gates, identity
-  backup/restore, tensor and gravity storage/views, and durable operator interventions,
+  intended use still Unknown), the evidence retrieval traversal/coverage
+  (`find_sources` OR edge/assertion/evidence traversal and `list_evidence`’s direct
+  read, no status/order/dedup, flat Evidence list with assertion id but no edge/node
+  context, self-loop-once, projection/event-log boundary, redaction/suppression
+  non-filtering), CLI synthetic admin, migrate force gates, identity backup/restore,
+  tensor and gravity storage/views, and durable operator interventions,
   subgraph limits and ordering, node and assertion JSON views, node-source
   evidence sweeps, subgraph soft bounds, and exact-then-FTS resolution.
   Database backup has one CLI caller and no restore command; identity
