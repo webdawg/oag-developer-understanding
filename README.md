@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0391`.
+2. [findings/](findings/) — mechanism findings `0001` through `0392`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -198,6 +198,13 @@ integration.
   EXP-008's unigram order invariance versus bigram order sensitivity, through
   `collide_by_hamming` and `collide_text`; the `EXPERIMENTS.md` result tables
   are recorded, not executed.
+- The oag-collisions multi-probe API and EXP-025 example: `collide_multi_probe`
+  combines the normal prefix ladder with perturbed length-8 buckets, does not
+  re-filter the expanded set by `MIN_COLLISION_BITS`, and returns
+  `shared_bits`/`hamming` for a caller to filter; the example reports the
+  recorded 57/65/93 probe counts, 62/118/143 near-duplicate recalls,
+  1/5/22 unrelated hits, the per-distance table, and the 1-flip
+  recommendation. The example is recorded, not executed.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

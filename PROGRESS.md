@@ -132,7 +132,11 @@ answer (0377), and the embedding cache/recompute path: node-text
   experiments: EXP-024's prefix-vs-Hamming inversion/candidate/top-1 measurement and
   EXP-008's unigram order invariance versus bigram order sensitivity, with the
   `collide_by_hamming`/`collide_text` library paths and the recorded (not executed)
-  EXPERIMENTS.md tables. `JOURNAL.md` is the authoritative append-only record; this file is a
+  EXPERIMENTS.md tables. `0392` records the multi-probe API and EXP-025 example: the normal
+  prefix ladder plus perturbed length-8 buckets, the absence of a shared-bits re-filter,
+  the 57/65/93 probe counts, the 62/118/143 near and 1/5/22 unrelated found counts, the
+  per-distance table, and the 1-flip recommendation, with the example recorded rather than
+  executed. `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

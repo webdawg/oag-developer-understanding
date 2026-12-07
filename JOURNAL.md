@@ -3371,3 +3371,73 @@ Named next file/symbol: `crates/oag-collisions/examples/recall.rs` and
 candidate expansion, the recall/false-positive table, and the EXP-025
 record. The ranking/ordering finding is 0391; the evidence-FTS intended use
 remains the separate Unknown from 0383.
+
+## 2026-12-07 — finding 0392: `collide_multi_probe` and the recall example
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0392 closes the journal's next investigation: the multi-probe API
+and the recall example. `collide_multi_probe` starts with the normal prefix
+ladder (lengths 8 through the indexed level count), then probes the
+length-8 bucket `base ^ mask` for every nonzero mask with at most
+`max_flips` bits set among the first `probe_bits` positions, unions the
+ids in a `HashSet`, builds `Collision { shared_bits, hamming }` for each,
+and sorts by `hamming` ascending. It clamps `probe_bits` to 8 and
+`max_flips` to `probe_bits`. `max_flips = 0` is exactly the standard
+ladder; extra flips never narrow the candidate set; every result is
+Hamming-ordered. The source test at `lib.rs:1085-1129` pins those three
+properties. The method does not re-filter the expanded set by
+`shared_bits >= MIN_COLLISION_BITS`; a perturbed length-8 bucket only
+guarantees that the top 8 bits differ in at most `max_flips` positions,
+so a returned item can have `shared_bits` below 8. The API returns
+`shared_bits`/`hamming` for a caller to filter, but does not filter itself.
+The source test does not pin a minimum shared-bits value for expanded
+results; the unrelated-input test uses `collide_text`, not multi-probe.
+
+`recall.rs` is an example-only experiment: an 800-token window-3/budget-200
+corpus with 160 near-duplicates (20 per edit distance 2..256) and 160
+unrelated documents, indexed in a 10,000-item index. It runs standard
+`(8, 0)`, 1-flip `(8, 1)`, and 2-flip `(8, 2)` schemes, counts returned
+near/unrelated ids, computes the 57/65/93 probe counts, prints the
+near-per-unrelated exchange rate, and prints a per-distance recall table.
+It does not filter by `shared_bits`, does not print it, and writes no
+files. It counts every id returned by `collide_multi_probe_text`, so its
+false-positive column includes any sub-threshold bucket hits.
+
+The `EXPERIMENTS.md` EXP-025 record reports 62/160 near (38.8%), 118/160
+(73.8%), and 143/160 (89.4%) for standard/1-flip/2-flip; 1/160 (0.6%),
+5/160 (3.1%), and 22/160 (13.8%) unrelated; per-distance recovery of
+20/20 at 2/4/8 with 1 flip; and a recommendation to use `max_flips = 1`
+as the default, with the far end remaining open. I did not run the example,
+so these are recorded experiment results/Documented intent, not `Observed`.
+
+Labels: the method, clamping, union, construction, sort, no re-filter,
+probe-count arithmetic, and example corpus/tables are Implemented; the
+EXP-025 table and recommendation are Documented intent/recorded experiment
+results; the sub-threshold possibility and its inclusion in the example's
+false-positive column are Inferred; whether the API intended to preserve
+the normal threshold, whether callers should filter, whether the recorded
+table still holds without rerunning, and whether 1-flip is the right
+default beyond this corpus are Unknown. No example, test, server, migration,
+or client was run.
+
+Change since 0391: collisions head unchanged; 0391 documented the
+ranking/ordering examples and noted `recall.rs` as the separate multi-probe
+experiment. 0392 documents the method, the example, the recorded EXP-025
+trade, and the threshold-relaxation boundary. It does not supersede 0350 or
+0391. The `goal-check.sh` run after this journal entry was
+`SCORE: -948`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-collisions/examples/dual_hash.rs` and
+`simhash_with_domain` (`lib.rs:329-361`) — the second independent hash,
+the union recall/false-positive measurement, and the EXP-026 record. The
+multi-probe finding is 0392; the evidence-FTS intended use remains the
+separate Unknown from 0383.
