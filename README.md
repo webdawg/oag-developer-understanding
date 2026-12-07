@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0418`.
+2. [findings/](findings/) — mechanism findings `0001` through `0419`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -563,6 +563,26 @@ integration.
   dead connect. Proposed, not present; the source repo is not modified and
   no test was run. 0407 unit tests/convergence cover the arithmetic/
   recovery directly.
+- The typed-refusal model: the base transfer has a typed success/receipt
+  and two-sided record (client verifies content/receipt/identity/expected
+  server, records, returns `VerifiedFetch`; CLI writes `--out` only after
+  success; server records before responding; non-success HTTP is
+  `TransferError::Internal` with status/body, not the server's typed
+  variants; the receipt has no status/reason/route; the write is a direct
+  `std::fs::write`, not temp+rename). The engine has
+  `answer: Option<Value>`, an internal `HandleOutcome`
+  (`NoRoute`/`TooManyHops`), and `send_with` returns the request even when
+  `answer: None`; `forward_and_observe` classifies `Answered`/`Forwarded`/
+  `Failed`, but the wire has no refusal status. A client cannot tell origin
+  `NoRoute`, origin forward failure, relayed `NoRoute`/`TooManyHops`, a
+  failed forward after upstream hops, or a 64-contribution budget stop.
+  Proposed, not implemented: a distinct response/enum or response envelope
+  with a reason taxonomy, a transport/client contract returning it, and a
+  separate decision on durable refusal logging; the base receipt is a
+  success-only content proof, and the engine's only dream log is
+  answered-only/in-memory. The base record can outlive a client rejection;
+  the engine has no equivalent refusal record. Proposed model, no source
+  change; no client/engine/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

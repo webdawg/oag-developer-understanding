@@ -5494,3 +5494,110 @@ documentation; the next mechanism is a typed-refusal model or a
 multi-neighbor TCP test.
 
 SCORE: -1042
+
+## 2026-12-07 — finding 0419: typed-refusal model from transfer receipts
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0419 adds
+`findings/0419-typed-refusal-model-from-transfer-receipts.md` and
+records the typed-refusal model named by 0417/0418's next investigation:
+
+- Base transfer typed success boundary (`transfer.rs`): the client generates
+  a nonce/request, POSTs, requires the receipt header, recomputes the
+  content hash, verifies the receipt (CID/client nonce/server peer-key
+  pairing/signature/300s clock skew/mutual hash), compares the verified
+  server ID to the expected one, records its side, and returns
+  `VerifiedFetch`; the CLI writes `--out` only after that returns. A
+  transport error or non-success HTTP status becomes `TransferError::Internal`
+  with the status/body; missing/malformed receipt and final serialization
+  are `Internal`; content mismatch and receipt verification are typed
+  client errors; the expected-peer mismatch is `PeerIdKeyMismatch`.
+- Base server (`transfer.rs:553-629`): `verify_request` (peer ID/key
+  pairing, signature, 300s skew, nonce), rate limit, provider, local
+  fetch or relay (`relay_fetch` decrements hops, appends the path, tries
+  candidates, first success, cycle check), builds/signs the receipt,
+  records the server side with `relayed_via` if it relayed, then builds the
+  response. The server's `TransferError` mapping is 401/503/404/502/429/
+  500 with a JSON `{"error": ...}` body, but the client does not parse
+  that body into those variants; its non-success path is `Internal`.
+  The receipt has no status/reason/route field; it is an
+  immediate-server/content proof. The server records before the response;
+  the client records after verification; the server record can outlive a
+  client rejection, and a failed client record/write leaves the server
+  record. The CLI writes with a direct `std::fs::write`, not temp+rename;
+  the typed success boundary is before the write, not atomic filesystem
+  atomicity. If the final receipt serialization/header construction fails,
+  the server has already recorded but sends no response.
+- Engine current contract (`engine.rs:31-45, 454-466, 517-584`;
+  `socket.rs:41-47, 110-123, 617-654`): `Request.answer` is
+  `Option<Value>` with no status/reason; `HandleOutcome` (`Answered`/
+  `RouteTo`/`NoRoute`/`TooManyHops`) is internal and not serialized;
+  `handle` records only answered requests in the in-memory `DreamLog` and
+  deliberately does not change the pad; `observe_hop` is the only pad
+  mutation (Answered gain, Failed penalty, Forwarded no-op); `send_with`
+  returns the `Message::Request` response even when `answer: None`;
+  `forward_and_observe` classifies an unanswered `Message::Request` as
+  `Forwarded` and only connect/write/read/non-`Message::Request` failures
+  as `Failed` (which writes the local request back unanswered). A client
+  with `Ok` + `answer: None` sees the contributions but cannot distinguish
+  origin `NoRoute`, origin forward failure, relayed `NoRoute`/`TooManyHops`,
+  a failed forward after upstream hops, or a 64-contribution budget stop.
+  The wire has no status/reason.
+- Proposed typed-refusal model (not source behavior): a distinct
+  response/enum or response envelope with a reason taxonomy (at least
+  `NoRoute`, `TooManyHops`, forward failure, and relayed/dead-end
+  outcomes, plus transfer-style cases if shared), a transport/client
+  contract that returns it, and a separate decision on durable/observable
+  refusal logging. The base receipt can be modeled as a success-only
+  proof; a refusal needs its own type/status and an answer/response
+  binding, and the base's server error taxonomy is not fully surfaced by
+  its current client. The base has two-sided graph records; the engine's
+  only existing dream log is in-memory and answered-only. None of the
+  proposed model is implemented in either source repository.
+- Labels: Implemented for the base transfer order/status mapping/CLI write
+  and the engine request/outcome/wire/client behavior; Documented intent
+  for the spec and code comments (receipt/relay/two-process, answer/
+  outcome/forwarding comments, base writes-after-checks); Inferred for
+  the base server error taxonomy not being fully surfaced, the receipt
+  being immediate-server/content rather than route/origin, `answer: None`
+  conflating the refusal/failure classes, the write-after-success being
+  an orchestration boundary rather than atomic filesystem atomicity, and
+  the two-sided records outliving a client rejection or failed client
+  record; Proposed for the typed-refusal model and any durable refusal
+  logging; Unknown for whether the engine intends a status/reason or a
+  separate response type, whether the base error body/status should be
+  parsed, whether the base receipt should be extended or a separate
+  refusal proof used, whether refusals should be durable/logged, the
+  desired retry/fallback/client policy, whether the base relay chain or
+  `relayed_via` should be exposed to the original client, and whether the
+  engine answer can be content-addressed for a receipt-like proof. No
+  resolver, network call, transfer, test, server, or client was run.
+
+Change since 0418: no source head moved; 0419 documents the typed-refusal
+model and does not supersede 0403 (base transfer wiring), 0414/0415/0417
+(engine refusal and client contract), or 0418 (proposed pad-inspection
+test). The source repository is not modified; no test/engine/server/
+client/database was run. The `goal-check.sh` run after this journal entry
+was `SCORE: -1041`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the multi-neighbor TCP pad/route test
+(`Engine::handle`/`Engine::observe_hop` plus
+`socket::forward_and_observe` with two neighbors and a pad that must choose
+between them), the second branch of the next investigation. The other
+branch is a concrete typed-refusal client design if the team wants to move
+from this model to a client contract: `oag_api::transfer::fetch_and_verify`/
+`TransferError`/`peer_fetch` for surfacing the base error/status and the
+engine's `Engine::handle`/`HandleOutcome`/`socket::send_with` for the
+refusal envelope. The model finding is closed; the next mechanism is the
+multi-neighbor TCP test or a concrete client-side typed-refusal design.
+
+SCORE: -1041

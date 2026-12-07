@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0418` exist. The latest work documented the
+Findings `0001`–`0419` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -451,7 +451,27 @@ answer (0377), and the embedding cache/recompute path: node-text
   neighbors/`None` resolver) so the upstream observes `Forwarded`, not a
   dead connect. Proposed, not present; the source repo is not modified and
   no test was run. 0407 unit tests/convergence cover the arithmetic/
-  recovery directly.
+  recovery directly. `0419` documents the typed-refusal model: the base
+  transfer has a typed success/receipt and two-sided record (client
+  verifies content/receipt/identity/expected server, records, returns
+  `VerifiedFetch`; CLI writes `--out` only after success; server records
+  before responding; non-success HTTP is `TransferError::Internal` with
+  status/body, not the server's typed variants; the receipt has no
+  status/reason/route; the write is a direct `std::fs::write`, not
+  temp+rename). The engine has `answer: Option<Value>`, an internal
+  `HandleOutcome` (`NoRoute`/`TooManyHops`), and `send_with` returns the
+  request even when `answer: None`; `forward_and_observe` classifies
+  `Answered`/`Forwarded`/`Failed`, but the wire has no refusal status. A
+  client cannot tell origin `NoRoute`, origin forward failure, relayed
+  `NoRoute`/`TooManyHops`, a failed forward after upstream hops, or a
+  64-contribution budget stop. Proposed, not implemented: a distinct
+  response/enum or response envelope with a reason taxonomy, a
+  transport/client contract returning it, and a separate decision on
+  durable refusal logging; the base receipt is a success-only content
+  proof, and the engine's only dream log is answered-only/in-memory. The
+  base record can outlive a client rejection; the engine has no equivalent
+  refusal record. Proposed model, no source change; no client/engine/test
+  was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
