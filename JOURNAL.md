@@ -5910,3 +5910,105 @@ is the longer multi-hop/multi-choice test or a concrete client-policy
 test matrix.
 
 SCORE: -1078
+
+## 2026-12-07 — finding 0423: proposed longer multi-hop multi-choice TCP pad/route test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0423 adds
+`findings/0423-longer-multi-hop-multi-choice-pad-route-test.md` and
+records the longer multi-hop/multi-choice test named by 0422's next
+investigation:
+
+- The topology is A choosing B/D, B choosing C/E, and C choosing F/G,
+  with F/G leaves and D/E non-chosen answerers. The test keeps A/B/C
+  `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots all three
+  pre-forward pads, sends one request, reads all three pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's seed
+  is A's own contribution (first), B's is B's own (second), C's is C's
+  own (third). Fixed `RandomSource` values make the seeds reproducible;
+  the pads/fixed sources should be chosen/verified so the expected
+  choices are B at A, C at B, and F at C.
+- Scenario 1 (three-choice Answered): A->B, B->C, C->F, F answers; G
+  answers but is not chosen; D/E are non-chosen answerers. Response
+  A/B/C/F with answer F; A/B/C chosen slots each gain exp(0.1); D/E/G
+  not contacted; chosen/other ratios ~exp(0.1), means ~1.0.
+- Scenario 2 (three-choice Forwarded at the last choice): F has no
+  neighbors/`None` resolver and returns `NoRoute`; G answers but is not
+  chosen. F relays unanswered to C; C observes F `Forwarded` (1.0),
+  relays to B; B observes C `Forwarded` (1.0); B relays to A; A observes
+  B `Forwarded` (1.0). Response A/B/C/F with `answer: None` (F's
+  contribution is present because F refused); D/E/G not contacted; all
+  chosen/other ratios ~1.0 on the already normalized/floored pad.
+- Scenario 3 (three-choice Failed at the last choice): F is dead; C's
+  connect to F fails, so C observes `Failed` on F and penalizes F's slot
+  by exp(-0.1), then writes the local A/B/C request back unanswered.
+  B observes C `Forwarded` (1.0, not Failed); A observes B `Forwarded`
+  (1.0). Response A/B/C with `answer: None`; F is not in the
+  contributions because the connection failed; D/E/G not contacted; C's
+  chosen/other ratio ~exp(-0.1), A/B's ~1.0. The asymmetry is the point:
+  the failure is observed by C, the node that attempted the forward,
+  while B/A only see forwarded unanswered responses. The Forwarded
+  response includes F; the Failed response stops at C.
+- Assertions: keep all three engine handles outside and read all three
+  pads after `send` returns; each pad is 32 slots with the first two
+  routing and the rest padding; assert the chosen/other ratio and the
+  whole-pad mean at each node, not the non-chosen slot's absolute
+  pre-send value (normalization can rescale it); f32-relative tolerance;
+  the 0416 values are f64 derivations; the floor (0.01) should not bind
+  in these one-hop-per-node cases (0407 covers floor/recovery); assert
+  the response answer/contribution sequence and the absence of
+  D/E/G. For Forwarded, the sequence is A/B/C/F with no answer; for
+  Failed, A/B/C with no answer and no F. The 50ms sleep is not a
+  readiness barrier. The test would prove the three choices, the
+  chosen-slot updates at A/B/C, the non-chosen non-contact/non-
+  multiplication, and the classification at the last choice plus the
+  upstream `Forwarded` no-ops; it would not prove a longer chain with
+  choices at every node, convergence/recovery (0407), pad persistence,
+  client policy (0417/0419/0422), or `Forwarded` propagation beyond the
+  tested hops. It would not replace 0407/0420/0421.
+- Labels: Implemented for the per-node route/handle/observe/forward order,
+  the one-/two-choice current tests, and the absence of a three-choice
+  multi-hop test; Documented intent for the route/floor/carrier comments;
+  Proposed for the three-choice topology, fixed-source/expected-route
+  control, three-engine snapshot/read-after-response pattern, and
+  assertions (not present in the source repo); Inferred for the f32
+  tolerance, fixed-source reproducibility, the non-chosen
+  non-multiplication/normalization rescaling, the expected-route
+  computation, the last-choice failure being observed by C while A/B see
+  `Forwarded`, the Forwarded response including F while Failed stops at
+  C, and determinism with fixed sources; Unknown for whether to add the
+  test, the exact pads/fixed sources, whether to assert only the first
+  two slots or all 32, whether to add a fourth choice/longer chain,
+  `NoRoute` vs `TooManyHops` for the `Forwarded` case, and whether the
+  source repo should adopt the pattern. No test/engine/server/client/
+  database was run.
+
+Change since 0422: no source head moved; 0423 documents the longer
+multi-hop/multi-choice pad/route test named by 0422's next investigation
+as Proposed and does not supersede 0413/0416/0418/0420/0421/0422. The
+source repository is not modified; no test/engine/server/client/database
+was run. The `goal-check.sh` run after this journal entry was
+`SCORE: -1097`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the client-side `answer: None` policy/test matrix
+for the typed-refusal design from 0422, using
+`oag_api::transfer::fetch_and_verify`/`TransferError`/`peer_fetch` for
+the base error/status contrast and the engine's
+`Engine::handle`/`HandleOutcome`/`socket::send_with` for the response
+envelope. The second mechanism is a four-choice or longer multi-hop
+multi-choice pad/route test, using `Engine::route`/`Engine::handle`/
+`Engine::observe_hop` and `socket::forward_and_observe`. The three-choice
+design is closed as documentation; the next mechanism is the
+client-policy test matrix or a longer chain.
+
+SCORE: -1097
