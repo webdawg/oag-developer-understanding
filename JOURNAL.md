@@ -2272,3 +2272,85 @@ Named next file/symbol: the embedding recompute/caching path —
 — to document what feeds the embeddings, whether redacted/suppressed
 data affects them, the recompute trigger/caching, and whether the
 rebuild refreshes them.
+
+## 2026-12-07 — finding 0378: embedding recompute/cache, the semantic read path, and the provider/model/suppression boundary
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0378` closes the embedding cache/recompute path.
+`embeddable_text` (`semantic_search.rs:36-46`) joins canonical
+identifier, then name, then description (the doc comment says the
+opposite order; the test asserts canonical-first). The canonical
+identifier is required, so the text is non-empty in practice and the
+empty skip is defensive. `recompute_embeddings` (`48-86`) reads all
+nodes, clears all `node_embeddings`, then embeds/upserts each node
+with the passed provider, storing provider/model/dim/computed_at;
+it returns `EmbeddingSummary { nodes_embedded, nodes_skipped }`.
+The clear happens before any embed and there is no transaction, so a
+disabled/failing provider or interruption leaves the table empty or
+partial; the old vectors are not preserved. The CLI
+`oag embeddings recompute` (`commands.rs:351-357`) resolves the
+search-section provider and prints the summary; the API/MCP have no
+recompute endpoint, and the recompute is not automatic on writes or
+startup.
+
+`semantic_search` (`88-117`) embeds the query with the caller-passed
+provider, lists all stored embeddings, brute-forces cosine
+(`oag-embeddings/src/similarity.rs:7-30`), clamps the limit to
+`[0,1000]`, resolves nodes, skips missing ids, and records latency
+including the query embed. It has no `search_suppressions` filter,
+no provider/model/dim validation against the stored metadata, and no
+offset/cursor; the keyword `search_page` path has the `NOT IN
+search_suppressions` filter and pagination. The stored
+provider/model/dim/computed_at are written but unused by the read.
+A provider/model change without recompute mixes vector spaces:
+dimension mismatch yields 0.0 similarities, same-dimension model
+changes yield meaningless nonzero scores; a recompute clears and
+regenerates. The semantic path does not lazily embed new nodes; a
+node created after the last recompute is absent from semantic
+results until the next recompute, though keyword search can find it.
+Evidence redaction (title/excerpt) and actor identity-URI redaction
+do not change the node text used for embeddings, so they do not
+invalidate vectors. Search suppression does not remove nodes from the
+embedding table or the recompute; the semantic path still returns
+suppressed nodes because it lacks the keyword filter. The recompute
+includes suppressed nodes.
+
+The rebuild does not clear/recompute `node_embeddings`; the
+`clear_projection_tables` list excludes it, and `rebuild_projection`
+does not call `recompute_embeddings`. With the same event log/node
+text the stored vectors remain valid; new/changed node text or a
+different event log/backup requires an explicit recompute. The table
+has no FK to `nodes`; orphans can survive a rebuild and are skipped
+by the semantic read. The recompute is not atomic/serialized with
+reads; a concurrent semantic search can observe the empty/partial
+table. The `node_embeddings` schema is `(node_id PK, provider, model,
+dim, embedding BLOB, computed_at)`; the repo upserts, clears all,
+gets, and lists all; the migration calls it a thin fully-rebuildable
+cache with only `recompute_embeddings` as writer and no ANN index.
+
+Labels: the input/trigger/read/rebuild/non-atomicity facts are
+`Implemented`; the same-dimension mismatch scores, the concurrent
+partial-table observation, and the same-node-text rebuild validity
+are `Inferred`; whether a recompute is required for node-text
+changes (not detected), whether the read should validate
+provider/model/dim, whether suppression should apply to semantic
+search, and whether the recompute should be transactional/
+preflighted are `Unknown`/Documented intent. README/PROGRESS now
+cover findings `0001`–`0378`; PROGRESS names 0378. The revision
+table is unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the keyword search pagination/cursor and FTS
+maintenance path — `GraphService::search`/`search_page`,
+`oag-graph/src/search.rs`, the cursor/offset logic and FTS triggers
+— including the semantic/keyword pagination asymmetry, the
+search-suppression scope, and the FTS index maintenance across
+rebuild/insert/delete.

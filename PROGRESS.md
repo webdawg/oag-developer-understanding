@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0377` exist. The latest work documented the
+Findings `0001`–`0378` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -56,7 +56,11 @@ filter, and the local-only/no-distributed-erasure scope (0376),
 and the batch edge-list-only PageRank authority, CLI-only
 recompute, non-atomic clear/upsert cache, rebuild
 non-recomputation/staleness boundary, and redaction/suppression
-answer (0377). `JOURNAL.md` is the
+answer (0377), and the embedding cache/recompute path: node-text
+  input, clear-then-embed non-atomic recompute, CLI-only command,
+  rebuild non-recompute, semantic query path without
+  suppression/provider checks/offset-cursor, and the provider/model
+  mismatch and redaction/suppression boundaries (0378). `JOURNAL.md` is the
 authoritative append-only record; this file is a short status only.
 
 ## Decisions
