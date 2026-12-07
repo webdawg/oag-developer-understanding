@@ -362,3 +362,55 @@ Observed; it was not run. If that is closed, the next candidate is the mesh
 transport peer authentication in `oag-mesh/src/transport.rs` at
 `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, which this pass did not
 re-read. The journal’s next entry should name whichever of those is chosen.
+
+## 2026-12-07 — finding 0355: shared `tensor_pads` row, concurrent writers, last committed upsert wins
+
+Fetch: all six repositories were already at their recorded heads; no source
+head moved. The revision table is unchanged.
+
+Finding `0355` closes the inference in finding 0353 at the source level.
+The brain server does `SELECT` -> attention -> separate `UPSERT`; the
+one-shot client does `SELECT`, drops the connection, does an HTTP round
+trip, acquires a new connection, and does a separate `UPSERT`; the sync
+writer does `SELECT`, computes an EMA, and does a separate `UPSERT`.
+None opens a transaction. None checks `updated_at` or any version before
+writing. The upsert is an unconditional
+`INSERT ... ON CONFLICT(peer_id) DO UPDATE SET pad_values =
+excluded.pad_values, updated_at = excluded.updated_at`. The sync read is
+wrapped in `.ok().flatten()`, so a read error becomes `None`, then a pad
+derived from the zero pad and the sync signal, then an upsert; the sync
+write result is discarded with `let _`, and `observe_sync_outcome` returns
+`()`, so the sync round still reports success. The brain returns HTTP 500
+on read/attention/upsert failure; the one-shot exits before its success
+line. Under concurrency, the last committed upsert wins and the earlier
+writer's computed pad is lost; the final value is one writer's
+stale-derived computation, not a merge. This is `Inferred`, not
+`Observed`: no two-process SQLite test was run. The pad is not graph
+data, so a lost update does not corrupt events or assertions; it loses a
+learned/programmed value. The table is outside the rebuild wipe list, so
+a rebuild does not restore it.
+
+README now says findings `0001` through `0355` and the oag-brain coverage
+bullet mentions the concurrent-writer/last-upsert behavior. `PROGRESS.md`
+was updated to findings `0001`–`0355`. Neither source repository was
+modified.
+
+## Revision table (all repositories, latest == explained)
+
+| Repository | Latest | Explained |
+| --- | --- | --- |
+| open-agent-graph | fb54e431332a030a566099c76fb2558084765422 | fb54e431332a030a566099c76fb2558084765422 |
+| oag-mesh | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 | 45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574 |
+| oag-listend | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 | b87dcac9a3c9e0059d90e698e2ec40fb2769ec41 |
+| oag-collisions | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b | b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b |
+| oag-imagination | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 | 73fadb3ccdc6249fb21d0410e1b5a794be70fe40 |
+| data-roads | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e | b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e |
+
+## Next investigation
+
+Named next file/symbol: the mesh transport peer authentication in
+`oag-mesh/src/transport.rs` at `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`,
+which this pass did not re-read. The shared-`tensor_pads` lost update
+stays `Inferred`/`Unknown` unless a two-process SQLite test is executed;
+this documentation pass does not run such a test, so it does not become
+`Observed`.
