@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0415`.
+2. [findings/](findings/) — mechanism findings `0001` through `0416`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -517,6 +517,22 @@ integration.
   inspected example/test defines a general `answer: None`
   retry/fallback/typed-refusal policy. Source inspection only; no
   test/engine/server/client/database was run.
+- Pad learning under TCP forwarding: the only TCP-path pad mutation is
+  `forward_and_observe` -> `Engine::observe_hop`. From the tests' uniform
+  32-slot pad of 1.0, one Answered hop leaves the chosen slot at ~1.10155
+  and the other 31 at ~0.99672 (ratio exp(0.1)); one Failed hop leaves
+  ~0.90754/~1.00298 (ratio exp(-0.1)); the floor (0.01) does not bind. The
+  3-node chain: A observes B as Answered and B observes C as Answered; C
+  doesn't observe its own answer and its zero pad isn't updated. The
+  unreachable test: A observes the refused connect as Failed. The tests
+  assert only the answer/contributions and move the engines into spawned
+  tasks, so the pads/observations are not asserted; the 0407 unit
+  tests/convergence example cover the math/recovery, not the TCP relay's
+  outcome choice. A pad-inspection test would need a kept engine
+  handle/callback or a second request. The pad is updated before the
+  client-relay write, so a client write failure still leaves the
+  observation. Source inspection only; no engine/test/server/client/database
+  was run; the arithmetic is derived, not executed.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

@@ -5248,3 +5248,82 @@ is closed; the next mechanism is the observation/learning assertion or the
 client's unanswered-request policy.
 
 SCORE: -1005
+
+## 2026-12-07 — finding 0416: pad learning under TCP forwarding
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0416 adds
+`findings/0416-pad-learning-under-tcp-forwarding.md` and records:
+
+- In the TCP path, the pad mutation is `forward_and_observe` ->
+  `Engine::observe_hop`; `handle` deliberately does not reinforce. The
+  outcome mapping is Answered -> `exp(0.1)`, Forwarded -> no multiplier but
+  still normalize/floor, Failed -> `exp(-0.1)`, then normalize to mean 1.0
+  and floor the first `neighbors.len()` slots at 1% of the mean. The
+  convergence example and some tests also call `observe_hop` directly
+  (0407).
+- From the tests' uniform 32-slot pad of 1.0, one Answered hop leaves the
+  chosen slot at ~1.101550571671602 and the other 31 at ~0.9967241751073675
+  (ratio exp(0.1) = 1.1051709180756477); one Failed hop leaves the chosen
+  slot at ~0.9075362772662937 and the other 31 at ~1.0029827007333454
+  (ratio exp(-0.1) = 0.9048374180359595). The floor (0.01) does not bind.
+  The code uses f32, so the stored values differ in the last bits; the
+  numbers are derived from the source, not executed.
+- The 2-node successful test: A (`[1.0;32]`, neighbor B) observes B as
+  Answered and gains one factor; B (`[0.0;32]`, no neighbors) answers and
+  is not updated by its own answer. The unreachable test: A observes the
+  refused connect as Failed for the dead neighbor. The 3-node integration
+  test: A observes B as Answered and B observes C as Answered; C does not
+  observe its own answer and its zero pad is not updated. The tests assert
+  only the final answer/contributions and move the engines into spawned
+  tasks, so the pads/observations are not asserted.
+- The `Forwarded` branch (a relayed unanswered `NoRoute`/`TooManyHops`) is
+  not exercised by the three TCP tests; a pad-inspection test would need a
+  downstream that refuses rather than answers. The pad is updated before
+  the client-relay write, so a client write failure still leaves the
+  observation; the relay write result is ignored. A pad-inspection test
+  would need to keep the `Arc<Mutex<Engine>>`/engine handle or a callback
+  (or send a second request and observe the route) and read `engine.pad`/
+  `neighbors` after the response; the current tests keep only the response.
+  The 0407 budget tests exercise `handle` only, not `observe_hop`; the
+  `observe_hop` unit tests and convergence example are in 0407.
+- Labels: Implemented for the mapping/multipliers/normalize/floor/
+  observation-before-relay/index lookup/no-reinforcement-in-handle and the
+  test scenarios; Documented intent/recorded results for the engine comments
+  (no reinforcement in `handle`, `observe_hop` as the only pad change,
+  exponential-weights/half-life/ratio), the 0407 convergence comments, and
+  the source tests' expectations; Inferred for the f64 one-hop values/f32
+  last-bit differences, the tests not reading pads, the `Forwarded`
+  normalize/floor being effectively a no-op on an already normalized pad,
+  the client-relay failure leaving the pad updated, and the pad-inspection
+  test requirements; Unknown for whether the TCP tests should inspect the
+  pad/observations, whether a second-request route test is preferable,
+  whether the `Forwarded` branch should be covered, whether a client-relay
+  failure should roll back the observation, and whether the convergence
+  recovery applies to the TCP relay's one-hop gains. No engine/test/server/
+  client/database was run; the arithmetic is derived, not executed.
+
+Change since 0415: no source head moved; 0416 documents the pad-learning
+effect under TCP forwarding named by 0415's next investigation and does not
+supersede 0401-0415. The tests are source-inspected, not executed. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1004`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a pad-inspection test that keeps the
+`Arc<Mutex<Engine>>`/engine handle (or a callback) and reads `engine.pad`
+after a real TCP forward, asserting the one-hop gain/penalty and floor for
+`Answered`/`Failed`/`Forwarded`, or a client-side `answer: None` policy in
+a real client (retry, fallback, or typed refusal). The TCP pad arithmetic
+is closed; the next mechanism is the observation assertion or the client's
+unanswered-request policy.
+
+SCORE: -1004

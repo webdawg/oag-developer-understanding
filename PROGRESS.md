@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0415` exist. The latest work documented the
+Findings `0001`–`0416` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -405,7 +405,23 @@ answer (0377), and the embedding cache/recompute path: node-text
   2-node successful chain test (`:679-711`) asserts the answer and 2
   contributions without pads. No inspected example/test defines a general
   `answer: None` retry/fallback/typed-refusal policy. Source inspection
-  only; no test/engine/server/client/database was run.
+  only; no test/engine/server/client/database was run. `0416` documents pad
+  learning under TCP forwarding: the only TCP-path pad mutation is
+  `forward_and_observe` -> `Engine::observe_hop`. From the tests' uniform
+  32-slot pad of 1.0, one Answered hop leaves the chosen slot at ~1.10155
+  and the other 31 at ~0.99672 (ratio exp(0.1)); one Failed hop leaves
+  ~0.90754/~1.00298 (ratio exp(-0.1)); the floor (0.01) does not bind. The
+  3-node chain: A observes B as Answered and B observes C as Answered; C
+  doesn't observe its own answer and its zero pad isn't updated. The
+  unreachable test: A observes the refused connect as Failed. The tests
+  assert only the answer/contributions and move the engines into spawned
+  tasks, so the pads/observations are not asserted; the 0407 unit
+  tests/convergence example cover the math/recovery, not the TCP relay's
+  outcome choice. A pad-inspection test would need a kept engine
+  handle/callback or a second request. The pad is updated before the
+  client-relay write, so a client write failure still leaves the
+  observation. Source inspection only; no engine/test/server/client/database
+  was run; the arithmetic is derived, not executed.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
