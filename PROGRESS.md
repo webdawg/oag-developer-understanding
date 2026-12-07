@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0419` exist. The latest work documented the
+Findings `0001`–`0420` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -471,7 +471,36 @@ answer (0377), and the embedding cache/recompute path: node-text
   proof, and the engine's only dream log is answered-only/in-memory. The
   base record can outlive a client rejection; the engine has no equivalent
   refusal record. Proposed model, no source change; no client/engine/test
-  was run.
+  was run. `0420` documents the multi-neighbor TCP pad/route test:
+  `Engine::handle` computes the seed from its own contribution and calls
+  `route` with the pre-forward pad; `route` (`engine.rs:259-294`) reads
+  the first `neighbors.len()` slots, clamps negatives, floors relative to
+  their mean, hashes `ROUTE_DOMAIN || seed`, and walks the cumulative
+  weights. `forward_and_observe` (`socket.rs:617-654`) classifies the
+  chosen next hop as `Answered`/`Forwarded`/`Failed`; `observe_hop`
+  (`:571-584`) multiplies only the chosen slot, then normalizes/floors
+  the whole pad. Current tests have one neighbor per relevant node
+  (2-node `socket.rs:679-711`, 3-node `integration.rs:70-139`,
+  unreachable `socket.rs:798-837`), and 0418 is one-neighbor; none
+  asserts which neighbor was chosen or that the non-chosen neighbor was
+  not contacted. Proposed, test-only design: keep the 0418 outer
+  `Arc`/snapshot/read-after-response pattern; use a fixed `RandomSource`
+  (the trait is public at `source.rs:15-18`; the example's
+  `CounterSource` is the same idea) or compute the expected choice with
+  `route` from the pre-send pad and the origin contribution's chain
+  value. Four scenarios: A chooses between answerers B/D (B wins, D not
+  contacted, B slot gains exp(0.1)); A chooses a forwarder B to answerer
+  C (A/B/C, both choices asserted, D not contacted); A chooses a
+  forwarder B whose downstream C refuses `NoRoute` (A/B answer None, A
+  and B see `Forwarded` and are effectively unchanged on an already
+  normalized/floored pad, D not contacted); A chooses a dead B while D
+  is alive (response one contribution A/None, B slot gains exp(-0.1),
+  D not contacted). Assert the first two slots are routing and the rest
+  padding; assert the chosen/other ratio and mean, not the non-chosen
+  slot's absolute pre-send value (normalization can rescale it); use
+  f32-relative tolerance; keep the `Arc` clones outside and read after
+  `send` returns; the 50ms sleep is not a readiness barrier. Proposed,
+  not present; the source repo is not modified and no test was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 

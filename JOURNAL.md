@@ -5601,3 +5601,100 @@ refusal envelope. The model finding is closed; the next mechanism is the
 multi-neighbor TCP test or a concrete client-side typed-refusal design.
 
 SCORE: -1041
+
+## 2026-12-07 — finding 0420: proposed multi-neighbor TCP pad/route test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0420 adds
+`findings/0420-multi-neighbor-tcp-pad-route-test.md` and records the
+multi-neighbor TCP pad/route test named by 0419's next investigation:
+
+- `Engine::handle` appends its own contribution, computes the seed from
+  that contribution (the last after appending), calls `route` with the
+  pre-forward pad/neighbors/seed, and forwards to the one returned
+  neighbor; it does not change the pad. `route` (`engine.rs:259-294`)
+  reads the first `neighbors.len()` slots, clamps negatives, floors relative
+  to their mean, hashes `ROUTE_DOMAIN || seed`, and walks the cumulative
+  weights; the last neighbor is the overflow answer. Slots beyond the first
+  two are normalization padding.
+- `forward_and_observe` (`socket.rs:617-654`) classifies the upstream
+  `Message::Request` as `Answered` if it has an answer, `Forwarded` if it
+  does not, and `Failed` on connect/write/read/non-Request; it observes
+  the chosen `next` and then relays. `observe_hop` (`:571-584`) multiplies
+  only the chosen slot, then normalizes/floors the whole pad. So the
+  non-chosen slot is not multiplied by the outcome, but normalization can
+  rescale it; the meaningful assertion is the chosen/other ratio and the
+  mean, not the non-chosen slot's absolute pre-send value.
+- Current tests have one neighbor per relevant node: 2-node
+  (`socket.rs:679-711`) A->B answerer; 3-node (`integration.rs:70-139`)
+  A->B->C, each one neighbor; unreachable (`socket.rs:798-837`) A one dead
+  neighbor. They assert answers/contributions/order, not route choice or
+  pads. 0418's pad-inspection design is also one-neighbor. The gap is the
+  absence of a test where the pad has a choice and the test proves which
+  neighbor was chosen and that the non-chosen neighbor is not contacted.
+- Proposed, test-only design (source repo not modified; no test added/run):
+  keep the 0418 outer `Arc`/snapshot/read-after-response pattern; use a
+  fixed `RandomSource` (the trait is public at `source.rs:15-18`; the
+  example's `CounterSource` at `examples/convergence.rs:39-52` is the same
+  idea) or compute the expected choice with `route` from the pre-send pad
+  and the origin contribution's chain value. Four scenarios: (1) A chooses
+  between answerers B/D, B wins, answer B, D not contacted, A's B slot
+  gains `exp(0.1)`, D slot not multiplied; (2) A chooses a forwarder B to
+  C answerer, answer A/B/C, A->B and B->C choices asserted, D not
+  contacted, chosen slots gain; (3) A chooses forwarder B whose downstream
+  C refuses with `NoRoute`, response A/B answer None, both A and B see
+  `Forwarded` (1.0, effectively unchanged on an already normalized/floored
+  pad), D not contacted; (4) A chooses a dead B while D is alive, response
+  one contribution A/None, B's slot gains `exp(-0.1)`, D not contacted.
+  Assertions: first two slots are routing, the rest padding; chosen/other
+  ratio and mean, not the non-chosen slot's absolute pre-send value;
+  f32-relative tolerance; response answer/contribution sequence/absence of
+  the non-chosen neighbor; keep the `Arc` clones outside and read after
+  `send` returns; the 50ms sleep is not a readiness barrier. The test would
+  prove route choice, the chosen slot update, the non-chosen
+  non-contact/non-multiplication, and the `Answered`/`Forwarded`/`Failed`
+  classification for a multi-choice origin; it would not prove every node
+  choosing in a long chain, convergence/recovery (0407), pad persistence,
+  client policy (0417/0419), or multi-hop `Forwarded` propagation.
+- Labels: Implemented for the route/observe/forward order, the one-neighbor
+  tests, and the absence of a two-neighbor route-choice test; Documented
+  intent for the route/floor/carrier comments; Proposed for the
+  multi-neighbor scenarios, fixed source/pad control, outer `Arc`/
+  snapshot/read-after-response pattern, and assertions (not present in the
+  source repo); Inferred for the f32 tolerance, fixed-source reproducibility,
+  the non-chosen non-multiplication/normalization rescaling, the expected
+  route computation, the 50ms sleep not being a readiness barrier, and
+  determinism with a fixed source; Unknown for whether to add the test, the
+  exact pad/fixed source, whether to assert only the first two slots or
+  all 32, whether to add a second multi-choice node, `NoRoute` vs
+  `TooManyHops` for the `Forwarded` case, and whether the source repo
+  should adopt the pattern. No test/engine/server/client/database was run.
+
+Change since 0419: no source head moved; 0420 documents the multi-neighbor
+TCP pad/route test named by 0419's next investigation as a Proposed,
+test-only design and does not supersede 0413/0416/0418. The source
+repository is not modified; no test/engine/server/client/database was
+run. The `goal-check.sh` run after this journal entry was
+`SCORE: -1060`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the multi-hop multi-choice pad/route test (extend
+0420 to two nodes that each choose between two neighbors, asserting the
+chosen path at both choices), using
+`Engine::route`/`Engine::handle`/`Engine::observe_hop` and
+`socket::forward_and_observe`. The other branch is the concrete
+typed-refusal client design from 0419, using
+`oag_api::transfer::fetch_and_verify`/`TransferError`/`peer_fetch` and
+the engine's `Engine::handle`/`HandleOutcome`/`socket::send_with`. The
+multi-neighbor design is closed as documentation; the next mechanism is
+the multi-hop multi-choice test or the typed-refusal client design.
+
+SCORE: -1060
