@@ -1557,3 +1557,81 @@ deductions are the pre-existing aggregate format gaps in older findings.
 No source head moved. Next target: the commit/ingest path that calls
 `project` and owns the event-row insert, origins, duplicate guard, and
 signature/authorization checks.
+
+## 2026-12-07 — finding 0369: commit and ingest are one-transaction event writes with duplicate/fork/gap handling and a caller-trusted origin key
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0369` closes the commit/ingest boundary. `commit_local_event`
+(`oag-events/src/commit.rs:27-95`) opens `BEGIN IMMEDIATE`, reads the
+local peer's `event_origins` row for the next sequence/head, builds and
+signs with the local identity, inserts the raw event with
+`events_repo::insert_event`, refuses with `NotFound` if the insert did
+not happen (a duplicate self-event is refused rather than projected
+twice), calls `project` in the same transaction, advances the local
+origin, and commits. The projector's `ActorDeclared` id is returned
+alongside the event id for the caller to use (for example to attach a
+key). The function is documented as not safe concurrently for the same
+peer on its own; `GraphService::commit_event`
+(`oag-graph/src/service.rs:158-167`) serializes with the service's
+`commit_lock`, and the doc says `BEGIN IMMEDIATE` removes the
+`SQLITE_BUSY_SNAPSHOT` hazard at its cause while the lock remains
+defense in depth.
+
+`ingest_remote_event` (`oag-events/src/ingest.rs:46-167`) takes a
+caller-supplied verifying key, verifies the signature under
+`EVENT_ID_DOMAIN`, derives the event id from the canonical signed
+envelope (never trusting a caller id), and checks the claimed origin
+equals `PeerId::from_public_key(verifying_key)`; it does not decide
+which key to trust. It opens `BEGIN IMMEDIATE`, then:
+- an identical event at `(origin, sequence)` commits an empty
+  transaction and returns `AlreadyKnown`;
+- a different event at that sequence upserts the peer, records a fork
+  with existing/incoming ids and the signed JSON, marks the origin
+  forked, commits, and returns `Forked`, projecting neither event and
+  advancing no origin head;
+- otherwise it computes the expected next sequence/head, calls
+  `validate_chain` (sequence must equal the expected next and
+  `previous_event` must equal the expected head), inserts, projects,
+  advances the origin, commits, and returns `Applied`. A gap or wrong
+  previous event is rejected before insert/projection; a projector
+  error rolls back the whole transaction.
+
+The local path signs and does not verify; the remote path verifies the
+origin signature and chain but does not authorize the acting actor and
+does not decide key trust. The projector is shared (0368); the
+`AlreadyKnown`/`Forked` paths do not project. The `IngestOutcome`
+variants distinguish `Applied`, `AlreadyKnown`, and `Forked`.
+
+Evidence labels: the transaction shape, origin/head computation,
+sign/verify/derive steps, insert guard, duplicate/fork/chain handling,
+projection/origin/commit ordering, service lock, and the
+`ProjectionOutcome` return are `Implemented`; that the local duplicate
+error is effectively unreachable for self-generated events, that the
+lock plus `BEGIN IMMEDIATE` prevents the real `GraphService` hazard, and
+that the remote path does not authorize the acting actor are
+`Inferred`; whether every caller goes through `GraphService::commit_event`,
+how the sync layer handles a recorded fork, and whether any deployment
+requires acting-actor authorization at ingest are `Unknown`. No target
+test, server, migration, or client was run.
+
+README and PROGRESS now cover findings `0001`–`0369`; README's core
+bullet adds the commit/ingest transaction boundary, origin advance,
+duplicate/fork/gap handling, remote signature/key-orig origin checks,
+and the `ProjectionOutcome::ActorDeclared` return; PROGRESS names 0369
+in the latest-work sentence. The revision table is unchanged because no
+source head moved.
+
+## Next investigation
+
+Named next file/symbol: the repo write functions each projector arm
+calls (`oag-storage/src/repo/{nodes,edges,assertions,actors}.rs`), to
+document insert/insert-if-missing behavior, foreign keys, and
+duplicate/actor-key edge cases; then the sync client's fetch/apply
+order and how it handles `IngestOutcome::Forked`.
