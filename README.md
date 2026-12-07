@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0414`.
+2. [findings/](findings/) — mechanism findings `0001` through `0415`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -501,6 +501,22 @@ integration.
   response (no pad change), relays it; the client-relay and non-route
   writes are ignored, so a client write failure can drop the connection.
   Source inspection only; no engine/test/server/client/database was run.
+- The unreachable-next-hop test: `socket.rs:798-837` (test-only) drops a
+  listener to get a closed port, builds `node-a` with a `[1.0; PAD_DIM]`
+  pad and one dead neighbor, a `None` resolver, default limits, a 50ms
+  startup sleep, and a 5s client timeout; it asserts the response has
+  `answer: None`, exactly one contribution `node-a`, and no hang. The path
+  is A appends/resolves None/routes to the dead neighbor,
+  `forward_and_observe` connect is refused and observes `Failed`,
+  `serve_on` writes the local request back. The test proves the
+  refused-connect no-hang/local-unanswered behavior but does not inspect
+  the engine's pad, so the `Failed` penalty is code behavior, not asserted;
+  it does not cover write/read/non-Request/client-relay failures or relayed
+  `NoRoute`/`TooManyHops` propagation. The 2-node successful chain test
+  (`:679-711`) asserts the answer and 2 contributions without pads. No
+  inspected example/test defines a general `answer: None`
+  retry/fallback/typed-refusal policy. Source inspection only; no
+  test/engine/server/client/database was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

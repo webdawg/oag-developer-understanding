@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0414` exist. The latest work documented the
+Findings `0001`–`0415` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -390,7 +390,22 @@ answer (0377), and the embedding cache/recompute path: node-text
   unanswered response (no pad change), relays it; the client-relay and
   non-route writes are ignored, so a client write failure can drop the
   connection. Source inspection only; no engine/test/server/client/database
-  was run.
+  was run. `0415` documents the unreachable-next-hop test:
+  `socket.rs:798-837` (test-only) drops a listener to get a closed port,
+  builds `node-a` with a `[1.0; PAD_DIM]` pad and one dead neighbor, a
+  `None` resolver, default limits, a 50ms startup sleep, and a 5s client
+  timeout; it asserts the response has `answer: None`, exactly one
+  contribution `node-a`, and no hang. The path is A appends/resolves
+  None/routes to the dead neighbor, `forward_and_observe` connect is
+  refused and observes `Failed`, `serve_on` writes the local request back.
+  The test proves the refused-connect no-hang/local-unanswered behavior but
+  does not inspect the engine's pad, so the `Failed` penalty is code
+  behavior, not asserted; it does not cover write/read/non-Request/
+  client-relay failures or relayed `NoRoute`/`TooManyHops` propagation. The
+  2-node successful chain test (`:679-711`) asserts the answer and 2
+  contributions without pads. No inspected example/test defines a general
+  `answer: None` retry/fallback/typed-refusal policy. Source inspection
+  only; no test/engine/server/client/database was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 

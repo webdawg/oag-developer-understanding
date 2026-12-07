@@ -5170,3 +5170,81 @@ refusal paths are closed; the next mechanism is the observation/learning
 loop or the client's unanswered-request policy.
 
 SCORE: -1006
+
+## 2026-12-07 — finding 0415: unreachable-next-hop test and pad observation
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0415 adds
+`findings/0415-unreachable-next-hop-test-and-pad-observation.md` and
+records:
+
+- `socket.rs:798-837` (`an_unreachable_next_hop_still_gets_a_response_not_a_hang`)
+  drops a listener to get a closed port, builds `node-a` with a
+  `[1.0; PAD_DIM]` pad and one dead neighbor, a `None` resolver, default
+  limits, a 50 ms startup sleep, and a 5-second client timeout; it sends
+  `req-dead` and asserts `answer: None`, exactly one contribution
+  `node-a`, and that the call returned. The path is A appends/resolves
+  None/routes to the dead neighbor; `forward_and_observe`'s
+  `TcpStream::connect` is refused, observes `Failed`, returns `None`;
+  `serve_on` writes the local request back. The test proves the
+  refused-connect no-hang/local-unanswered behavior, not the pad: the
+  engine is moved into the spawned `serve_on`, so the test cannot inspect
+  the pad, and the `Failed` penalty (`hop_failed_penalty()`,
+  normalize/floor) is code behavior, not asserted.
+- The test is a refused-connect case, not a black-hole/read/write/
+  non-Request/client-relay failure. The 0414 caveat is narrowed: the
+  refused-connect branch is covered by this test; the other failure
+  branches, the client-relay write, the relayed `NoRoute`/`TooManyHops`
+  propagation, and pad/observation assertions remain uninspected or
+  unasserted. The same file's successful two-node test
+  (`socket.rs:679-711`) asserts the answer and 2 contributions without
+  inspecting pads or observations; the 3-node integration test (0413)
+  asserts the A/B/C order. The 0407 unit tests/convergence example cover
+  the pad math, not the TCP relay's outcome choice.
+- The inspected examples/tests treat `answer` explicitly on the paths they
+  exercise (successful tests assert `Some` and chain order; the unreachable
+  test asserts `None` and the local contribution), but no inspected example
+  or test defines a general `answer: None` retry/fallback/typed-refusal
+  policy. `examples/node.rs` is a server; `examples/convergence.rs` is the
+  pad-learning example. The `send`/`send_with` API returns `answer: None` as
+  a normal `Ok`, so the caller must add such a policy.
+- Labels: Implemented for the test setup/path/assertions, the
+  `forward_and_observe` connect-failure/`Failed` branch, the `serve_on`
+  local-request writeback, the successful two-node test, and the
+  client-visible unanswered form; Documented intent/recorded results for
+  the test comments, the 0407 pad-math comments, and the source tests'
+  expectations; Inferred for the refused-connect branch, the `Failed`
+  penalty/normalize/floor, the moved engine preventing pad inspection, the
+  uncovered branches, and the absence of a general client policy; Unknown
+  for whether the test should inspect the pad/observation, whether a refused
+  connect is sufficient, whether other branches are tested elsewhere, what
+  a production client should do on `answer: None`, and whether the 50 ms
+  sleep is acceptable CI. No test/engine/server/client/database was run;
+  the tests are inspected, not executed.
+
+Change since 0414: no source head moved; 0415 documents the
+unreachable-next-hop test named by 0414's next investigation and narrows
+0414's test-coverage caveat to the refused-connect branch. The engine
+budget tests, TCP chain test, and this test are source-inspected, not
+executed. It does not supersede 0401-0414. The `goal-check.sh` run after
+this journal entry was `SCORE: -1005`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a test that inspects the pad after a real TCP
+forwarded/answered/failed hop — for example keeping an `Arc<Mutex<Engine>>`
+handle (or a callback) so the test can read `engine.pad`/`neighbors` after
+`forward_and_observe` and assert the `Answered`/`Failed` multiplier and
+floor — or a client-side `answer: None` policy in a real client (retry,
+fallback, or typed refusal) in the examples/tests. The refused-connect test
+is closed; the next mechanism is the observation/learning assertion or the
+client's unanswered-request policy.
+
+SCORE: -1005
