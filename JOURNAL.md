@@ -5792,3 +5792,121 @@ the next mechanism is the typed-refusal client design or a longer
 multi-hop/multi-choice test.
 
 SCORE: -1079
+
+## 2026-12-07 — finding 0422: concrete typed-refusal client design
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0422 adds
+`findings/0422-typed-refusal-client-design.md` and records the concrete
+typed-refusal client design named by 0421's next investigation:
+
+- Current engine contract: `send_with` returns `std::io::Result<Request>`
+  and `Ok` for any `Message::Request` response, including `answer: None`;
+  `HandleOutcome` (`NoRoute`/`TooManyHops`) and the carrier's
+  `Forwarded`/`Failed` are internal and not on the wire. `handle`
+  (`engine.rs:517-558`) records only answered requests in the in-memory
+  `DreamLog` and does not change the pad; `observe_hop` (`:571-584`) is
+  the only pad mutation; `route` (`:259-294`) is the deterministic
+  pre-forward choice. A client with `Ok` + `None` cannot distinguish
+  origin `NoRoute`, `TooManyHops`, a forward failure, a relayed
+  unanswered response, or a transport/protocol failure from the
+  contributions alone.
+- Base transfer contrast: `TransferError` (`transfer.rs:102`)/status
+  mapping (`:136-157`) and `VerifiedFetch` (`:410`) are a typed
+  success/server-side taxonomy, but `fetch_and_verify` (`:425-510`)
+  collapses non-success HTTP into `Internal` and does not parse the
+  server's error body into its variants; the receipt is a
+  content/immediate-server proof with no status/reason/route. A typed
+  engine refusal must not copy that collapse; it should make refusal a
+  first-class outcome and keep transport/protocol errors distinct.
+- The scoped `git grep` over the imagination source/examples found only
+  `HopOutcome` (`engine.rs:308`) and `HandleOutcome` (`engine.rs:456`);
+  there is no engine response/status/refusal type or `send_typed`. The
+  current tests assert `answer: None`/contributions or the answer, not a
+  refusal reason (0414/0415/0417); 0419/0420/0421 are Proposed designs.
+- Proposed concrete design: an `Outcome` enum (`Answered` vs `Refused`
+  with a `RefusalReason`: `NoRoute`, `TooManyHops`, `ForwardFailed` with
+  hop/kind, `Relayed` with inner reason/path, optional `Timeout`/`Internal`),
+  an additive `send_typed` returning `Result<Outcome, TransportError>`
+  (or a single error enum with a clear `Refused` variant), and a new
+  versioned response envelope (e.g. `Message::Response(TypedResponse)`)
+  carrying `request_id`, outcome/reason, contributions, and optional
+  origin/hop detail; the existing `Message::Request` path remains for
+  `send_with`. The server must attach the final outcome; an intermediate
+  relays the inner reason (optionally `Relayed` with `via`) while its pad
+  observation stays `Forwarded` for a relayed refusal or `Failed` for a
+  forward failure. The pad observation and the client reason must stay
+  separate: a relayed `NoRoute` is still a `Forwarded` hop (no pad
+  change), and a failed connect is `Failed` at the node that attempted
+  it. A `Timeout` reason needs a defined deadline scope; the current
+  source has per-connection/per-hop timeouts, not an overall request
+  deadline.
+- Client policy: the typed outcome enables explicit retry/fallback/
+  logging/reporting, but the engine client only has an origin address, so
+  fallback needs a higher-level origin/neighbor registry/router; the base
+  transfer client also has no retry/fallback. The design does not provide
+  a policy. Durability/observability is a separate choice: the
+  answered-only/in-memory `DreamLog` would need extension or a new log
+  if refusals are recorded; the base transfer's two-sided graph records
+  are not required for a typed refusal. The pad remains the learning
+  state.
+- Proposed test matrix: origin `NoRoute`, `TooManyHops`, origin
+  `ForwardFailed`, relayed `NoRoute`/`TooManyHops` (client gets the inner
+  reason; intermediate pad stays `Forwarded`), second-hop `ForwardFailed`
+  (the attempting node gets `ForwardFailed` and penalizes its hop; the
+  origin sees a forwarded unanswered response and relays the inner
+  reason), transport/protocol error (`Err`, not `Refused`), and a
+  compatibility check that the old `send_with`/wire path still returns
+  the current `Request` shape. The 0414/0415/0417 tests currently assert
+  `answer: None`/contributions; a typed design would add reason
+  assertions. None of these tests exist in the source.
+- Labels: Implemented for the current `answer`/`send_with`/
+  `forward_and_observe`/`observe_hop`/`route` behavior, the internal
+  `HandleOutcome`, the base `TransferError`/status/`VerifiedFetch`/
+  client `Internal` behavior, the answered-only `DreamLog`, and the
+  absence of an engine response/status/refusal type or client policy in
+  the inspected source; Documented intent for the spec/comments and the
+  base writes-after-checks statement; Inferred for the need for a new
+  response envelope/version and server-side final-outcome attachment, the
+  pad-vs-client-reason separation, the base taxonomy being only a partial
+  model, the current client's inability to distinguish refusal classes,
+  and the pad/route tests becoming richer without changing pad semantics;
+  Proposed for the `Outcome`/`RefusalReason`/`ForwardFailureKind` sketch,
+  `send_typed`, the versioned response envelope, the hop-vs-reason
+  separation, client-policy options, the durability choice, and the test
+  matrix; Unknown for the exact taxonomy/names, one error enum vs
+  `Result<Outcome, TransportError>`, wire variant/version vs additive
+  field, durable refusal logging/bounds, the `Timeout` deadline scope,
+  alternative-origin/fallback support, adoption by the source repo, and
+  interoperation with old `Message::Request` clients. No source change;
+  no resolver/network/transfer/test/server/client run.
+
+Change since 0421: no source head moved; 0422 documents the concrete
+typed-refusal client design named by 0421's next investigation as
+Proposed and does not supersede 0403/0414/0415/0417/0419/0420/0421. The
+source repository is not modified; no test/engine/server/client/database
+was run. The `goal-check.sh` run after this journal entry was
+`SCORE: -1078`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the longer multi-hop/multi-choice pad/route test
+(three multi-choice nodes, or a chain with a choice at every node), using
+`Engine::route`/`Engine::handle`/`Engine::observe_hop` and
+`socket::forward_and_observe`. The second mechanism is a client-side
+`answer: None` policy/test matrix for the typed-refusal design, using
+`oag_api::transfer::fetch_and_verify`/`TransferError`/`peer_fetch` for
+the base error/status contrast and the engine's
+`Engine::handle`/`HandleOutcome`/`socket::send_with` for the response
+envelope. The 2x2 design is closed as documentation; the next mechanism
+is the longer multi-hop/multi-choice test or a concrete client-policy
+test matrix.
+
+SCORE: -1078

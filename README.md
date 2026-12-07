@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0421`.
+2. [findings/](findings/) — mechanism findings `0001` through `0422`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -642,6 +642,45 @@ integration.
   can rescale it); f32-relative tolerance; the 50ms sleep is not a
   readiness barrier. Proposed, not present; the source repo is not
   modified and no test was run.
+- Concrete typed-refusal client design: the engine client currently
+  returns `Ok(Request)` even when `answer: None`; `HandleOutcome`
+  (`NoRoute`/`TooManyHops`) and the carrier's `Forwarded`/`Failed` are
+  internal and not on the wire. The base transfer has `TransferError`/
+  status mapping and `VerifiedFetch`, but `fetch_and_verify` collapses
+  non-success HTTP into `Internal`, and its receipt is a
+  content/immediate-server proof with no status/reason/route. Proposed
+  design: an `Outcome` enum (`Answered` vs `Refused` with `NoRoute`,
+  `TooManyHops`, `ForwardFailed` with hop/kind, `Relayed` with inner
+  reason/path, optional `Timeout`/`Internal`), an additive
+  `send_typed` returning `Result<Outcome, TransportError>` (or a single
+  error enum with a clear `Refused` variant), and a versioned response
+  envelope (e.g. `Message::Response(TypedResponse)`) carrying
+  `request_id`, outcome/reason, contributions, and optional origin/hop
+  detail; the old `Message::Request`/`send_with` path remains for
+  compatibility. The server must attach the final outcome; an intermediate
+  relays the inner reason (optionally `Relayed` with `via`) while its pad
+  observation stays `Forwarded` for a relayed refusal or `Failed` for a
+  forward failure. The pad observation and client reason must stay
+  separate: a relayed `NoRoute` is still a `Forwarded` hop (no pad
+  change), and a failed connect is `Failed` at the node that attempted
+  it. A `Timeout` reason needs a defined deadline scope; the current
+  source has per-connection/per-hop timeouts, not an overall request
+  deadline. Client policy (retry/fallback/logging) is application-level;
+  the engine client only has an origin address, so fallback needs a
+  higher-level registry/router, and the base transfer client also has no
+  retry/fallback. Durability/observability is a separate choice: the
+  answered-only/in-memory `DreamLog` would need extension or a new log if
+  refusals are recorded; the base transfer's two-sided graph records are
+  not required for a typed refusal. Proposed test matrix: origin
+  `NoRoute`, `TooManyHops`, origin `ForwardFailed`, relayed
+  `NoRoute`/`TooManyHops`, second-hop `ForwardFailed` (the attempting
+  node gets `ForwardFailed` and penalizes its hop; the origin relays the
+  inner reason), transport/protocol error (`Err`, not `Refused`), and a
+  compatibility check that the old `send_with`/wire path still returns
+  the current `Request` shape. The 0414/0415/0417 tests currently assert
+  `answer: None`/contributions; a typed design would add reason
+  assertions. Proposed, not present; the source repo is not modified and
+  no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
