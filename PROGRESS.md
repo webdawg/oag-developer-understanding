@@ -136,7 +136,11 @@ answer (0377), and the embedding cache/recompute path: node-text
   prefix ladder plus perturbed length-8 buckets, the absence of a shared-bits re-filter,
   the 57/65/93 probe counts, the 62/118/143 near and 1/5/22 unrelated found counts, the
   per-distance table, and the 1-flip recommendation, with the example recorded rather than
-  executed. `JOURNAL.md` is the authoritative append-only record; this file is a
+  executed. `0393` records the domain-separated `simhash_with_domain` primitive and the
+  EXP-026 `dual_hash.rs` experiment: two domains over the same 160 near/160 unrelated corpus,
+  recorded A 117/160, B 36/160, union 121/160, unrelated 0/160, and the 2.5-point union gain
+  and 50-point hash spread, as an experiment rather than a memory benchmark or an execution.
+  `JOURNAL.md` is the authoritative append-only record; this file is a
   short status only.
 
 ## Decisions

@@ -3441,3 +3441,66 @@ Named next file/symbol: `crates/oag-collisions/examples/dual_hash.rs` and
 the union recall/false-positive measurement, and the EXP-026 record. The
 multi-probe finding is 0392; the evidence-FTS intended use remains the
 separate Unknown from 0383.
+
+## 2026-12-07 — finding 0393: `simhash_with_domain`, `dual_hash.rs`, and EXP-026
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0393 closes the journal's next investigation: the domain-separated
+SimHash primitive and the dual-hash experiment. `simhash_with_domain`
+hashes `domain || token` with BLAKE3, takes the first 8 digest bytes
+little-endian as a u64, accumulates weighted per-bit votes, and outputs the
+majority bits; zero-weight units are skipped and negative weights vote the
+other way. The empty domain is `simhash_weighted`. The example
+`dual_hash.rs` builds the same 800-token/window-3/budget-200 corpus as
+EXP-025 (160 near-duplicates at 20 per distance 2..256, 160 unrelated
+documents, LCG 0x5EED), computes hashes with domains
+`oag-collisions/index-a` and `/index-b`, and applies a `found_by_ladder`
+predicate: the hash is found if equal or if the first differing bit is at
+or below bit 8. It counts A-found, B-found, union, and both; the variable
+names `a_only`/`b_only` are misleading because they count each hash's
+found set, not exclusive-only sets. It prints the recall table, the
+unrelated false-positive table, and the per-edit-distance table. It does
+not build an index, count bucket lookups, or measure memory. The example
+is example-only, prints to stdout, and writes no files.
+
+The `EXPERIMENTS.md` EXP-026 record reports A 117/160 (73.1%), B 36/160
+(22.5%), union 121/160 (75.6%), and 0/160 unrelated for all three; the
+union gains 2.5 points over the better hash, the hashes differ by about
+50 points, and the union is close to the independence prediction 0.791.
+The record concludes doubling memory for 2.5 points is not worth it and
+that the 50-point spread points to the base document's near-zero bit
+distribution, which EXP-027 measures. I did not run the example, so these
+are recorded experiment results/Documented intent, not `Observed`. The
+record's "not worth its memory" is a design judgment from the recall numbers
+and the obvious second-index cost, not a memory measurement.
+
+Labels: the domain hash, weighted vote, majority output, corpus
+construction, ladder predicate, A/B/union/both counts, and the absence of
+an index/memory measurement are Implemented; the EXP-026 table and
+conclusion are Documented intent/recorded experiment results; the
+independence, union closeness, and base-document-property inferences are
+Inferred; whether another domain pair differs, whether a real dual-hash
+index would match, whether the gain is worth memory, and whether the
+recorded table still holds without rerunning are Unknown. No example,
+test, server, migration, or client was run.
+
+Change since 0392: collisions head unchanged; 0392 documented multi-probe
+and `recall.rs` and named `dual_hash.rs` as next. 0393 documents the
+primitive, the example, and the recorded EXP-026 union result. It does not
+supersede 0151, 0318, or 0392. The `goal-check.sh` run after this journal
+entry was `SCORE: -967`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `crates/oag-collisions/examples/recall_variance.rs`
+and the EXP-027 record — the 24-base-document recall distribution, the
+standard/1-flip/2-flip comparison, and the base-document near-zero bit
+mechanism. The dual-hash finding is 0393; the evidence-FTS intended use
+remains the separate Unknown from 0383.

@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0392`.
+2. [findings/](findings/) — mechanism findings `0001` through `0393`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -205,6 +205,13 @@ integration.
   recorded 57/65/93 probe counts, 62/118/143 near-duplicate recalls,
   1/5/22 unrelated hits, the per-distance table, and the 1-flip
   recommendation. The example is recorded, not executed.
+- The oag-collisions domain-separated SimHash primitive and EXP-026 dual-hash
+  example: `simhash_with_domain` hashes `domain || token` with BLAKE3 and
+  weighted majority votes; `dual_hash.rs` computes two domains over the same
+  160 near/160 unrelated corpus and records A 117/160, B 36/160, union
+  121/160, and 0/160 unrelated, with the 2.5-point union gain and 50-point
+  hash spread recorded as an experiment, not a memory benchmark or an
+  execution.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
