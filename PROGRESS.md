@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0402` exist. The latest work documented the
+Findings `0001`–`0403` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -215,7 +215,19 @@ answer (0377), and the embedding cache/recompute path: node-text
   receipt that `HttpPeerFetcher` can return and `verify_receipt` can check. The
   verifier and signed request exist but are not wired into the normal resolver
   path. Source inspection only; no resolver/network/test/server/client was run.
-  `JOURNAL.md` is the authoritative
+  `0403` documents the transfer receipt wiring: the base `oag-api`/`oag-cli`
+  path is complete and wired (`fetch_and_verify` -> full `verify_receipt` ->
+  `record_transfer`; server route -> verify/rate-limit/fetch-or-relay -> build
+  receipt -> record -> response), while imagination's `HttpPeerFetcher`/
+  `PeerResolver` is a local, unwired clone that drops the receipt, cannot
+  relay, and has a local verifier that checks only client nonce, content hash,
+  and signature under a caller-supplied key (no CID binding, no mutual
+  `receipt_hash`, no clock skew, no peer-ID/key pairing). The imagination crate
+  does not depend on `oag-api` or implement the base route; the base path is
+  the only wired full verification. The typed `Target::Store` path remains
+  unreachable through `Target::infer`; direct construction is a test/example
+  convenience. Source inspection only; no transfer, resolver, test, server, or
+  client was run. `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions

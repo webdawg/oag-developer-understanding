@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0402`.
+2. [findings/](findings/) — mechanism findings `0001` through `0403`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -317,6 +317,24 @@ integration.
   verifier and the signed transfer request exist, but the normal peer resolver
   does not verify. Source inspection only; no resolver, network call, test,
   server, or client was run.
+- The base transfer receipt wiring and the imagination clone: the base
+  `oag-api`/`oag-cli` path signs a request, POSTs it, requires the
+  `x-oag-transfer-receipt` header, recomputes the content hash, runs the full
+  `verify_receipt` (CID, client nonce, peer/key pairing, signature, 300s skew,
+  mutual `receipt_hash`), checks the expected server peer ID, relays through
+  configured peers with per-hop re-signing and path/cycle handling, and records
+  a `sent_to` assertion plus `service_receipt` evidence on the client after
+  verification and on the server before responding. The imagination
+  `HttpPeerFetcher`/`PeerResolver` are written to the same route/header, but
+  `PeerResolver` calls `fetch` and drops the receipt; the local
+  `verify_receipt` checks only the client nonce, content hash, and signature
+  under a caller-supplied key, not the CID binding, mutual `receipt_hash`,
+  clock skew, or peer-ID/key pairing. The imagination crate does not depend on
+  `oag-api`, does not implement the base route, and has no adapter; its
+  `fetch` returns bytes with a missing/invalid receipt. The typed
+  `Target::Store` path remains unreachable through `Target::infer`; direct
+  construction is a test/example convenience. Source inspection only; no
+  transfer, resolver, test, server, or client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

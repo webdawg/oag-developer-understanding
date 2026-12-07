@@ -4151,3 +4151,88 @@ should close the "is it wired?" question by tracing the transfer-protocol
 adapter and the `PeerFetcher` implementations outside `target.rs`. If that is
 closed, the next gap is the `Engine::handle` dream log and receipt interaction
 (`Engine::dreams`, `DreamLog`) rather than another resolver.
+
+## 2026-12-07 — finding 0403: the transfer receipt wiring, base path vs imagination clone
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0403 closes the 0402 next investigation. It adds
+`findings/0403-transfer-receipt-wiring-base-vs-imagination.md` and records:
+
+- The base `oag-api`/`oag-cli` path is complete and wired:
+  `oag peer fetch` -> `fetch_and_verify` -> `verify_receipt` ->
+  `record_transfer`; the server route -> verify/rate-limit/fetch-or-relay ->
+  build receipt -> record -> response. The client verifies before writing; the
+  server records before responding. The base `verify_receipt` checks the CID,
+  client nonce, server peer/key pairing, signature, 300s clock skew, and the
+  mutual `receipt_hash`; the client also compares the verified server ID to the
+  expected ID. `relay_fetch` re-signs a fresh request per hop, skips the path,
+  decrements hops, and puts `relayed_via` on the relaying server's server-side
+  record. The original client's record does not carry `relayed_via`; the relay
+  chain is on the relaying server's record (spec/31 Phase 2).
+- Imagination has a local `PeerFetcher`/`HttpPeerFetcher` and
+  `verify_receipt`, but `PeerResolver` calls `fetch` and drops the receipt.
+  `HttpPeerFetcher` builds a request fixed at `relay_hops_remaining: 0` and an
+  empty `relay_path`, POSTs to the same route/header, and returns
+  `(bytes, Option<Receipt>)`; a missing/malformed receipt is not an error at
+  that layer. The local verifier checks the client nonce, content hash,
+  canonical unsigned JSON, 64-byte signature, and the domain under a
+  caller-supplied public key. It does not check the receipt CID against an
+  expected CID, the mutual `receipt_hash`, `served_at`/clock skew, or
+  `server_peer_id` against the supplied key's derived peer ID. The resolver
+  passes no key or expected peer ID at all.
+- The imagination crate does not depend on `oag-api` and has no route
+  handler/adapter; the base has no `Target::Store` and no imagination
+  dependency. The only full wired receipt verification is the base path. The
+  imagination fetcher is written to the same wire route/header, but that is a
+  wire-level, one-way client compatibility, not an integrated adapter; it was
+  not executed.
+- The typed `Target::Store` answer: `Target::infer` has no `Store` arm and the
+  engine uses `Target::infer` on `serde_json::Value`; no request path
+  constructs `Target::Store` from JSON. The only occurrences are the resolver
+  arms at `target.rs:91`/`:536` and direct test/example constructions at
+  `:568`/`:583`/`:589`/`:630`. The base has no `Target::Store`; the base
+  transfer path uses `TransferRequest`. Direct construction is a
+  test/example convenience, not the request path.
+- `flows/connection-register.md` gains C-009: wire-level, one-way client
+  compatibility between imagination's fetcher and the base route; not a crate
+  integration or an executed transfer. The final paragraph no longer says no
+  connection; it says C-009 is the one.
+
+Labels: Implemented for the base request/receipt construction, full verify,
+relay, record, and CLI/server handlers; the imagination receipt structs, local
+verifier, fetchers/resolvers, `StoreResolver`, and direct
+`Target::Store` constructions; the absence of an `oag-api` dependency and of a
+base `Target::Store`/imagination import. Documented intent/recorded results
+for the spec's protocol/Phase 2/live run, the `PeerFetcher` "adapts to this
+trait" and "leaves receipt verification to the caller" comments, the example's
+"store" comment, and the base spec's client-writes-only-after-checks
+statement. Inferred for the trust-boundary/seam interpretation, the
+server-record-before-response intent, wire-shape compatibility for a direct
+non-relay exchange, and the local verifier being a weaker subset. Unknown for
+the intended future adapter, deliberate omission, future imagination server,
+typed-target deserialization intent, whether relay records are synced to the
+original client, and whether the base relay semantics are complete outside
+tested cases. No transfer, resolver, network call, test, server, or client was
+run. The spec's two-process live run is not this invocation's execution.
+
+Change since 0402: no source head moved; 0403 closes the 0402 next
+investigation and does not supersede 0320-0326, 0324, or 0402. The
+`goal-check.sh` run after this journal entry was `SCORE: (recorded after the
+run)`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: `Engine::dreams` and `DreamLog` in
+`crates/oag-imagination/src/engine.rs`, the interaction between a
+dream/contribution and the transfer receipt/record path. If that is closed,
+the next candidate is a source-side test or a new corpus/far-end sweep for the
+multi-probe recall frontier, not another transport carrier.
+
+SCORE: -1017
