@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0406`.
+2. [findings/](findings/) — mechanism findings `0001` through `0407`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -376,6 +376,23 @@ integration.
   not the default node path; the convergence example uses a custom
   `CounterSource`. Source inspection only; no source/engine/example/test was
   run.
+- The pad-learning path: `Engine::handle` routes only; `observe_hop` is the
+  learning call. For a known neighbor, `Answered` multiplies the slot by
+  `exp(HOP_STEP)`, `Forwarded` does nothing, `Failed` multiplies by
+  `exp(-HOP_STEP)` (`HOP_STEP=0.1`), then the pad is normalized to mean 1.0
+  and the first `neighbors.len()` slots are floored at 1% of their mean and
+  renormalized. The floor is on the stored pad, caps the max/min ratio at
+  about `neighbours / 0.01`, and bounds recovery at `ln(ratio)/0.1`
+  decisions; source tests measure a <=400 ratio for three neighbours after
+  1,000 cycles and recovery <=200 for four neighbours (analytic ~60; the
+  convergence example records 1,061 pre-floor and ~69 post-floor). `route`
+  is a deterministic BLAKE3-seeded weighted choice over the first neighbor
+  slots with its own 1% / 1e-12 floor and does not modify the pad;
+  `reinforce` is additive, out-of-range ignored, no normalization/floor, and
+  the convergence `--no-signal` control uses it to reproduce the old
+  rich-get-richer ~96% behavior; the signal path uses `observe_hop`.
+  `combine_pads` adds element-wise, no normalization, truncates to the shorter
+  length. Source inspection only; no engine/example/test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

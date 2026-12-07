@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0406` exist. The latest work documented the
+Findings `0001`–`0407` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -266,8 +266,25 @@ answer (0377), and the embedding cache/recompute path: node-text
   software on any open/read/short-read failure, with no log/retry. The
   mixed/hardware/device sources are exported and tested but not the default
   node path; the convergence example uses a custom `CounterSource`. Source
-  inspection only; no source/engine/example/test was run. `JOURNAL.md` is the
-  authoritative
+  inspection only; no source/engine/example/test was run. `0407` documents
+  the pad-learning path: `Engine::handle` routes only; `observe_hop` is the
+  learning call. For a known neighbor, `Answered` multiplies the slot by
+  `exp(HOP_STEP)`, `Forwarded` does nothing, `Failed` multiplies by
+  `exp(-HOP_STEP)` (`HOP_STEP=0.1`), then the pad is normalized to mean 1.0
+  and the first `neighbors.len()` slots are floored at 1% of their mean and
+  renormalized. The floor is on the stored pad, caps the max/min ratio at
+  about `neighbours / 0.01`, and bounds recovery at `ln(ratio)/0.1`
+  decisions; source tests measure a <=400 ratio for three neighbours after
+  1,000 cycles and recovery <=200 for four neighbours (analytic ~60; the
+  convergence example records 1,061 pre-floor and ~69 post-floor). `route`
+  is a deterministic BLAKE3-seeded weighted choice over the first neighbor
+  slots with its own 1% / 1e-12 floor and does not modify the pad;
+  `reinforce` is additive, out-of-range ignored, no normalization/floor, and
+  the convergence `--no-signal` control uses it to reproduce the old
+  rich-get-richer ~96% behavior; the signal path uses `observe_hop`.
+  `combine_pads` adds element-wise, no normalization, truncates to the shorter
+  length. Source inspection only; no engine/example/test was run.
+  `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions

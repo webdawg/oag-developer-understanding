@@ -4467,3 +4467,86 @@ floor bound recovery. The source/randomness gap is closed; the next mechanism
 is how the pad learns from `HopOutcome` and how the floor bounds unlearning.
 
 SCORE: -1014
+
+## 2026-12-07 — finding 0407: the pad-learning path and the stored floor
+
+Fetch: all six source branches were fetched earlier in this invocation; no source
+head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0407 adds
+`findings/0407-pad-learning-multiplicative-floor-recovery.md` and records:
+
+- `HopOutcome` has `Answered`, `Forwarded`, and `Failed`. `observe_hop`
+  ignores an unknown neighbor; `Answered` multiplies the slot by
+  `exp(HOP_STEP)`, `Forwarded` does nothing, `Failed` multiplies by
+  `exp(-HOP_STEP)`; then it normalizes the whole pad to mean 1.0 and floors
+  the first `neighbors.len()` slots at 1% of their mean, renormalizing if any
+  slot changed. The order is multiply, normalize, floor, renormalize. The
+  floor is on the stored pad, not just `route`'s view.
+- `HOP_STEP` is 0.1; the answered/failed weight ratio is `exp(2 * HOP_STEP)`
+  per comparison, and the half-life is `ln 2 / HOP_STEP` (about 6.9 hops).
+  `PAD_FLOOR_FRAC` is 0.01; the stored ratio is capped at about
+  `neighbours / 0.01`, and recovery is bounded at
+  `ln(ratio) / HOP_STEP` decisions. The source tests measure a stored ratio
+  <=400 for three neighbours after 1,000 answered/failed cycles and recovery
+  <=200 for four neighbours (the analytic bound is ~60, with discrete slack).
+  The convergence example records 1,061 pre-floor recovery and about 69
+  post-floor for four neighbours; the old constant reinforcement produced a
+  ~96% rich-get-richer lock.
+- `route` is deterministic given `(pad, neighbors, seed)`: it uses the first
+  `neighbors.len()` slots, clamps negatives to 0, floors at
+  `max(mean * 0.01, 1e-12)`, hashes `ROUTE_DOMAIN` plus the last contribution
+  chain value, takes the first four bytes LE / `u32::MAX` * total, and walks
+  the cumulative weights. It does not modify the pad. `handle` passes the last
+  contribution's chain value as the seed; routing alone does not change the
+  pad. `observe_hop` is the only normal learning path.
+- `reinforce` is additive (`pad[index] += amount`), ignores out-of-range
+  indices, and does not normalize/floor. The convergence `--no-signal`
+  control uses it with 1.0 per taken hop, reproducing the old rich-get-richer
+  behavior; the signal path uses `observe_hop`. The source test that uses
+  `reinforce` calls `normalize` afterward; the control does not.
+- `combine_pads` adds element-wise, does not normalize, and truncates to the
+  shorter length. `PAD_MEAN` is 1.0; the pad is also the published
+  representation, so normalization keeps combination a preference combination
+  rather than a traffic-count sum.
+- `Engine::with_source` seeds the pad for the neighbor count: it computes the
+  existing mean, resizes if shorter, replaces zero slots with the seed,
+  normalizes, and floors the first `neighbors.len()` slots. `PAD_DIM` is 32 by
+  default; extra slots are padding; a shorter pad is resized.
+
+Labels: Implemented for the outcome enum, constants/gains/penalties,
+`route`/`combine_pads`/`reinforce`/`seed_weight`/`normalize`/
+`floor_routing_slots`, the `with_source` seeding, `handle`'s route-only
+behavior, `observe_hop`'s order/unknown-neighbor handling, the source tests,
+and the convergence example's signal/control/recovery paths; Documented
+intent/recorded results for the 1,061 pre-floor and ~69 post-floor numbers,
+the ~96% old control, the 1.05/0.90 replacement, the floor's exploration
+cost, and the source tests' expectations; Inferred for the floor as the
+intended exploration/unlearning guarantee, `Forwarded` being a deliberate
+no-op, `reinforce` being the old control rather than the production path, and
+the `combine_pads` truncation being a limitation; Unknown for whether the
+carrier always reports `Forwarded` vs. leaves the outcome unobserved, whether
+0.1/0.01 are deployment constants, whether the ratio cap or the recovery bound
+is the guarantee, whether `combine_pads` should normalize/reject unequal
+lengths, and whether the public `engine.pad` field is intended for external
+mutation. No engine, example, test, server, or client was run. The source
+tests and example numbers are inspected, not executed.
+
+Change since 0406: no source head moved; 0407 documents the pad-learning path
+named by 0406's next investigation and does not supersede 0401-0406. The
+`goal-check.sh` run after this journal entry was `SCORE: -1013`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the UDP/IPFS carrier paths in `socket.rs`
+(`serve_udp`/`serve_udp_on`, `HttpIpfsPublisher`, `ReticulumCarrier`) or the
+full `gather_file_with` fan-out/error mapping, whichever the next writer
+prefers. The pad-learning gap is closed; the next mechanism is a different
+carrier or the full gather path.
+
+SCORE: -1013
