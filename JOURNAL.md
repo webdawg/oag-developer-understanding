@@ -4974,3 +4974,97 @@ mechanism is the TCP 3-node chain or a production wiring outside this
 repository.
 
 SCORE: -1008
+
+## 2026-12-07 — finding 0413: TCP three-node chain and hop observation
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0413 adds
+`findings/0413-tcp-three-node-chain-and-observation.md` and records:
+
+- `integration.rs:70-139` (test-only) builds `node-a`/`node-b`/`node-c`
+  engines with `Engine::new` (C: zero pad, no neighbors, resolver answering
+  `answer-from-c`; A/B: 32-slot pads of 1.0, one neighbor each, resolvers
+  returning `None`), serves them with `serve_on` (default 30s inbound/30s
+  upstream/1024 connections), sleeps 50 ms, sends one request to A, and
+  asserts the answer and exactly three contributions in order
+  `["node-a", "node-b", "node-c"]`.
+- `Engine::handle` (`engine.rs:510-558`) draws a source value, computes
+  `previous` from the last chain value or genesis, appends the contribution,
+  resolves first, answers/records a dream and returns `Answered` on
+  `Some`, then checks `contributions.len() >= MAX_ROUTE_HOPS` (64) after
+  the resolver and returns `TooManyHops`, otherwise routes with the last
+  chain value as seed and returns `RouteTo(next)` or `NoRoute` without
+  reinforcing. `observe_hop` (`:561-585`) is the only pad-learning path.
+- The TCP `serve_on` (`socket.rs:488-550`) handles `Request` by locking the
+  engine and calling `handle`; on `RouteTo(next)` it calls
+  `forward_and_observe`, and if that returns `Some` it returns without
+  writing the original request; on `Answered`/`NoRoute`/`TooManyHops` it
+  writes the mutated request back. `forward_and_observe`
+  (`:610-654`) connects, writes the cloned request, and reads one response
+  under the upstream timeout; connect/write/read/non-Request failure
+  observes `Failed` and returns `None` (the caller writes the original back
+  unanswered); otherwise it observes `Answered` if `response.answer.is_some()`
+  else `Forwarded`, relays the response, and returns `Some(())`. A
+  `NoRoute`/`TooManyHops` unanswered response is therefore classified
+  `Forwarded` and relayed, not `Failed`.
+- The chain order: A appends A/routes to B; B appends B/routes to C; C
+  appends C/answers; C's server writes the A/B/C request back to B; B
+  observes C as `Answered` and relays; A observes B as `Answered` and
+  relays. The test does not inspect pads, chain values, previous links,
+  dreams, or the `HandleOutcome` values; it does not exercise `NoRoute`,
+  `TooManyHops`, `Failed` observations, multiple neighbors, pad-based
+  choice among candidates, or the pad-learning effect. The 50 ms sleep is a
+  fixed startup delay, not a readiness barrier; the server handles are
+  aborted, not joined.
+- The companion `the_full_stack_runs_against_a_real_oag_database`
+  (`integration.rs:29-68`) creates a temp oag DB, upserts a pad and a peer
+  with `127.0.0.1:9000`, loads the adapter, serves with a resolver that
+  always answers, sends one request, asserts the answer and the first
+  contribution's hex node id, aborts, and removes the temp dir. It exercises
+  the adapter/storage read and a single-node TCP answer, not the
+  neighbor/route path (the resolver answers first).
+- Labels: Implemented for the test construction/assertions, the engine
+  append/resolve/route order and no-reinforcement rule, the
+  `MAX_ROUTE_HOPS` post-resolver check, the TCP `serve_on`/
+  `forward_and_observe` path, the `Answered`/`Forwarded`/`Failed`
+  classification, the relay, the 50 ms sleep/abort behavior, and the
+  companion adapter/storage/single-node test; Documented intent/recorded
+  results for the test/module comments, the engine comments about no
+  reinforcement and `observe_hop` as the learning signal, and the source
+  tests' expectations; Inferred for the test exercising the `RouteTo`/forward
+  path rather than only TCP dispatch, the contribution order, the
+  `NoRoute`/`TooManyHops`-as-`Forwarded` classification, the 50 ms sleep not
+  being a readiness guarantee, and the test not covering the pad-learning
+  effect; Unknown for whether the fixed sleep is an acceptable CI gate,
+  whether the `Forwarded` classification of a dead end is intentional,
+  whether `forward_and_observe` should distinguish a further route from a
+  dead end, whether the test should assert chain values/previous links/
+  dreams/pads, and whether production wiring outside the repo uses the same
+  pattern. No test/engine/server/client/database was run; the tests are
+  inspected, not executed.
+
+Change since 0412: no source head moved; 0413 documents the TCP 3-node
+chain named by 0412's next investigation and does not supersede 0401-0412.
+The test is test-only; the adapter/storage and Reticulum findings remain
+separate. The `goal-check.sh` run after this journal entry was
+`SCORE: -1007`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: the engine's `observe_hop`/pad learning under real
+TCP forwarding in `engine.rs:561-585` combined with
+`socket.rs:617-654`, or the `NoRoute`/`TooManyHops`/failure paths the chain
+test does not exercise (for example a missing/unreachable neighbor, a
+resolver that returns no answer after the limit, and the resulting
+`Forwarded`-vs-`Failed` classification and client-visible unanswered
+request). The chain is closed; the next mechanism is the observation/learning
+loop or the refusal paths.
+
+SCORE: -1007

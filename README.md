@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0412`.
+2. [findings/](findings/) — mechanism findings `0001` through `0413`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -467,6 +467,24 @@ integration.
   metrics. The Reticulum crate has no example/binary (loopback test only);
   `integration.rs` is test-only TCP. Source inspection only; no
   example/engine/database/resolver/server/client was run.
+- The TCP 3-node chain: `integration.rs:70-139` (test-only) builds in-memory
+  `node-a`/`node-b`/`node-c` engines (C zero pad/no neighbors and a resolver
+  answering `answer-from-c`; A/B 32-slot pads with one neighbor and `None`
+  resolvers), serves them with `serve_on` (default 30s/30s/1024), sleeps 50ms,
+  sends one request to A, and asserts the answer and exactly contributions in
+  order A/B/C. A/B/C each append a contribution, resolve or route via
+  `Engine::handle` (resolver before `MAX_ROUTE_HOPS`, no reinforcement), and
+  the TCP server's `forward_and_observe` opens a new connection per hop,
+  classifies `Answered` when the upstream response has an answer else
+  `Forwarded` (a `NoRoute`/`TooManyHops` unanswered response is relayed as
+  `Forwarded`, not `Failed`), observes the hop, and relays;
+  connect/write/read failure observes `Failed` and writes the original
+  request back unanswered. It exercises the in-memory chain and relay, not
+  the adapter/storage/Reticulum/gather/pad-learning effect/failure paths; the
+  companion full-stack test covers the adapter/storage read and a
+  single-node answer. The 50ms sleep is not a readiness barrier; handles are
+  aborted, not joined. Source inspection only; no test/engine/server/client/
+  database was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

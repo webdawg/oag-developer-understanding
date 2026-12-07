@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0412` exist. The latest work documented the
+Findings `0001`–`0413` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -355,7 +355,26 @@ answer (0377), and the embedding cache/recompute path: node-text
   gather path, persistence, custom source/shard, graceful shutdown, or
   metrics. The Reticulum crate has no example/binary (loopback test only);
   `integration.rs` is test-only TCP. Source inspection only; no
-  example/engine/database/resolver/server/client was run.
+  example/engine/database/resolver/server/client was run. `0413`
+  documents the TCP 3-node chain: `integration.rs:70-139` (test-only) builds
+  in-memory `node-a`/`node-b`/`node-c` engines (C zero pad/no neighbors and
+  a resolver answering `answer-from-c`; A/B 32-slot pads with one neighbor
+  and `None` resolvers), serves them with `serve_on` (default
+  30s/30s/1024), sleeps 50ms, sends one request to A, and asserts the answer
+  and exactly contributions in order A/B/C. A/B/C each append a contribution,
+  resolve or route via `Engine::handle` (resolver before
+  `MAX_ROUTE_HOPS`, no reinforcement), and the TCP server's
+  `forward_and_observe` opens a new connection per hop, classifies `Answered`
+  when the upstream response has an answer else `Forwarded` (a
+  `NoRoute`/`TooManyHops` unanswered response is relayed as `Forwarded`, not
+  `Failed`), observes the hop, and relays; connect/write/read failure
+  observes `Failed` and writes the original request back unanswered. It
+  exercises the in-memory chain and relay, not the
+  adapter/storage/Reticulum/gather/pad-learning effect/failure paths; the
+  companion full-stack test covers the adapter/storage read and a
+  single-node answer. The 50ms sleep is not a readiness barrier; handles are
+  aborted, not joined. Source inspection only; no test/engine/server/client/
+  database was run.
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
