@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0403` exist. The latest work documented the
+Findings `0001`–`0404` exist. The latest work documented the
 out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer
@@ -227,7 +227,20 @@ answer (0377), and the embedding cache/recompute path: node-text
   the only wired full verification. The typed `Target::Store` path remains
   unreachable through `Target::infer`; direct construction is a test/example
   convenience. Source inspection only; no transfer, resolver, test, server, or
-  client was run. `JOURNAL.md` is the authoritative
+  client was run. `0404` documents the imagination dream log: `Engine::handle`
+  records only answered requests as clones in a per-engine FIFO with
+  1,000-entry and 8 MiB serialized-size caps; `record` caches the serialized
+  size and evicts the oldest until both caps hold, and a single entry larger
+  than the byte cap is evicted entirely, leaving the log empty. The log is not
+  routing or pad state. The record point is after the node's contribution and
+  resolver answer; the hop-budget check is after the resolver, so an answer at
+  the budget is recorded while an unfulfilled over-budget request is not.
+  Queries are `dreams()`/`for_target` (exact JSON target equality)/
+  `for_node` (any contribution node ID)/`last`, plus counts and bytes; there
+  is no ID/time/answer query, no persistence, and no wire/API dream query. The
+  log stores the resolved answer and contribution chain, not a transfer
+  receipt. Source inspection only; no test, server, or client was run.
+  `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
 ## Decisions

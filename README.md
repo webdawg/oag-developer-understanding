@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0403`.
+2. [findings/](findings/) — mechanism findings `0001` through `0404`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -335,6 +335,19 @@ integration.
   `Target::Store` path remains unreachable through `Target::infer`; direct
   construction is a test/example convenience. Source inspection only; no
   transfer, resolver, test, server, or client was run.
+- The imagination dream log: `Engine::handle` records only answered requests
+  as clones in `DreamLog`, a per-engine FIFO with a 1,000-entry cap and an
+  8 MiB serialized-size cap. `record` caches the serialized size and evicts
+  the oldest until both caps hold; a single entry larger than the byte cap is
+  evicted entirely, leaving the log empty. The log is not routing or pad
+  state. The record point is after the node's contribution and resolver
+  answer; the hop-budget check is after the resolver, so an answer at the
+  budget is recorded while an unfulfilled over-budget request is not.
+  Queries are `dreams()`/`for_target` (exact JSON target equality)/
+  `for_node` (any contribution node ID)/`last`, plus counts and bytes; there
+  is no ID/time/answer query, no persistence, and no wire/API dream query.
+  The log stores the resolved answer and contribution chain, not a transfer
+  receipt. Source inspection only; no test, server, or client was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

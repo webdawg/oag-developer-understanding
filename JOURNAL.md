@@ -4224,8 +4224,8 @@ run. The spec's two-process live run is not this invocation's execution.
 
 Change since 0402: no source head moved; 0403 closes the 0402 next
 investigation and does not supersede 0320-0326, 0324, or 0402. The
-`goal-check.sh` run after this journal entry was `SCORE: (recorded after the
-run)`, exit 1 by design.
+`goal-check.sh` run after this journal entry was `SCORE: -1016`,
+exit 1 by design.
 
 ## Next investigation
 
@@ -4236,3 +4236,88 @@ the next candidate is a source-side test or a new corpus/far-end sweep for the
 multi-probe recall frontier, not another transport carrier.
 
 SCORE: -1017
+
+## 2026-12-07 — finding 0404: the dream log and the answered-only record point
+
+Fetch: all six source branches were fetched earlier in this invocation; no source
+head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0404 adds
+`findings/0404-dream-log-bounded-in-memory-answers.md` and records:
+
+- `DreamEntry` is a private `Request` plus a cached serialized size.
+  `DreamLog` is a public `VecDeque` with `max_entries`, `max_bytes`, and
+  `current_bytes`; the defaults are 1,000 entries and 8 MiB.
+  `DreamLog::new` uses the defaults; `with_bounds` is for deployments/tests.
+  `record` serializes the request, adds the length to `current_bytes`, pushes
+  the entry to the back, and calls `evict`, which pops from the front while
+  either cap is exceeded, subtracting each cached size. It does not
+  special-case the newest entry. A single entry larger than the byte cap is
+  evicted along with the older entries, leaving the log empty; the count-only
+  and byte-cap source tests show the FIFO survivors and the caps.
+- The stored request is the mutated request after the node's contribution and
+  the resolver answer. `Engine::handle` adds the contribution, calls the
+  resolver, and only on `Some(answer)` sets `answer`, records a clone, and
+  returns `Answered`. On `None` it checks `MAX_ROUTE_HOPS` after the resolver
+  attempt, then routes or returns `TooManyHops`/`NoRoute` without recording.
+  An answer at the budget is recorded; an unfulfilled over-budget request is
+  not. The log does not affect routing, the pad, or the answer.
+- Queries are `dreams()` (oldest-first iterator), `for_target` (exact
+  `serde_json::Value` target equality), `for_node` (any contribution with the
+  matching node ID), `last` (most recently recorded), `len`, `is_empty`, and
+  `bytes`. There is no ID, time, answer, or prefix query, no deduplication by
+  `id`, and no timestamp; "last" means most recently recorded. The
+  `Engine.dreams` field is public and `DreamLog` is exported from `lib.rs`;
+  the socket/adapter has no dream query, so only in-process Rust code can
+  read the log.
+- The log is in-memory only: `DreamLog`/`DreamEntry` derive only `Debug`, not
+  `Serialize`/`Deserialize`, and there is no persistence call, table, or
+  file. A restart forgets it. It is per-engine and does not affect the pad or
+  the source. A serialization failure is cached as size 0, so the byte cap
+  cannot account for that entry; the count cap still bounds the log. The log
+  does not validate a malformed prior contribution chain; `handle` falls back
+  to `genesis_previous()` and can still answer/record. A remote peer cannot
+  read the log; there is no wire/API dream query.
+- The log stores the resolved answer and contribution chain, not a transfer
+  receipt. The imagination resolver drops the receipt (0403), and the
+  imagination engine does not call the base `record_transfer`/`verify_receipt`;
+  a peer-fetched dream has no receipt attached. It is not a transfer record or
+  an audit log.
+
+Labels: Implemented for the log struct/defaults/`record`/`evict`/queries, the
+`Engine` field/initialization, the `handle` record point and non-answered
+paths, the public field/export, and the absence of persistence and a socket
+dream query; Documented intent/recorded results for the source tests' count,
+byte, oversized, query, and answer/save expectations and the comments about
+the unbounded-`Vec` defect, the 16 MiB/8 MiB rationale, and the
+in-memory/restart posture; Inferred for the observation/debug rather than
+audit interpretation, the per-process posture, the unwirability of the
+serialization-failure path from the JSON wire path in the inspected code,
+the absence of a wire query as a scope limit, and the log not being a security
+boundary; Unknown for persistence/retention/wire-query intent, whether routed
+or unfulfilled requests or receipts should be logged, whether the
+`unwrap_or(0)` path is reachable, whether the byte cap should include TCP
+framing, whether the log should deduplicate by `id`, and the intended
+`for_node` scope. No resolver, network call, test, server, or client was run.
+The source tests are inspected, not executed.
+
+Change since 0403: no source head moved; 0404 closes the dream-log part of
+0403's next investigation and does not supersede 0401-0403. The
+`goal-check.sh` run after this journal entry was `SCORE: -1016`,
+exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a new corpus/far-end sweep for `collide_multi_probe`
+in oag-collisions (`crates/oag-collisions/src/lib.rs:661-699`), using
+`examples/recall.rs` as the experiment harness. The dream log itself has no
+persistence/query gap to close. The next finding should record what a new
+corpus changes about the 1-flip/2-flip far-end recall without treating the
+recorded example as an execution.
+
+SCORE: -1016
