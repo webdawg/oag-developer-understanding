@@ -2207,3 +2207,68 @@ document what feeds the node authority score (evidence/assertion
 structure, redacted/suppressed data, recompute trigger/caching) and
 whether redaction or search suppression can change a previously
 recomputed authority rank without a recomputation.
+
+## 2026-12-07 — finding 0377: node authority, batch PageRank over the edge list, CLI-only recompute, and the stale/non-atomic cache boundary
+
+Fetch: all six source branches were fetched; no source head moved:
+open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
+`45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding `0377` closes the authority/PageRank path. `pagerank`
+(`authority.rs:1-125`) is pure over the plain edge list: damping
+0.85, max 50 iterations, convergence epsilon 1e-6 (sum of absolute
+per-node differences), initial 1/n, dangling mass redistributed
+uniformly, only nodes in at least one edge scored (isolated nodes
+get no row/`None`); parallel edges are separate entries; retracted/
+superseded edges remain because the edges table is not filtered by
+assertion status. `recompute_authority` (`91-117`) reads all edges,
+runs the pagerank, clears all `node_authority` rows, and upserts
+each scored node with `computed_at = now`; it returns
+`AuthoritySummary { nodes_scored, edges_considered, iterations }`.
+The schema is `(node_id PK, score REAL NOT NULL, computed_at INTEGER
+NOT NULL)`; the repo upserts, clears all, and gets `Option<f32>`.
+
+The recompute is CLI-only (`oag authority recompute`, commands.rs
+312-317, main.rs 642-644) and is not triggered on writes or at serve
+startup; the API/MCP only read the stored score in the node payload
+(`authority: Option<f32>`, null if never computed or no edge), with
+no recompute trigger (spec/06). `rebuild_projection` wipes/replays
+the projection tables but does not clear or recompute
+`node_authority`; the `clear_projection_tables` list excludes it. A
+rebuild with the same event log reconstructs the same edges and
+leaves a valid cache; new edges or a different graph require an
+explicit recompute. The recompute is not transactional: it clears
+all rows and then upserts, so a failure/interruption after the clear
+can leave the table empty or a subset of the new scores (no old/new
+mix); the next read returns None/missing until another recompute.
+The non-atomicity is code-level; the specific crash window is
+Inferred. Evidence redaction (title/excerpt), actor identity-URI
+redaction, and search suppression do not change the edge list, so a
+previously recomputed rank remains valid after them; retraction/
+supersession also leave edges in place, so the authority graph is
+the full AssertRelation edge set, not active-assertion-only. A new
+AssertRelation that adds an edge makes the stored authority stale
+until the next recompute.
+
+Labels: the algorithm/input/trigger/read/rebuild/non-atomicity facts
+are `Implemented`; the crash-window partial-table outcome and the
+stale-after-different-edge-set rebuild are `Inferred`; whether the
+operator must recompute after every import/large write, whether the
+non-atomic clear/upsert should be transactional, whether the read
+should expose `computed_at`, and whether the CLI-only posture is
+intended are `Unknown`/Documented intent. README/PROGRESS now cover
+findings `0001`–`0377`; PROGRESS names 0377. The revision table is
+unchanged because no source head moved.
+
+## Next investigation
+
+Named next file/symbol: the embedding recompute/caching path —
+`oag-graph` embedding recompute, `oag-embeddings` providers, the
+`node_embeddings` table, and the `oag embeddings recompute` command
+— to document what feeds the embeddings, whether redacted/suppressed
+data affects them, the recompute trigger/caching, and whether the
+rebuild refreshes them.
