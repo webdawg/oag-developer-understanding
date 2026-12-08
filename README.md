@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0438`.
+2. [findings/](findings/) — mechanism findings `0001` through `0439`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1106,6 +1106,29 @@ integration.
   current `UPSTREAM_TIMEOUT` is 30s per connection/hop, not an overall
   deadline; the test should use a generous client timeout. Proposed,
   not present; the source repo is not modified and no test was run.
+- Dead non-chosen neighbor vs live chosen forwarder test: 0439 adds
+  the other side of 0415's unreachable test. A neighbors B (live
+  forwarder to C) and X1 (dead address), A's pad favors B; B has one
+  neighbor C and no resolver; C answers "answer-from-c"; X1 is not an
+  engine. The test keeps the A/B/C Arc clones outside, snapshots the
+  A/B pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are B at A and C at B,
+  computed with `route` from pre-forward pads and contribution chain
+  values; fixed `RandomSource` or the real source; do not assume the
+  first neighbor is chosen. A appends A (1) and routes B; B appends B
+  (2) and routes C; C appends C (3) and answers. A observes B
+  `Answered` (B slot gains exp(0.1)); B observes C `Answered` (C slot
+  gains exp(0.1)). X1 is never contacted, so it receives no `Failed`
+  observation; the response is A/B/C with the C answer and no X1.
+  A's X1 slot is not multiplied, though normalization may rescale it;
+  assert chosen/other ~exp(0.1) and mean ~1.0, not X1's absolute
+  pre-send value. The test proves the dead non-chosen avoidance and
+  the absence of a Failed observation for X1; it does not prove a
+  multi-choice chain, convergence/recovery (0407), pad persistence,
+  client policy (0417/0419/0422/0424/0426), or a dead chosen neighbor
+  (0415). The 50ms sleep is not a readiness barrier; no source
+  readiness API. Proposed, not present; the source repo is not modified
+  and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
