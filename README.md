@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0474`.
+2. [findings/](findings/) — mechanism findings `0001` through `0475`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1917,6 +1917,17 @@ integration.
   local A..AN request back. AM observes AN Forwarded (1.0, not Failed);
   AL..A observe Forwarded. The response is
   A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN with answer None; AO/AP/AQ/AR/AS/AT/AU/AV/AW are not in the contributions; X40 is not contacted. AO is a dead address, not an engine. The test keeps the A..AN Arc clones outside, snapshots the A..AN pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. The expected choices are B at A ... AN at AM, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AN's computed choice must be AO, not X40. The X40 slot is not multiplied (X40 is not contacted), though normalization may rescale it; AN's chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..AN no answer; AO/AP/AQ/AR/AS/AT/AU/AV/AW and X40 absent. The test proves the middle Failed at AN in a 48-choice nominal chain, the chosen-slot penalty, the live non-chosen X40 non-contact/non-penalty, and the upstream Forwarded no-ops; it does not prove a forty-ninth-choice or longer chain, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead non-chosen at AN (0473 covers the dead non-chosen at AN in a forty-seventh-choice chain; a dead non-chosen at AN in a forty-eighth-choice chain would be a different case). The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
+- Forty-ninth-choice chain with a dead non-chosen at AO: 0475 extends
+  0474 from a middle Failed at AN (the fortieth choice) in a
+  forty-eighth-choice chain to a dead non-chosen at AO (the
+  forty-first choice) in a forty-ninth-choice chain. The nominal chain
+  A->B->...->AW->AX has AX as the leaf and X1–X49 non-chosen answerers;
+  AO (the forty-first choice) has AP (chosen live) and X41 (dead
+  non-chosen); AO's pad favors AP, not X41; AO's connect to AP
+  succeeds, so AO relays the chosen path to AX and the answer
+  propagates back. X41 is never contacted and leaves no Failed
+  observation. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX with the leaf answer; AO..A observe Forwarded (1.0, not Failed); no Failed occurs at any hop. The test keeps the A..AW Arc clones outside, plus the AX engine, snapshots the A..AW pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. X41 is a dead address, not an engine; there is no X41 clone. The expected choices are B at A ... AW at AV, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AO's computed choice must be AP, not X41. The X41 slot is not multiplied (X41 is not contacted), though normalization may rescale it; AO's chosen/other ~exp(0.1); the upstream ~1.0. The response is A..AX with the leaf answer; X41 absent. The test proves the dead non-chosen at AO in a 49-choice nominal chain, the live chosen path unaffected, no Failed, the full A..AX sequence, and the upstream Forwarded no-ops; it does not prove a middle Failed at AO (0474's chosen Failure is at AN, the fortieth choice), convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead chosen node at AO (a 41st-position chosen Failure would be a different case). The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
