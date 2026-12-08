@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0446`.
+2. [findings/](findings/) — mechanism findings `0001` through `0447`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1319,6 +1319,34 @@ integration.
   (0407), pad persistence, client policy (0417/0419/0422/0424/0426),
   or a dead non-chosen at T (0442 covers dead non-chosen at O; a dead
   non-chosen at T would be a different case). The 50ms sleep is not a
+  readiness barrier; no source readiness API. Proposed, not present;
+  the source repo is not modified and no test was run.
+- Twenty-second-choice chain with a middle Failed at U: 0447 extends
+  0446 from twenty-one choices/T middle Failed to twenty-two choices/U
+  middle Failed. The nominal chain A->B->...->W->X has X as the leaf
+  and X1–X22 non-chosen answerers; U (the twenty-first choice) neighbors
+  V (dead chosen forwarder) and X21 (live answerer); U's pad favors V,
+  not X21; U's connect to V fails, so U observes Failed on V,
+  penalizes V's slot, and writes the local A..U request back. T
+  observes U Forwarded (1.0, not Failed); S..A observe Forwarded. The
+  response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U with answer None;
+  V/W/X are not in the contributions; X21 is not contacted. V is a
+  dead address, not an engine. The test keeps the A..U Arc clones
+  outside, snapshots the A..U pre-forward pads, sends one request,
+  reads the pads after `send` returns, then aborts. The expected
+  choices are B at A ... U at T, computed with `route` from
+  pre-forward pads and contribution chain values; fixed `RandomSource`
+  or the real source; do not assume the first neighbor is chosen. U's
+  computed choice must be V, not X21. U's X21 slot is not multiplied
+  (not contacted), though normalization may rescale it; U's
+  chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..U no
+  answer; V/W/X and X21 absent. The test proves the middle Failed at U
+  in a 22-choice nominal chain, the live non-chosen X21
+  non-contact/non-penalty, and the upstream Forwarded no-ops; it does
+  not prove a twenty-third-choice or longer chain, convergence/recovery
+  (0407), pad persistence, client policy (0417/0419/0422/0424/0426),
+  or a dead non-chosen at U (0442 covers dead non-chosen at O; a dead
+  non-chosen at U would be a different case). The 50ms sleep is not a
   readiness barrier; no source readiness API. Proposed, not present;
   the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
