@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0511`.
+2. [findings/](findings/) — mechanism findings `0001` through `0512`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -2615,6 +2615,50 @@ integration.
   case). The 50ms sleep is not a readiness barrier; no source readiness API.
   Proposed, not present; the source repo is not modified and no test was
   run.
+- Eighty-sixth-choice chain with a middle `Failed` at BJ: 0512 extends
+  0511 from a dead non-chosen at BJ (the sixty-second choice) in an
+  eighty-fifth-choice chain to a middle `Failed` at BJ (the sixty-second
+  choice) in an eighty-sixth-choice chain. The nominal chain
+  A->B->...->BV->BW->BX->BY->BZ->CA->CB->CC->CD->CE->CF->CG->CH->CI has CI as the leaf and X1–X86 non-chosen
+  slots; AX (the fiftieth choice) chooses AY (live), AY (the fifty-first
+  choice) chooses AZ (live), AZ (the fifty-second choice) chooses BA
+  (live), BA (the fifty-third choice) chooses BB (live), BB (the
+  fifty-fourth choice) chooses BC (live), BC (the fifty-fifth choice)
+  chooses BD (live), BD (the fifty-sixth choice) chooses BE (live),
+  BE (the fifty-seventh choice) chooses BF (live), BF (the
+  fifty-eighth choice) chooses BG (live), BG (the fifty-ninth choice)
+  chooses BH (live), BH (the sixtieth choice) chooses BI (live), BI
+  (the sixty-first choice) chooses BJ (live), and BJ (the
+  sixty-second choice) has BK (chosen dead) and X62 (live
+  non-chosen); BJ's pad favors BK, not X62; BJ's connect to BK fails,
+  so BJ observes `Failed` on BK, penalizes BK's slot, and writes the
+  local A..BJ request back. BI observes BJ `Forwarded` (1.0, not
+  `Failed`); BI..A observe `Forwarded`. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ
+  with `answer: None`; BK/BL/.../CI and X62 are absent; X62 is not contacted.
+  Only BJ observes `Failed` on BK; no upstream hop does. The test keeps the
+  A..BJ Arc clones outside `serve_on`, snapshots the A..BJ pre-forward pads,
+  sends one request, reads the pads after `send` returns, then aborts. BK is
+  a dead address, not an engine; there is no BK clone. X62 is a live
+  non-chosen answerer; an optional X62 clone can assert no X62 contribution
+  and no `Failed` observation for X62, but the response absence is the main
+  check. The expected choices are B at A ... BJ at BI, computed with `route`
+  from pre-forward pads and contribution chain values; fixed `RandomSource`
+  or the real source; do not assume the first neighbor is chosen. BJ's
+  computed choice must be BK, not X62. If `route` says X62 at BJ, the
+  pad/fixed source is wrong. The X62 slot is not multiplied (X62 is not
+  contacted), though normalization may rescale it; BJ's chosen/other
+  ~exp(-0.1); the upstream ~1.0. The response is A..BJ no answer; BK/BL/.../CI
+  and X62 absent. The test proves the middle `Failed` at BJ in an 86-choice
+  nominal chain, the chosen-slot penalty, the live non-chosen X62
+  non-contact/non-penalty, and the upstream `Forwarded` no-ops; it does not
+  prove an eighty-seventh-choice or longer chain, convergence/recovery (0407),
+  pad persistence, client policy (0417/0419/0422/0424/0426), or a dead
+  non-chosen at BJ (0511 covers the dead non-chosen at BJ in an
+  eighty-fifth-choice chain; a dead non-chosen at BJ in an
+  eighty-sixth-choice chain would be a different case). The 50ms sleep is
+  not a readiness barrier; no source readiness API. Proposed, not present;
+  the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
