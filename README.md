@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0442`.
+2. [findings/](findings/) — mechanism findings `0001` through `0443`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1208,6 +1208,33 @@ integration.
   chain, convergence/recovery (0407), pad persistence, client policy
   (0417/0419/0422/0424/0426), or a dead chosen neighbor (0415/
   0429–0437). The 50ms sleep is not a readiness barrier; no source
+  readiness API. Proposed, not present; the source repo is not modified
+  and no test was run.
+- Eighteenth-choice chain with a middle Failed at O: 0443 extends
+  0442 from seventeen choices/O dead non-chosen to eighteen choices/O
+  middle Failed. The nominal chain A->B->...->R->S has S as the leaf
+  and X1–X18 non-chosen answerers; O (the fifteenth choice) neighbors
+  P (dead chosen forwarder) and X15 (live answerer); O's pad favors P,
+  not X15; O's connect to P fails, so O observes Failed on P,
+  penalizes P's slot, and writes the local A..O request back. N
+  observes O Forwarded (1.0, not Failed); M..A observe Forwarded. The
+  response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O with answer None; P/Q/R/S
+  are not in the contributions; X15 is not contacted. P is a dead
+  address, not an engine. The test keeps the A..O Arc clones outside,
+  snapshots the A..O pre-forward pads, sends one request, reads the
+  pads after `send` returns, then aborts. The expected choices are B
+  at A ... O at N, computed with `route` from pre-forward pads and
+  contribution chain values; fixed `RandomSource` or the real source;
+  do not assume the first neighbor is chosen. O's computed choice must
+  be P, not X15. O's X15 slot is not multiplied (not contacted),
+  though normalization may rescale it; O's chosen/other ~exp(-0.1);
+  the upstream ~1.0. The response is A..O no answer; P/Q/R/S and X15
+  absent. The test proves the middle Failed at O in an 18-choice
+  nominal chain, the live non-chosen X15 non-contact/non-penalty, and
+  the upstream Forwarded no-ops; it does not prove a nineteenth-choice
+  or longer chain, convergence/recovery (0407), pad persistence,
+  client policy (0417/0419/0422/0424/0426), or a dead non-chosen at O
+  (0442 covers). The 50ms sleep is not a readiness barrier; no source
   readiness API. Proposed, not present; the source repo is not modified
   and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
