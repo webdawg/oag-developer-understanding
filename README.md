@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0459`.
+2. [findings/](findings/) — mechanism findings `0001` through `0460`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1694,6 +1694,36 @@ integration.
   (0407), pad persistence, client policy (0417/0419/0422/0424/0426),
   or a dead non-chosen at AE (0442 covers dead non-chosen at O; a dead
   non-chosen at AE would be a different case). The 50ms sleep is not a
+  readiness barrier; no source readiness API. Proposed, not present;
+  the source repo is not modified and no test was run.
+- Thirty-fourth-choice chain with a middle Failed at AF: 0460 extends
+  0459 from a middle Failed at AE (the thirty-first choice) in a
+  thirty-third-choice chain to a middle Failed at AF (the thirty-second
+  choice) in a thirty-fourth-choice chain. The nominal chain
+  A->B->...->AH->AI has AI as the leaf and X1–X34 non-chosen answerers;
+  AF (the thirty-second choice) neighbors AG (dead chosen forwarder)
+  and X32 (live answerer); AF's pad favors AG, not X32; AF's connect
+  to AG fails, so AF observes Failed on AG, penalizes AG's slot, and
+  writes the local A..AF request back. AE observes AF Forwarded
+  (1.0, not Failed); AD..A observe Forwarded. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF with answer
+  None; AG/AH/AI are not in the contributions; X32 is not contacted.
+  AG is a dead address, not an engine. The test keeps the A..AF Arc
+  clones outside, snapshots the A..AF pre-forward pads, sends one
+  request, reads the pads after `send` returns, then aborts. The
+  expected choices are B at A ... AF at AE, computed with `route` from
+  pre-forward pads and contribution chain values; fixed `RandomSource`
+  or the real source; do not assume the first neighbor is chosen. AF's
+  computed choice must be AG, not X32. AF's X32 slot is not multiplied
+  (not contacted), though normalization may rescale it; AF's
+  chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..AF no
+  answer; AG/AH/AI and X32 absent. The test proves the middle Failed at AF
+  in a 34-choice nominal chain, the live non-chosen X32
+  non-contact/non-penalty, and the upstream Forwarded no-ops; it does
+  not prove a thirty-five-choice or longer chain, convergence/recovery
+  (0407), pad persistence, client policy (0417/0419/0422/0424/0426),
+  or a dead non-chosen at AF (0442 covers dead non-chosen at O; a dead
+  non-chosen at AF would be a different case). The 50ms sleep is not a
   readiness barrier; no source readiness API. Proposed, not present;
   the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
