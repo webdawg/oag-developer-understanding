@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0430`.
+2. [findings/](findings/) — mechanism findings `0001` through `0431`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -898,6 +898,28 @@ integration.
   A/B/C/D/E/F/G/H/I with answer I and no X1/Z1/X2/Z2. Expected
   choices are computed with `route` from pre-forward pads and
   contribution chain values (A first through H eighth); fixed
+  `RandomSource` or the real source; do not assume the first neighbor
+  is chosen. The test keeps the chosen-path Arc clones outside,
+  snapshots the pre-forward pads, reads after `send` returns, then
+  aborts; assert the chosen/other ratio and whole-pad mean, not the
+  non-chosen slot's absolute pre-send value (normalization may
+  rescale it); f32-relative tolerance; the 50ms sleep is not a
+  readiness barrier; 0407 covers floor/recovery. Proposed, not
+  present; the source repo is not modified and no test was run.
+- Ninth-choice / later-position forwarder-subtree test: 0431 extends
+  0430's eight-choice pattern by I->J and adds pruning at C and D.
+  A chooses B/X1, B C/X2, C D/X3, D E/X4, E F/X5, F G/X6,
+  G H/X7, H I/X8, and I J/X9, with J the leaf and X1–X9 non-chosen
+  answerers. The base scenarios (Answered, Forwarded at the last
+  choice, Failed at the last choice) extend 0430 by one choice. The
+  new pruning case: C's non-chosen X3 is a forwarder to answerer Z3;
+  D's non-chosen X4 is a forwarder to answerer Z4; C chooses D over
+  X3 and D chooses E over X4; the chosen path
+  A/B/C/D/E/F/G/H/I/J is active and J answers, while X3/Z3 and
+  X4/Z4 are viable alternatives that must not be contacted. The
+  response is A/B/C/D/E/F/G/H/I/J with answer J and no X3/Z3/X4/Z4.
+  Expected choices are computed with `route` from pre-forward pads
+  and contribution chain values (A first through I ninth); fixed
   `RandomSource` or the real source; do not assume the first neighbor
   is chosen. The test keeps the chosen-path Arc clones outside,
   snapshots the pre-forward pads, reads after `send` returns, then

@@ -7076,3 +7076,167 @@ documentation; the next mechanism is a longer chain, another pruning
 position, or an adopted client-policy implementation.
 
 SCORE: -1190
+
+## 2026-12-07 — finding 0431: ninth-choice / later-position forwarder-subtree test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0431 adds
+`findings/0431-ninth-choice-later-forwarder-subtree-test.md` and records
+the ninth-choice/later-position pruning test named by 0430's next
+investigation:
+
+- The nine-choice topology: A chooses B/X1, B C/X2, C D/X3, D E/X4,
+  E F/X5, F G/X6, G H/X7, H I/X8, and I J/X9, with J the leaf and
+  X1–X9 non-chosen answerers. There are nine choice points A–I. The
+  pads at A–I are independent 32-slot pads; the first two slots are
+  routing and the rest normalization padding. The test keeps the
+  relevant `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots the
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's
+  seed is A's own contribution (first in the response), B's second,
+  C's third, D's fourth, E's fifth, F's sixth, G's seventh, H's
+  eighth, and I's ninth. Fixed `RandomSource` values or the real source
+  can be used; the test should not assume the first neighbor is chosen,
+  and the pads/fixed sources should be chosen/verified so the expected
+  choices are B at A, C at B, D at C, E at D, F at E, G at F, H at G,
+  I at H, and J at I. In the pruning case, C's computed choice must be
+  D, not X3; D's computed choice must be E, not X4. If `route` says X3
+  or X4, the pad/fixed source is wrong and the case would not test the
+  pruning.
+- Base nine-choice scenarios (the 0430 pattern extended by one choice):
+  Answered — A->B, B->C, C->D, D->E, E->F, F->G, G->H, H->I,
+  I->J; J answers; X1–X9 answer but are not chosen; response
+  A/B/C/D/E/F/G/H/I/J with answer J; A–I chosen slots gain exp(0.1);
+  X1–X9 not contacted; chosen/other ratios ~exp(0.1), means ~1.0.
+  Forwarded at the last choice — J has no neighbors/`None` resolver
+  and returns `NoRoute`; I observes J `Forwarded` (1.0), relays to H;
+  H observes I `Forwarded`; G/F/E/D/C/B/A observe `Forwarded`; response
+  A/B/C/D/E/F/G/H/I/J with no answer (J's contribution is present
+  because J refused); X1–X9 not contacted; all chosen/other ratios
+  ~1.0. Failed at the last choice — J is dead; I's connect to J fails,
+  so I observes `Failed` on J and applies exp(-0.1) to J's slot; I
+  writes the local A/B/C/D/E/F/G/H/I request back unanswered; H
+  observes I `Forwarded` (1.0, not `Failed`); G/F/E/D/C/B/A observe
+  `Forwarded`; response A/B/C/D/E/F/G/H/I with no answer; J is not in
+  the contributions; X1–X9 not contacted; I's ratio ~exp(-0.1),
+  H/G/F/E/D/C/B/A ~1.0. The asymmetry: the last choice observes the
+  failed connect, the upstream nodes see `Forwarded`, and the Failed
+  response stops at I, unlike Forwarded where the refuser J is present.
+- New pruning — C/D non-chosen forwarder subtrees: A chooses B, B
+  chooses C, C chooses D, D chooses E, E chooses F, F chooses G, G
+  chooses H, H chooses I, I chooses J; J answers. C's non-chosen X3
+  is a forwarder to Z3 (Z3 answers); D's non-chosen X4 is a forwarder
+  to Z4 (Z4 answers); X1–X2 and X5–X9 are non-chosen
+  answerers/leaves as applicable. C's computed choice must be D, not
+  X3; D's computed choice must be E, not X4. The chosen path
+  A/B/C/D/E/F/G/H/I/J is active; J answers. X3/Z3 and X4/Z4 are
+  viable alternatives but are not chosen; they must not appear in the
+  contributions or be contacted. C's chosen/other ratio is ~exp(0.1)
+  after D is `Answered`; D's is ~exp(0.1) after E is `Answered`; the
+  upstream A/B/E/F/G/H/I chosen/other ratios are ~exp(0.1) as the
+  chosen path is answered. The response is
+  A/B/C/D/E/F/G/H/I/J with answer J; X3/Z3 and X4/Z4 are absent. This
+  proves the route choice prunes viable forwarder subtrees at C and D:
+  C chose D over X3, D chose E over X4, the chosen path reached J, and
+  X3/Z3/X4/Z4 were never contacted. It would not prove a tenth-choice
+  or longer chain, the convergence/recovery horizon (0407), pad
+  persistence, the client policy (0417/0419/0422/0424/0426), or
+  `Forwarded` propagation beyond the tested hops.
+- Assertions: for the C/D pruning case, keep the chosen-path engines
+  A–J outside `serve_on`; X3/Z3 and X4/Z4 are served but not
+  contacted. If their pads are asserted, keep their clones outside
+  too, but the core assertion is the absence of X3/Z3 and X4/Z4 from
+  the contributions and the presence of the chosen path. Snapshot the
+  chosen-path pre-forward pads A–J; after `send` returns, read them;
+  then abort. The response is A/B/C/D/E/F/G/H/I/J with answer J; no
+  X3/Z3/X4/Z4; C/D chosen/other ~exp(0.1); upstream A/B/E/F/G/H/I
+  ~exp(0.1). The test must assert the expected choice at C is D, not
+  X3, and at D is E, not X4. For the base nine-choice cases, keep
+  A–I clones outside for the Answered/Failed-last-choice cases and
+  snapshot A–I; for the last-choice Forwarded, J is alive and its pad
+  can be snapshotted too, but J's chosen slot is the `Forwarded`
+  no-op; the key assertions are A–I. Each pad is 32 slots; the first
+  two are routing and the rest padding; assert the chosen/other ratio
+  and the whole-pad mean at each choosing node, not the non-chosen
+  slot's absolute pre-send value (normalization can rescale it). Use
+  f32-relative tolerance (0416's values are f64 derivations and the
+  code stores f32). The `Answered`/`Failed` ratios are
+  exp(0.1)/exp(-0.1); the `Forwarded` case is ~1.0 on an already
+  normalized/floored pad; the floor (0.01) should not bind in these
+  one-hop-per-node cases, and floor/recovery belongs to 0407. Assert
+  the response answer, the contribution sequence, and the absence of
+  X1–X9 and unreachable targets: Answered A/B/C/D/E/F/G/H/I/J answer J;
+  last-choice Forwarded A/B/C/D/E/F/G/H/I/J no answer; last-choice
+  Failed A/B/C/D/E/F/G/H/I no answer and no J; C/D pruning
+  A/B/C/D/E/F/G/H/I/J answer J and no X3/Z3/X4/Z4. The existing 50ms
+  sleep is not a readiness barrier; the source has no readiness API in
+  the inspected path; note the flakiness risk.
+- What it proves/doesn't: the nine-choice Answered proves the nine
+  choices and the chosen-slot updates at A–I; the last-choice
+  Failed/Forwarded prove the last-choice classification and the upstream
+  `Forwarded` no-ops; the C/D pruning case proves the route choice
+  prunes viable forwarder subtrees at C and D (X3/Z3 and X4/Z4 absent)
+  while the chosen path is present. They would not prove a tenth-choice
+  or longer chain, the convergence/recovery horizon (0407), pad
+  persistence, the client policy (0417/0419/0422/0424/0426), or
+  `Forwarded` propagation beyond the tested hops; they would not
+  replace 0407's unit tests/convergence or 0420/0421/0423/0425/0427/
+  0428/0429/0430's one-/two-/three-/four-/five-/six-/seven-/eight-choice
+  scenarios.
+- Labels: Implemented for the per-node `route`/`handle`/`observe_hop`
+  order, the `forward_and_observe` classification, the one-neighbor
+  current tests, and the absence of a ninth-choice or later-position
+  (C/D) non-chosen forwarder-subtree multi-hop test; the one-/two-/
+  three-/four-/five-/six-/seven-/eight-choice designs are Proposed,
+  not current source tests. Documented intent for the
+  `route`/`observe_hop`/`forward_and_observe` comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal. Proposed for the nine-choice topology, the
+  fixed-source/expected-route control, the nine-engine (or
+  nine-plus-four-engine for the two pruning subtrees)
+  snapshot/read-after-response pattern, the base scenarios, the C/D
+  pruning case, and the assertions (none present in the source repo;
+  the source repo is not modified). Inferred for the f32 tolerance and
+  exact stored last-bit differences, fixed-source reproducibility, the
+  non-chosen non-multiplication/normalization rescaling, the
+  expected-route computation, C choosing D over X3 and D choosing E
+  over X4, the chosen path reaching J, X3/Z3 and X4/Z4 being absent
+  while the chosen path is present, and determinism with fixed sources.
+  Unknown for whether to add the test, the exact pads/fixed sources,
+  whether to assert only the first two slots or all 32, whether to add
+  a tenth choice or a longer chain, whether the `Forwarded` scenario
+  should use `NoRoute` or `TooManyHops`, whether the pruning subtrees
+  should use live answerers Z3/Z4 or dead leaves, and whether the
+  source repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0430: no source head moved; 0431 documents the
+ninth-choice/later-position non-chosen forwarder-subtree multi-hop/multi-choice
+pad/route test named by 0430's next investigation as Proposed and does
+not supersede 0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/
+0427/0428/0429/0430. The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -1209`, exit 1
+by design.
+
+## Next investigation
+
+Named next file/symbol: a tenth-choice or longer chain with pruning at
+another position, a middle-choice classification at another position,
+or a client-policy implementation if the source team adopts the proposed
+0426 harness, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe` for the chain cases and
+the test-only `decide`/`Action`/stub transport for the policy case. The
+ninth-choice/later-position forwarder-subtree design is closed as
+documentation; the next mechanism is a longer chain, another pruning
+position, or an adopted client-policy implementation.
+
+SCORE: -1209
