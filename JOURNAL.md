@@ -6725,3 +6725,193 @@ next mechanism is a longer chain or an adopted client-policy
 implementation.
 
 SCORE: -1152
+
+## 2026-12-07 — finding 0429: seven-choice / early-middle-choice and non-chosen forwarder-subtree test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0429 adds
+`findings/0429-seven-choice-early-middle-and-forwarder-subtree-test.md`
+and records the seven-choice/early-middle-choice and non-chosen
+forwarder-subtree test named by 0428's next investigation:
+
+- The seven-choice topology: A chooses B/X1, B C/X2, C D/X3, D E/X4,
+  E F/X5, F G/X6, and G H/X7, with H the leaf and X1–X7 non-chosen
+  answerers. There are seven choice points A–G. The pads at A–G are
+  independent 32-slot pads; the first two slots are routing and the
+  rest normalization padding. The test keeps the relevant
+  `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots the
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's
+  seed is A's own contribution (first in the response), B's second,
+  C's third, D's fourth, E's fifth, F's sixth, and G's seventh. Fixed
+  `RandomSource` values or the real source can be used; the test should
+  not assume the first neighbor is chosen, and the pads/fixed sources
+  should be chosen/verified so the expected choices are B at A, C at
+  B, D at C, E at D, F at E, G at F, and H at G. In the
+  middle-choice Failed at B, B's computed choice must be C, not X2; in
+  the non-chosen forwarder subtree at C, C's computed choice must be
+  D, not X3. If `route` says X2 or X3, the pad/fixed source is wrong
+  and the case would not test the chosen-path classification or the
+  subtree pruning.
+- Base seven-choice scenarios (the 0428 pattern extended by one
+  choice): Answered — A->B, B->C, C->D, D->E, E->F, F->G, G->H; H
+  answers; X1–X7 answer but are not chosen; response A/B/C/D/E/F/G/H
+  with answer H; A–G chosen slots gain exp(0.1); X1–X7 not contacted;
+  chosen/other ratios ~exp(0.1), means ~1.0. Forwarded at the last
+  choice — H has no neighbors/`None` resolver and returns `NoRoute`;
+  G observes H `Forwarded` (1.0), relays to F; F observes G
+  `Forwarded`; E/D/C/B/A observe `Forwarded`; response
+  A/B/C/D/E/F/G/H with no answer (H's contribution is present because
+  H refused); X1–X7 not contacted; all chosen/other ratios ~1.0.
+  Failed at the last choice — H is dead; G's connect to H fails, so G
+  observes `Failed` on H and applies exp(-0.1) to H's slot; G writes
+  the local A/B/C/D/E/F/G request back unanswered; F observes G
+  `Forwarded` (1.0, not `Failed`); E/D/C/B/A observe `Forwarded`;
+  response A/B/C/D/E/F/G with no answer; H is not in the
+  contributions; X1–X7 not contacted; G's ratio ~exp(-0.1),
+  F/E/D/C/B/A ~1.0. The asymmetry: the last choice observes the
+  failed connect, the upstream nodes see `Forwarded`, and the Failed
+  response stops at G, unlike Forwarded where the refuser H is present.
+- New primary — middle-choice Failed at B: B's chosen C is a dead
+  forwarder (bind-then-drop); C's intended D is not started, and
+  D/E/F/G/H are not reached. The expected choices are B at A and C at
+  B; B's computed choice must be C, not X2. B's connect to C fails,
+  so B observes `Failed` on C and applies exp(-0.1) to C's slot; B
+  writes the local A/B request back unanswered. A observes B
+  `Forwarded` (1.0, not `Failed`). The response is A/B with
+  `answer: None`; C/D/E/F/G/H are not in the contributions because
+  B's connect to C failed; X1 is not contacted; X2 is not contacted;
+  X3–X7 are not contacted because C/D/E/F/G/H are not reached. B's
+  chosen/other ratio is ~exp(-0.1); A's is ~1.0. The failure is
+  observed by B, the second choice, while A only sees `Forwarded`; the
+  Failed response stops at B, before C. This is the seven-choice
+  counterpart of 0428's middle-choice Failed at C and of 0415's
+  unreachable-next-hop test; it would prove the `Failed` classification
+  at the second choice, the chosen-slot penalty at B, the upstream
+  `Forwarded` no-op, the contribution sequence stopping at B, and the
+  non-chosen non-contact/non-multiplication. It would not prove an
+  eighth-choice or longer chain, the convergence/recovery horizon
+  (0407), pad persistence, the client policy (0417/0419/0422/0424/
+  0426), or `Forwarded` propagation beyond the tested hops.
+- New secondary — non-chosen forwarder subtree at C: C's chosen D is
+  the live forwarder along the chosen path to E/F/G/H; C's non-chosen
+  X3 is a forwarder to an answerer Z (Z answers). C's computed choice
+  must be D, not X3. The chosen path A/B/C/D/E/F/G/H is active; H
+  answers. X3/Z are viable alternatives but are not chosen; they must
+  not appear in the contributions or be contacted. C's chosen/other
+  ratio is ~exp(0.1) after D is `Answered`; the upstream A/B
+  chosen/other ratios are ~exp(0.1). The response is
+  A/B/C/D/E/F/G/H with answer H; X3/Z are not in the contributions
+  and are not contacted. This proves the route choice prunes a viable
+  forwarder subtree, not just a non-chosen leaf: C chose D over X3,
+  the chosen path reached H, and X3/Z was never contacted. It would not
+  prove an eighth-choice or longer chain, the convergence/recovery
+  horizon (0407), pad persistence, the client policy (0417/0419/
+  0422/0424/0426), or `Forwarded` propagation beyond the tested hops.
+- Assertions: for the middle-choice Failed at B, keep the A/B
+  `Arc<Mutex<Engine>>` clones outside `serve_on` (C is dead, so there
+  is no C engine); snapshot the two pre-forward pads; after `send`
+  returns, read both; then abort. The response is A/B with no answer;
+  C/D/E/F/G/H are absent; X1–X7 are absent. B's ratio ~exp(-0.1); A
+  ~1.0. For the non-chosen forwarder subtree at C, keep the chosen-path
+  engines A–H outside; X3/Z are served but not contacted. If their
+  pads are asserted, keep their clones outside too, but the core
+  assertion is the absence of X3/Z from the contributions and the
+  presence of the chosen path. Snapshot the chosen-path pre-forward
+  pads A–H; read after `send` returns; then abort. The response is
+  A/B/C/D/E/F/G/H with answer H; no X3/Z; C's chosen/other ~exp(0.1);
+  upstream A/B ~exp(0.1). The test must assert the expected choice at
+  C is D, not X3. For the base seven-choice cases, keep A–G clones
+  outside for the Answered/Failed-last-choice cases and snapshot A–G;
+  for the last-choice Forwarded, H is alive and its pad can be
+  snapshotted too, but H's chosen slot is the `Forwarded` no-op; the
+  key assertions are A–G. Each pad is 32 slots; the first two are
+  routing and the rest padding; assert the chosen/other ratio and the
+  whole-pad mean at each choosing node, not the non-chosen slot's
+  absolute pre-send value (normalization can rescale it). Use
+  f32-relative tolerance (0416's values are f64 derivations and the
+  code stores f32). The `Answered`/`Failed` ratios are
+  exp(0.1)/exp(-0.1); the `Forwarded` case is ~1.0 on an already
+  normalized/floored pad; the floor (0.01) should not bind in these
+  one-hop-per-node cases, and floor/recovery belongs to 0407. Assert
+  the response answer, the contribution sequence, and the absence of
+  X1–X7 and unreachable targets: Answered A/B/C/D/E/F/G/H answer H;
+  last-choice Forwarded A/B/C/D/E/F/G/H no answer; last-choice Failed
+  A/B/C/D/E/F/G no answer and no H; middle-choice Failed at B A/B no
+  answer and no C/D/E/F/G/H; non-chosen forwarder subtree
+  A/B/C/D/E/F/G/H answer H and no X3/Z. The existing 50ms sleep is
+  not a readiness barrier; the source has no readiness API in the
+  inspected path; note the flakiness risk.
+- What it proves/doesn't: the seven-choice Answered proves the seven
+  choices and the chosen-slot updates at A–G; the last-choice
+  Failed/Forwarded prove the last-choice classification and the upstream
+  `Forwarded` no-ops; the middle-choice Failed at B proves the
+  `Failed` classification at the second choice, with the response
+  stopping at B (no C/D/E/F/G/H); the non-chosen forwarder subtree at
+  C proves the route choice prunes a viable forwarder subtree (X3/Z
+  absent) while the chosen path is present. They would not prove an
+  eighth-choice or longer chain, the convergence/recovery horizon
+  (0407), pad persistence, the client policy (0417/0419/0422/0424/
+  0426), or `Forwarded` propagation beyond the tested hops; they would
+  not replace 0407's unit tests/convergence or 0420/0421/0423/0425/
+  0427/0428's one-/two-/three-/four-/five-/six-choice scenarios.
+- Labels: Implemented for the per-node `route`/`handle`/`observe_hop`
+  order, the `forward_and_observe` classification, the one-neighbor
+  current tests, and the absence of a seventh-choice,
+  early-middle-choice (B), or non-chosen forwarder-subtree multi-hop
+  test; the one-/two-/three-/four-/five-/six-choice designs are
+  Proposed, not current source tests. Documented intent for the
+  `route`/`observe_hop`/`forward_and_observe` comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal. Proposed for the seven-choice topology,
+  the fixed-source/expected-route control, the seven-engine (or
+  two-engine for the middle-choice Failed at B, or seven-plus-two-engine
+  for the non-chosen forwarder subtree) snapshot/read-after-response
+  pattern, the base scenarios, the middle-choice Failed at B, the
+  non-chosen forwarder subtree, and the assertions (none present in
+  the source repo; the source repo is not modified). Inferred for the
+  f32 tolerance and exact stored last-bit differences, fixed-source
+  reproducibility, the non-chosen non-multiplication/normalization
+  rescaling, the expected-route computation, the middle-choice Failed
+  at B being observed by B while A sees `Forwarded`, the Failed
+  response stopping at B (no C/D/E/F/G/H), the non-chosen forwarder
+  X3/Z being absent while the chosen path is present, and determinism
+  with fixed sources. Unknown for whether to add the test, the exact
+  pads/fixed sources, whether to assert only the first two slots or
+  all 32, whether to add an eighth choice or a longer chain, whether
+  the `Forwarded` scenario should use `NoRoute` or `TooManyHops`,
+  whether the non-chosen forwarder subtree should use a live answerer
+  Z or a dead leaf, and whether the source repo should adopt the
+  pattern. No test/engine/server/client/database was run.
+
+Change since 0428: no source head moved; 0429 documents the
+seventh-choice/early-middle-choice and non-chosen forwarder-subtree
+multi-hop/multi-choice pad/route test named by 0428's next investigation
+as Proposed and does not supersede 0413/0416/0418/0420/0421/0422/
+0423/0424/0425/0426/0427/0428. The source repository is not modified;
+no test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -1171`, exit 1
+by design.
+
+## Next investigation
+
+Named next file/symbol: an eighth-choice or longer chain with an even
+earlier middle-choice classification, a non-chosen forwarder subtree at
+another position, or a client-policy implementation if the source team
+adopts the proposed 0426 harness, using `Engine::route`/`Engine::
+handle`/`Engine::observe_hop` and `socket::forward_and_observe` for
+the chain cases and the test-only `decide`/`Action`/stub transport for
+the policy case. The seventh-choice/early-middle-choice and
+non-chosen forwarder-subtree design is closed as documentation; the
+next mechanism is a longer chain, another pruning position, or an
+adopted client-policy implementation.
+
+SCORE: -1171
