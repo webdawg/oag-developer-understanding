@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0439`.
+2. [findings/](findings/) — mechanism findings `0001` through `0440`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1127,6 +1127,33 @@ integration.
   multi-choice chain, convergence/recovery (0407), pad persistence,
   client policy (0417/0419/0422/0424/0426), or a dead chosen neighbor
   (0415). The 50ms sleep is not a readiness barrier; no source
+  readiness API. Proposed, not present; the source repo is not modified
+  and no test was run.
+- Middle dead non-chosen vs live chosen forwarder test: 0440 extends
+  0439 from the origin to a middle position. A neighbors B (live
+  chosen forwarder to C) and XA (dead); B neighbors C (live chosen
+  forwarder to D) and X2 (dead); C has one neighbor D; D answers
+  "answer-from-d"; XA/X2 are dead addresses, not engines. The test
+  keeps the A/B/C/D Arc clones outside, snapshots the A/B/C
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are B at A, C at B, and
+  D at C, computed with `route` from pre-forward pads and contribution
+  chain values; fixed `RandomSource` or the real source; do not assume
+  the first neighbor is chosen. A appends A (1) and routes B; B
+  appends B (2) and routes C, not X2; C appends C (3) and routes D;
+  D appends D (4) and answers. B's forward to C reads C's response
+  carrying D's answer, classifies C `Answered`, and observes C;
+  C's forward to D reads D's answer, classifies D `Answered`, and
+  observes D. The response is A/B/C/D with D's answer and no X2.
+  A/B/C observe the chosen Answered hops; B's X2 slot is not
+  multiplied (not contacted), though normalization may rescale it;
+  assert chosen/other ~exp(0.1) and mean ~1.0, not X2's absolute
+  pre-send value. The test proves the dead non-chosen avoidance at a
+  middle position, the absence of a Failed observation for X2, and the
+  multi-hop Answered propagation; it does not prove a longer chain,
+  convergence/recovery (0407), pad persistence, client policy
+  (0417/0419/0422/0424/0426), or a dead chosen neighbor (0415/
+  0429–0437). The 50ms sleep is not a readiness barrier; no source
   readiness API. Proposed, not present; the source repo is not modified
   and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
