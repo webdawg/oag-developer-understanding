@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0451`.
+2. [findings/](findings/) — mechanism findings `0001` through `0453`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1460,6 +1460,64 @@ integration.
   positions). The 50ms sleep is not a readiness barrier; no source
   readiness API. Proposed, not present; the source repo is not modified
   and no test was run.
+- Twenty-sixth-choice chain with a middle dead non-chosen at X: 0452 extends
+  0451 from a dead non-chosen at W (the twenty-third choice) in a
+  twenty-fifth-choice chain to a dead non-chosen at X (the twenty-fourth
+  choice) in a twenty-sixth-choice chain. The nominal chain A->B->...->Z->AA
+  has AA as the leaf and X1–X26 non-chosen answerers; X neighbors Y
+  (chosen live forwarder to Z) and X24 (dead non-chosen); X's pad
+  favors Y; X never contacts X24; the chosen path A..AA is active and
+  AA answers. The response is A..AA with AA's answer and no X24; there
+  is no Failed. X24 is a dead address, not an engine. The test keeps
+  the A..AA Arc clones outside, snapshots the A..X pre-forward pads
+  (and optionally AA's pad), sends one request, reads the pads after
+  `send` returns, then aborts. The expected choices are B at A ... AA
+  at Z, computed with `route` from pre-forward pads and contribution
+  chain values; fixed `RandomSource` or the real source; do not assume
+  the first neighbor is chosen. X's computed choice must be Y, not X24.
+  X's X24 slot is not multiplied (not contacted), though normalization
+  may rescale it; X's chosen/other ~exp(0.1); the upstream ~1.0. The
+  response is the full A..AA chain (27 contributions) with AA's answer;
+  X24 absent. The test proves the dead non-chosen avoidance at X in a
+  26-choice chain, the chosen path's completion, the absence of a
+  Failed at any hop, and the X24 non-contact/non-multiplication; it
+  does not prove a dead non-chosen at another position, a middle
+  Failed, a twenty-seventh-choice or longer chain, convergence/recovery
+  (0407), pad persistence, client policy (0417/0419/0422/0424/0426),
+  or a dead chosen neighbor (0415 covers the origin; 0429–0451 cover
+  chosen dead forwarders at later positions). The 50ms sleep is not a
+  readiness barrier; no source readiness API. Proposed, not present;
+  the source repo is not modified and no test was run.
+- Twenty-seventh-choice chain with a middle Failed at Y: 0453 extends
+  0452 from a dead non-chosen at X (the twenty-fourth choice) in a
+  twenty-sixth-choice chain to a middle Failed at Y (the twenty-fifth
+  choice) in a twenty-seventh-choice chain. The nominal chain
+  A->B->...->Z->AA->AB has AB as the leaf and X1–X27 non-chosen
+  answerers; Y (the twenty-fifth choice) neighbors Z (dead chosen
+  forwarder) and X25 (live answerer); Y's pad favors Z, not X25; Y's
+  connect to Z fails, so Y observes Failed on Z, penalizes Z's slot,
+  and writes the local A..Y request back. X observes Y Forwarded
+  (1.0, not Failed); W..A observe Forwarded. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y with answer None;
+  Z/AA/AB are not in the contributions; X25 is not contacted. Z is a
+  dead address, not an engine. The test keeps the A..Y Arc clones
+  outside, snapshots the A..Y pre-forward pads, sends one request,
+  reads the pads after `send` returns, then aborts. The expected
+  choices are B at A ... Y at X, computed with `route` from
+  pre-forward pads and contribution chain values; fixed `RandomSource`
+  or the real source; do not assume the first neighbor is chosen. Y's
+  computed choice must be Z, not X25. Y's X25 slot is not multiplied
+  (not contacted), though normalization may rescale it; Y's
+  chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..Y no
+  answer; Z/AA/AB and X25 absent. The test proves the middle Failed at Y
+  in a 27-choice nominal chain, the live non-chosen X25
+  non-contact/non-penalty, and the upstream Forwarded no-ops; it does
+  not prove a twenty-eighth-choice or longer chain, convergence/recovery
+  (0407), pad persistence, client policy (0417/0419/0422/0424/0426),
+  or a dead non-chosen at Y (0442 covers dead non-chosen at O; a dead
+  non-chosen at Y would be a different case). The 50ms sleep is not a
+  readiness barrier; no source readiness API. Proposed, not present;
+  the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
