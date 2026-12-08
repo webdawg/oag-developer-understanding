@@ -9026,3 +9026,174 @@ classification at another position, or an adopted client-policy
 implementation.
 
 SCORE: -1399
+
+## 2026-12-07 — finding 0442: seventeenth-choice chain with a middle dead non-chosen at O
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0442 adds
+`findings/0442-seventeenth-choice-middle-dead-non-chosen-test.md` and records the
+seventeenth-choice chain with a middle dead non-chosen at O, extending 0441 from sixteen choices/M to
+seventeen choices/O named by 0441's next investigation as the longer-chain/dead-non-chosen branch:
+
+- The topology: a seventeenth-choice chain A->B->C->D->E->F->G->H->I->J->K->L->M->N->O->P->Q->R,
+  with R the leaf and X1–X17 non-chosen answerers. O (the fifteenth choice)
+  neighbors P (the chosen live forwarder to Q) and X15 (dead); O's pad
+  favors P; O never contacts X15. The chosen path
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R is active and R answers
+  "answer-from-r". X1–X14 and X16–X17 are non-chosen live
+  answerers/leaves; X15 is a dead address, not an engine. The pads at
+  A..Q are independent 32-slot pads, first two routing, the rest
+  normalization padding. The test keeps the A..R `Arc<Mutex<Engine>>`
+  clones outside `serve_on`, snapshots the A..Q pre-forward pads, sends
+  one request, reads the pads after `send` returns, then aborts; R's
+  pad can be snapshotted too, but R has no neighbors and answers. X15
+  is only a dead address in O's neighbor list. The expected choices are
+  computed with `route` from the pre-forward pads and the contribution
+  chain values: A's seed is A's own contribution (first in the
+  response), B's is B's own (second), ..., O's is O's own (fifteenth),
+  P's is P's own (sixteenth), and Q's is Q's own (seventeenth). Fixed
+  `RandomSource` values or the real source can be used; the test should
+  not assume the first neighbor is chosen, and the pads/fixed sources
+  should be chosen/verified so the expected choices are B at A, C at B,
+  D at C, E at D, F at E, G at F, H at G, I at H, J at I, K at J,
+  L at K, M at L, N at M, O at N, P at O, Q at P, and R at Q. If
+  `route` says X15 at O, the pad/fixed source is wrong and the case is
+  not a dead non-chosen avoidance.
+- Base seventeenth-choice scenarios (the 0441 sixteenth-choice pattern
+  extended by Q->R): Answered A->...->R with R answering and
+  X1–X17 not chosen; the last-choice Forwarded chain with R having no
+  neighbors/`None` resolver and returning `NoRoute`, so R is in the
+  response and every upstream hop is `Forwarded`; and the last-choice
+  Failed chain with R dead, so Q observes `Failed` on R, penalizes R's
+  slot, writes the local A..Q request back, and the response stops at Q
+  with no R. The base chosen/other ratios are ~exp(0.1) for Answered,
+  ~1.0 for Forwarded, and ~exp(-0.1) at the last choice for Failed
+  with the upstream ~1.0. The base assertions are the response answer,
+  the contribution sequence, and the absence of X1–X17 and unreachable
+  targets. These base scenarios would prove the seventeen choices, the
+  chosen-slot updates at A..Q, and the last-choice classification plus
+  the upstream `Forwarded` no-ops; they do not close the middle dead
+  non-chosen at O.
+- New middle dead non-chosen at O: A chooses B, B chooses C, C chooses
+  D, D chooses E, E chooses F, F chooses G, G chooses H, H chooses I,
+  I chooses J, J chooses K, K chooses L, L chooses M, M chooses N,
+  N chooses O; O chooses P, not X15; P chooses Q, Q chooses R.
+  X1–X14 and X16–X17 are non-chosen live answerers/leaves; X15 is
+  dead and is not contacted. The expected choices are ... N chooses O,
+  and O chooses P. O's computed choice must be P, not X15. O's
+  `forward_and_observe` to P reads P's response, which after P relays
+  Q/R's answer carries `answer == "answer-from-r"`; it classifies P as
+  `Answered`, calls `observe_hop(P, Answered)`, and relays. O's X15
+  slot is not multiplied because X15 was never contacted; normalization
+  may rescale it. P's X16 slot is not multiplied (not chosen); Q's X17
+  slot is not multiplied (not chosen). The chosen/other ratios at A..Q
+  are ~exp(0.1) for their chosen slots; the non-chosen slots are not
+  multiplied, though normalization can rescale them. The response to
+  the client is the original request with eighteen contributions
+  (A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R), `answer ==
+  "answer-from-r"`, and no X15. The observed hops are A->B, B->C,
+  ..., N->O, O->P, P->Q, Q->R, all `Answered`. O observed P `Answered`,
+  so O's P slot gains `exp(HOP_STEP)`; O's X15 slot is not multiplied.
+  The upstream A..N and downstream P/Q chosen slots also gain
+  `exp(HOP_STEP)` as the chosen path is answered. The floor (0.01)
+  should not bind in these one-hop-per-node cases; floor/recovery
+  belongs to 0407. The key contrast with 0441: 0441's dead non-chosen
+  was at M in a sixteen-choice chain. Here it is at O in a
+  seventeenth-choice chain. The response has the full eighteen
+  contributions and R's answer; X15 is absent. The dead non-chosen
+  does not stop the chain, and no node observes `Failed` for it.
+- Assertions: keep the A..R `Arc<Mutex<Engine>>` clones outside
+  `serve_on`. Snapshot the A..Q pre-forward pads; after `send` returns,
+  read A..Q (and R if the test wants to assert R's unchanged pad); then
+  abort. Do not abort before the reads. X15 is a dead address, not an
+  engine; there is no X15 clone. The first two slots at A..Q are
+  routing slots; the rest are normalization padding. Assert the
+  chosen/other ratio and the whole-pad mean at A..Q (each chosen slot
+  vs its non-chosen slot or padding), not the non-chosen slot's
+  absolute pre-send value (normalization can rescale it). Use
+  f32-relative tolerance; the code stores `f32` and 0416's values are
+  f64 derivations. The `Answered` ratios are `exp(0.1)`; the floor
+  (0.01) should not bind; floor/recovery belongs to 0407. Assert the
+  response's contribution sequence is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R, the answer is
+  `"answer-from-r"`, and X15 is absent. If the sequence includes X15
+  or the answer is absent, the pad/fixed source did not choose P at O
+  or R at Q and the case is invalid. If O's chosen/other ratio is not
+  ~`exp(0.1)`, the dead X15 was contacted or the pad logic differs
+  from the inspected source; stop and re-check the source, not the
+  test's arithmetic. The same check applies at the other nodes for
+  their chosen slots. The existing 50ms sleep is not a readiness
+  barrier; the source has no readiness API in the inspected path; note
+  the flakiness risk. The chain is 17 choices deep, so a test timeout
+  should be generous; the current `UPSTREAM_TIMEOUT` is 30s per
+  connection/hop, not an overall request deadline. The source has no
+  overall request deadline in the inspected path; the test should use a
+  client timeout that comfortably exceeds 17 hops. The test would prove
+  O chooses P over dead X15, X15 is not contacted and receives no
+  `Failed` observation, the full A..Q/R chain is answered, the response
+  has eighteen contributions and R's answer, and the chosen/other
+  ratios move on the chosen live hops. It would not prove an
+  eighteenth-choice or longer chain, convergence/recovery (0407), pad
+  persistence, the client policy (0417/0419/0422/0424/0426), or a dead
+  chosen neighbor (0415/0429–0437 cover that). It would not replace
+  0441 or 0439/0440.
+- Labels: Implemented for the per-node `route`/`handle`/`observe_hop`
+  order, the `forward_and_observe` classification and relay
+  (`socket.rs:617-654`), the 0439/0440/0441 dead non-chosen cases, the
+  0415 single-dead-neighbor test (`socket.rs:798-837`), and the absence
+  of a long-chain dead non-chosen vs live chosen forwarder test; the
+  0420–0437 chain/cycle designs are Proposed, not current source
+  tests. Documented intent for the `route`/`observe_hop`/
+  `forward_and_observe` comments about weighted preference, the
+  floor/exploration guarantee, and the carrier being the only learning
+  signal. Proposed for the seventeenth-choice topology, the
+  fixed-source/expected-route control, the eighteen-engine
+  snapshot/read-after-response pattern, the middle dead non-chosen at
+  O, and the assertions (none present in the source repo; the source
+  repo is not modified). Inferred for the f32 tolerance and exact stored
+  last-bit differences, fixed-source reproducibility, the non-chosen
+  X15 slot not being multiplied (normalization may rescale it), the
+  expected-route computation, A..Q choosing the chosen path and O
+  choosing P over X15, A..R observing the chosen `Answered` hops, the
+  response being eighteen contributions with R's answer and X15 absent,
+  and determinism with fixed sources. Unknown for whether to add the
+  test, the exact pads/fixed sources, whether to assert only the first
+  two slots or all 32, whether to use a dead non-chosen at O only or at
+  multiple positions in the long chain, and whether the source repo
+  should adopt the pattern. No test/engine/server/client/database was
+  run.
+
+Change since 0441: no source head moved; 0442 documents the
+seventeenth-choice chain with a middle dead non-chosen at O, extending
+0441 from sixteen choices/M to seventeen choices/O. 0441's next
+investigation named a longer chain, another classification at another
+position, or an adopted client-policy implementation; this takes the
+longer-chain/dead-non-chosen branch. It does not supersede
+0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/0427/0428/0429/
+0430/0431/0432/0433/0434/0435/0436/0437/0438/0439/0440/0441. The
+source repository is not modified; no test/engine/server/client/
+database was run. The `goal-check.sh` run after this journal entry was
+`SCORE: -1418`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: an eighteenth-choice or longer chain with
+pruning at another position, a middle-choice classification at another
+position, a dead non-chosen neighbor at another position, or a
+client-policy implementation if the source team adopts the proposed
+0426 harness, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe` for the chain/
+classification cases and the test-only `decide`/`Action`/stub transport
+for the policy case. The seventeenth-choice dead non-chosen design is
+closed as documentation; the next mechanism is a longer chain, another
+classification at another position, or an adopted client-policy
+implementation.
+
+SCORE: -1418
