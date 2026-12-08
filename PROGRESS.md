@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0431` exist. The latest findings close the
+Findings `0001`–`0432` exist. The latest findings close the
 client-policy branch: 0426 documents a proposed standalone test-only
 harness for the 0424 `decide`/`Action` design (pure policy tests, stub
 typed transport, action loop, old `send_with` compatibility, and base
@@ -60,6 +60,15 @@ forwarder-subtree multi-hop/multi-choice pad/route test: the 0430
 eight-choice pattern extended by I->J, with pruning at C (X3 a
 forwarder to Z3, answerer) and D (X4 a forwarder to Z4, answerer);
 the chosen path A/B/C/D/E/F/G/H/I/J is present and X3/Z3/X4/Z4
+absent; the expected choices are computed with `route` from
+pre-forward pads and the contribution chain values, and the test keeps
+the relevant Arc clones outside and reads the pads after `send` returns.
+Proposed, not present; no source change and no test run.
+0432 then documents the tenth-choice/later-position non-chosen
+forwarder-subtree multi-hop/multi-choice pad/route test: the 0431
+nine-choice pattern extended by J->K, with pruning at E (X5 a
+forwarder to Z5, answerer) and F (X6 a forwarder to Z6, answerer);
+the chosen path A/B/C/D/E/F/G/H/I/J/K is present and X5/Z5/X6/Z6
 absent; the expected choices are computed with `route` from
 pre-forward pads and the contribution chain values, and the test keeps
 the relevant Arc clones outside and reads the pads after `send` returns.
