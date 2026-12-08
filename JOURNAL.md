@@ -8201,3 +8201,214 @@ documentation; the next mechanism is a longer chain, another pruning
 position, or an adopted client-policy implementation.
 
 SCORE: -1304
+
+## 2026-12-07 — finding 0437: fifteenth-choice / late middle-choice Failed and pruning test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0437 adds
+`findings/0437-fifteenth-choice-late-failed-and-pruning-test.md` and records
+the fifteenth-choice/late middle-choice `Failed` at N and N/O pruning test
+named by 0436's next investigation:
+
+- The fifteenth-choice topology: A chooses B/X1, B C/X2, C D/X3,
+  D E/X4, E F/X5, F G/X6, G H/X7, H I/X8, I J/X9, J K/X10,
+  K L/X11, L M/X12, M N/X13, N O/X14, and O P/X15, with P the leaf
+  and X1–X15 non-chosen answerers. There are fifteen choice points
+  A–O. The pads at A–O are independent 32-slot pads; the first two
+  slots are routing and the rest normalization padding. The test keeps
+  the relevant `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots
+  the pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's
+  seed is A's own contribution (first in the response), B's second,
+  C's third, D's fourth, E's fifth, F's sixth, G's seventh, H's
+  eighth, I's ninth, J's tenth, K's eleventh, L's twelfth, M's
+  thirteenth, N's fourteenth, and O's fifteenth. Fixed `RandomSource`
+  values or the real source can be used; the test should not assume
+  the first neighbor is chosen, and the pads/fixed sources should be
+  chosen/verified so the expected choices are B at A, C at B, D at C,
+  E at D, F at E, G at F, H at G, I at H, J at I, K at J, L at K,
+  M at L, N at M, O at N, and P at O. In the middle-choice Failed at N,
+  N's computed choice must be O, not X14. In the pruning case, N's
+  computed choice must be O, not X14, and O's computed choice must be
+  P, not X15. If `route` says X14 or X15, the pad/fixed source is
+  wrong and the case would not test the classification or the pruning.
+- Base fifteenth-choice scenarios (the 0436 pattern extended by O->P):
+  Answered — A->...->P; P answers; X1–X15 answer but are not chosen;
+  response A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P with answer P; A–O chosen
+  slots gain exp(0.1); X1–X15 not contacted; chosen/other ratios
+  ~exp(0.1), means ~1.0. Forwarded at the last choice — P has no
+  neighbors/`None` resolver and returns `NoRoute`; O observes P
+  `Forwarded` (1.0), relays to N; N/O/M/L/K/J/I/H/G/F/E/D/C/B/A observe
+  `Forwarded`; response A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P with no answer
+  (P's contribution is present because P refused); X1–X15 not
+  contacted; all chosen/other ratios ~1.0. Failed at the last choice —
+  P is dead; O's connect to P fails, so O observes `Failed` on P and
+  applies exp(-0.1) to P's slot; O writes the local
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O request back unanswered; N observes O
+  `Forwarded` (1.0, not `Failed`); M/L/K/J/I/H/G/F/E/D/C/B/A observe
+  `Forwarded`; response A/B/C/D/E/F/G/H/I/J/K/L/M/N/O with no answer;
+  P is not in the contributions; X1–X15 not contacted; O's ratio
+  ~exp(-0.1), N/M/L/K/J/I/H/G/F/E/D/C/B/A ~1.0. The asymmetry: the
+  last choice observes the failed connect, the upstream nodes see
+  `Forwarded`, and the Failed response stops at O, unlike Forwarded
+  where the refuser P is present.
+- New middle-choice Failed at N: N's chosen O is a dead forwarder
+  (bind-then-drop); O's intended P is not started, and P is not
+  reached. The expected choices are ... M chooses N, and N chooses O;
+  N's computed choice must be O, not X14. N's connect to O fails, so
+  N observes `Failed` on O and applies exp(-0.1) to O's slot; N writes
+  the local A/B/C/D/E/F/G/H/I/J/K/L/M/N request back unanswered. M
+  observes N `Forwarded` (1.0, not `Failed`); L/K/J/I/H/G/F/E/D/C/B/A
+  observe `Forwarded` (1.0). The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N with `answer: None`; O/P are not in the
+  contributions because N's connect to O failed. X1–X13 are not
+  contacted; X14 is not contacted; X15 is not contacted because O/P
+  are not reached. N's chosen/other ratio is ~exp(-0.1);
+  M/L/K/J/I/H/G/F/E/D/C/B/A's are ~1.0. The failure is observed by N,
+  the twelfth choice, while M/L/K/J/I/H/G/F/E/D/C/B/A only see
+  `Forwarded`; the Failed response stops at N, before O. This is the
+  fifteenth-choice counterpart of 0436's late middle-choice Failed at
+  N, 0435's Failed at K, 0434's Failed at I, 0429's Failed at B, 0428's
+  Failed at C, and 0415's unreachable-next-hop test; it would prove the
+  `Failed` classification at a late non-final choice, the chosen-slot
+  penalty at N, the upstream `Forwarded` no-ops, the contribution
+  sequence stopping at N, and the non-chosen non-contact/
+  non-multiplication. It would not prove a sixteenth-choice or longer
+  chain, the convergence/recovery horizon (0407), pad persistence, the
+  client policy (0417/0419/0422/0424/0426), or `Forwarded` propagation
+  beyond the tested hops.
+- New N/O pruning — non-chosen forwarder subtrees: N's chosen O is
+  the live path; N's non-chosen X14 is a forwarder to Z14 (Z14
+  answers); O's chosen P is the live path; O's non-chosen X15 is a
+  forwarder to Z15 (Z15 answers); X1–X13 are non-chosen
+  answerers/leaves as applicable. N's computed choice must be O, not
+  X14; O's computed choice must be P, not X15. The chosen path
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P is active; P answers. X14/Z14 and
+  X15/Z15 are viable alternatives but are not chosen; they must not
+  appear in the contributions or be contacted. N's chosen/other ratio
+  is ~exp(0.1) after O is `Answered`; O's is ~exp(0.1) after P is
+  `Answered`; the upstream A/B/C/D/E/F/G/H/I/J/K/L/M/P chosen/other
+  ratios are ~exp(0.1) as the chosen path is answered. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P with answer P; X14/Z14 and X15/Z15
+  are absent. This proves the route choice prunes viable forwarder
+  subtrees at N and O: N chose O over X14, O chose P over X15, the
+  chosen path reached P, and X14/Z14/X15/Z15 were never contacted. It
+  would not prove a sixteenth-choice or longer chain, the
+  convergence/recovery horizon (0407), pad persistence, the client
+  policy (0417/0419/0422/0424/0426), or `Forwarded` propagation beyond
+  the tested hops.
+- Assertions: for the middle-choice Failed at N, keep the A–N
+  `Arc<Mutex<Engine>>` clones outside `serve_on` (O is dead, so there
+  is no O engine); snapshot the fourteen pre-forward pads A–N; after
+  `send` returns, read all fourteen; then abort. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N with no answer; O/P are absent;
+  X1–X15 are absent. N's ratio ~exp(-0.1); M/L/K/J/I/H/G/F/E/D/C/B/A
+  ~1.0. For the N/O pruning, keep the chosen-path engines A–P outside
+  `serve_on`; X14/Z14 and X15/Z15 are served but not contacted. If
+  their pads are asserted, keep their clones outside too, but the core
+  assertion is the absence of X14/Z14 and X15/Z15 from the contributions
+  and the presence of the chosen path. Snapshot the chosen-path
+  pre-forward pads A–P; after `send` returns, read them; then abort.
+  The response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P with answer P; no
+  X14/Z14/X15/Z15; N/O chosen/other ~exp(0.1); upstream
+  A/B/C/D/E/F/G/H/I/J/K/L/M/P ~exp(0.1). The test must assert the
+  expected choice at N is O, not X14, and at O is P, not X15. For the
+  base fifteenth-choice cases, keep A–O clones outside for the
+  Answered/Failed-last-choice cases and snapshot A–O; for the
+  last-choice Forwarded, P is alive and its pad can be snapshotted
+  too, but P's chosen slot is the `Forwarded` no-op; the key assertions
+  are A–O. Each pad is 32 slots; the first two are routing and the rest
+  padding; assert the chosen/other ratio and the whole-pad mean at
+  each choosing node, not the non-chosen slot's absolute pre-send
+  value (normalization can rescale it). Use f32-relative tolerance
+  (0416's values are f64 derivations and the code stores f32). The
+  `Answered`/`Failed` ratios are exp(0.1)/exp(-0.1); the `Forwarded`
+  case is ~1.0 on an already normalized/floored pad; the floor (0.01)
+  should not bind in these one-hop-per-node cases, and floor/recovery
+  belongs to 0407. Assert the response answer, the contribution
+  sequence, and the absence of X1–X15 and unreachable targets:
+  Answered A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P answer P; last-choice
+  Forwarded A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P no answer; last-choice
+  Failed A/B/C/D/E/F/G/H/I/J/K/L/M/N/O no answer and no P;
+  middle-choice Failed at N A/B/C/D/E/F/G/H/I/J/K/L/M/N no answer and
+  no O/P; N/O pruning A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P answer P and no
+  X14/Z14/X15/Z15. The existing 50ms sleep is not a readiness barrier;
+  the source has no readiness API in the inspected path; note the
+  flakiness risk.
+- What it proves/doesn't: the fifteenth-choice Answered proves the
+  fifteen choices and the chosen-slot updates at A–O; the last-choice
+  Failed/Forwarded prove the last-choice classification and the upstream
+  `Forwarded` no-ops; the middle-choice Failed at N proves the
+  `Failed` classification at the twelfth choice, with the response
+  stopping at N (before O); the N/O pruning case proves the route
+  choice prunes viable forwarder subtrees at N and O (X14/Z14 and
+  X15/Z15 absent) while the chosen path is present. They would not
+  prove a sixteenth-choice or longer chain, the convergence/recovery
+  horizon (0407), pad persistence, the client policy (0417/0419/
+  0422/0424/0426), or `Forwarded` propagation beyond the tested
+  hops; they would not replace 0407's unit tests/convergence or 0420/
+  0421/0423/0425/0427/0428/0429/0430/0431/0432/0433/0434/0435/0436's one-/two-/
+  three-/four-/five-/six-/seven-/eight-/nine-/ten-/eleven-/twelve-/
+  thirteen-/fourteen-choice scenarios.
+- Labels: Implemented for the per-node `route`/`handle`/`observe_hop`
+  order, the `forward_and_observe` classification, the one-neighbor
+  current tests, and the absence of a fifteenth-choice, late
+  middle-choice (N) `Failed`, or N/O non-chosen forwarder-subtree
+  multi-hop test; the one-/two-/three-/four-/five-/six-/seven-/
+  eight-/nine-/ten-/eleven-/twelve-/thirteen-/fourteen-choice designs
+  are Proposed, not current source tests. Documented intent for the
+  `route`/`observe_hop`/`forward_and_observe` comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal. Proposed for the fifteenth-choice
+  topology, the fixed-source/expected-route control, the
+  fifteenth-engine (or twelve-engine for the middle-choice Failed at
+  N, or fifteenth-plus-four-engine for the N/O pruning)
+  snapshot/read-after-response pattern, the base scenarios, the
+  middle-choice Failed at N, the N/O pruning case, and the assertions
+  (none present in the source repo; the source repo is not modified).
+  Inferred for the f32 tolerance and exact stored last-bit differences,
+  fixed-source reproducibility, the non-chosen
+  non-multiplication/normalization rescaling, the expected-route
+  computation, N choosing O over X14 and O choosing P over X15, the
+  middle-choice failure being observed by N while M sees `Forwarded`,
+  the Failed response stopping at N (before O) while the N/O pruning
+  response includes the chosen path through P and excludes
+  X14/Z14/X15/Z15, and determinism with fixed sources. Unknown for
+  whether to add the test, the exact pads/fixed sources, whether to
+  assert only the first two slots or all 32, whether to add a
+  sixteenth choice or a longer chain, whether the `Forwarded`
+  scenario should use `NoRoute` or `TooManyHops`, whether the pruning
+  subtrees should use live answerers Z14/Z15 or dead leaves, and
+  whether the source repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0436: no source head moved; 0437 documents the
+fifteenth-choice/late middle-choice `Failed` at N and N/O pruning multi-hop/multi-choice
+pad/route test named by 0436's next investigation as Proposed and does
+not supersede 0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/
+0427/0428/0429/0430/0431/0432/0433/0434/0435/0436. The source repository
+is not modified; no test/engine/server/client/database was run. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1323`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a sixteenth-choice or longer chain with pruning
+at another position, a middle-choice classification at another position,
+or a client-policy implementation if the source team adopts the proposed
+0426 harness, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe` for the chain cases and
+the test-only `decide`/`Action`/stub transport for the policy case. The
+fifteenth-choice/late middle-choice and N/O pruning design is closed as
+documentation; the next mechanism is a longer chain, another pruning
+position, or an adopted client-policy implementation.
+
+SCORE: -1323
