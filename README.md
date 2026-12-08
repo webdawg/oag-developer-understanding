@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0444`.
+2. [findings/](findings/) — mechanism findings `0001` through `0445`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1265,6 +1265,34 @@ integration.
   non-chosen at Q would be a different case). The 50ms sleep is not a
   readiness barrier; no source readiness API. Proposed, not present;
   the source repo is not modified and no test was run.
+- Twentieth-choice chain with a middle Failed at S: 0445 extends
+  0444 from nineteen choices/Q middle Failed to twenty choices/S
+  middle Failed. The nominal chain A->B->...->T->U has U as the leaf
+  and X1–X20 non-chosen answerers; S (the nineteenth choice) neighbors
+  T (dead chosen forwarder) and X19 (live answerer); S's pad favors T,
+  not X19; S's connect to T fails, so S observes Failed on T,
+  penalizes T's slot, and writes the local A..S request back. R
+  observes S Forwarded (1.0, not Failed); Q..A observe Forwarded. The
+  response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S with answer None;
+  T/U are not in the contributions; X19 is not contacted. T is a dead
+  address, not an engine. The test keeps the A..S Arc clones outside,
+  snapshots the A..S pre-forward pads, sends one request, reads the
+  pads after `send` returns, then aborts. The expected choices are B
+  at A ... S at R, computed with `route` from pre-forward pads and
+  contribution chain values; fixed `RandomSource` or the real source;
+  do not assume the first neighbor is chosen. S's computed choice must
+  be T, not X19. S's X19 slot is not multiplied (not contacted),
+  though normalization may rescale it; S's chosen/other ~exp(-0.1);
+  the upstream ~1.0. The response is A..S no answer; T/U and X19
+  absent. The test proves the middle Failed at S in a 20-choice nominal
+  chain, the live non-chosen X19 non-contact/non-penalty, and the
+  upstream Forwarded no-ops; it does not prove a twenty-first-choice or
+  longer chain, convergence/recovery (0407), pad persistence, client
+  policy (0417/0419/0422/0424/0426), or a dead non-chosen at S (0442
+  covers dead non-chosen at O; a dead non-chosen at S would be a
+  different case). The 50ms sleep is not a readiness barrier; no source
+  readiness API. Proposed, not present; the source repo is not modified
+  and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
