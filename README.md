@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0487`.
+2. [findings/](findings/) — mechanism findings `0001` through `0488`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -2060,6 +2060,17 @@ integration.
   propagates back. X48 is never contacted and leaves no Failed
   observation. The response is
   A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ with the leaf answer; AV..A observe Forwarded (1.0, not Failed); no Failed occurs at any hop. The test keeps the A..BI Arc clones outside, plus the BJ engine, snapshots the A..BI pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. X48 is a dead address, not an engine; there is no X48 clone. The expected choices are B at A ... BI at BB, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AV's computed choice must be AW, not X48. The X48 slot is not multiplied (X48 is not contacted), though normalization may rescale it; AV's chosen/other ~exp(0.1); the upstream ~1.0. The response is A..BJ with the leaf answer; X48 absent. The test proves the dead non-chosen at AV in a 61-choice nominal chain, the live chosen path unaffected, no Failed, the full A..BJ sequence, and the upstream Forwarded no-ops; it does not prove a middle Failed at AV (a 48th-position chosen Failure would be a different case), convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead chosen node at AV. The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
+- Sixty-second-choice chain with a middle Failed at AV: 0488 extends
+  0487 from a dead non-chosen at AV (the forty-eighth choice) in a
+  sixty-first-choice chain to a middle Failed at AV (the forty-eighth
+  choice) in a sixty-second-choice chain. The nominal chain
+  A->B->...->BJ->BK has BK as the leaf and X1–X62 non-chosen answerers;
+  AV (the forty-eighth choice) has AW (chosen dead) and X48 (live
+  non-chosen); AV's pad favors AW, not X48; AV's connect to AW
+  fails, so AV observes Failed on AW, penalizes AW's slot, and writes
+  the local A..AV request back. AU observes AV Forwarded (1.0, not
+  Failed); AT..A observe Forwarded. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV with answer None; AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK are not in the contributions; X48 is not contacted. AW is a dead address, not an engine; AX..BK are nominal/unstarted because AW is dead. The test keeps the A..AV Arc clones outside, snapshots the A..AV pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. The expected choices are B at A ... AV at AU, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AV's computed choice must be AW, not X48. The X48 slot is not multiplied (X48 is not contacted), though normalization may rescale it; AV's chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..AV no answer; AW/AX/.../BK and X48 absent. The test proves the middle Failed at AV in a 62-choice nominal chain, the chosen-slot penalty, the live non-chosen X48 non-contact/non-penalty, and the upstream Forwarded no-ops; it does not prove a sixty-third-choice or longer chain, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead non-chosen at AV (0487 covers the dead non-chosen at AV in a sixty-first-choice chain; a dead non-chosen at AV in a sixty-second-choice chain would be a different case). The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
