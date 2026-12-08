@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0427`.
+2. [findings/](findings/) — mechanism findings `0001` through `0428`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -834,6 +834,29 @@ integration.
   the pre-forward pads, reads after `send` returns, then aborts; assert
   the chosen/other ratio and whole-pad mean, not the non-chosen
   slot's absolute pre-send value (normalization may rescale it);
+  f32-relative tolerance; the 50ms sleep is not a readiness barrier;
+  0407 covers floor/recovery. Proposed, not present; the source repo
+  is not modified and no test was run.
+- Six-choice / middle-choice multi-hop pad/route test: 0428 extends
+  0427's five-choice pattern by F->G and adds a middle-choice
+  classification at a different position. A chooses B/X1, B C/X2,
+  C D/X3, D E/X4, E F/X5, and F G/X6, with G the leaf and X1–X6
+  non-chosen answerers. The base scenarios (Answered, Forwarded at the
+  last choice, Failed at the last choice) extend 0427 by one choice.
+  The new cases are a middle-choice Failed at C: C's chosen D is a
+  dead forwarder, so C observes `Failed` on D and the response stops
+  at C (A/B/C, no answer, no D/E/F/G), while B/A see `Forwarded`; and
+  a middle-choice Forwarded at E: E chooses F, a live leaf with no
+  neighbors/`None` resolver, so E observes `Forwarded` and the
+  response is A/B/C/D/E/F with no answer and no G/X6 (F is present,
+  G absent). Expected choices are computed with `route` from
+  pre-forward pads and contribution chain values (A first, B second,
+  C third, D fourth, E fifth, F sixth); fixed `RandomSource` or the
+  real source; do not assume the first neighbor is chosen. The test
+  keeps the relevant Arc clones outside, snapshots the pre-forward
+  pads, reads after `send` returns, then aborts; assert the
+  chosen/other ratio and whole-pad mean, not the non-chosen slot's
+  absolute pre-send value (normalization may rescale it);
   f32-relative tolerance; the 50ms sleep is not a readiness barrier;
   0407 covers floor/recovery. Proposed, not present; the source repo
   is not modified and no test was run.

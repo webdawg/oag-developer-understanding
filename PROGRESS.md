@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0427` exist. The latest findings close the
+Findings `0001`–`0428` exist. The latest findings close the
 client-policy branch: 0426 documents a proposed standalone test-only
 harness for the 0424 `decide`/`Action` design (pure policy tests, stub
 typed transport, action loop, old `send_with` compatibility, and base
@@ -25,6 +25,15 @@ five-choice/middle-choice multi-hop/multi-choice pad/route test: the
 0425 four-choice pattern extended by E->F, with the new middle-choice
 Failed case at D (E a dead forwarder) and the companion middle-choice
 Forwarded case (E a live leaf refusing); the expected choices are
+computed with `route` from pre-forward pads and the contribution chain
+values, and the test keeps the relevant Arc clones outside and reads
+the pads after `send` returns. Proposed, not present; no source change
+and no test run. 0428 then documents the six-choice/middle-choice
+multi-hop/multi-choice pad/route test: the 0427 five-choice pattern
+extended by F->G, with a middle-choice Failed at C (D a dead
+forwarder; the response stops at C, no D/E/F/G) and a middle-choice
+Forwarded at E (F a live leaf refusing; the response is
+A/B/C/D/E/F with F present and G absent); the expected choices are
 computed with `route` from pre-forward pads and the contribution chain
 values, and the test keeps the relevant Arc clones outside and reads
 the pads after `send` returns. Proposed, not present; no source change
