@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0462`.
+2. [findings/](findings/) — mechanism findings `0001` through `0463`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1786,6 +1786,16 @@ integration.
   non-chosen at AH would be a different case). The 50ms sleep is not a
   readiness barrier; no source readiness API. Proposed, not present;
   the source repo is not modified and no test was run.
+- Thirty-seventh-choice chain with a dead non-chosen at AI: 0463 extends
+  0462 from a middle Failed at AH (the thirty-fourth choice) in a
+  thirty-sixth-choice chain to a dead non-chosen at AI (the
+  thirty-fifth choice) in a thirty-seventh-choice chain. The nominal
+  chain A->B->...->AK->AL has AL as the leaf and X1–X37 non-chosen
+  answerers; AI (the thirty-fifth choice) has AJ (chosen live) and X35
+  (dead non-chosen); AI's pad favors AJ, not X35; AI's connect to AJ
+  succeeds, so AI relays the chosen path to AL and the answer
+  propagates back. X35 is never contacted and leaves no Failed
+  observation. The response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL with the leaf answer; AI..A observe Forwarded (1.0, not Failed); no Failed occurs at any hop. The test keeps the A..AK Arc clones outside, plus the AL engine, snapshots the A..AK pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. X35 is a dead address, not an engine; there is no X35 clone. The expected choices are B at A ... AK at AJ, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AI's computed choice must be AJ, not X35. The X35 slot is not multiplied (X35 is not contacted), though normalization may rescale it; AI's chosen/other ~exp(0.1); the upstream ~1.0. The response is A..AL with the leaf answer; X35 absent. The test proves the dead non-chosen at AI in a 37-choice nominal chain, the live chosen path unaffected, no Failed, the full A..AL sequence, and the upstream Forwarded no-ops; it does not prove a middle Failed at AI (0462's chosen Failure is at AH, the thirty-fourth choice), convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead chosen node at AI (a 35th-position chosen Failure would be a different case). The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
