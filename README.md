@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0508`.
+2. [findings/](findings/) — mechanism findings `0001` through `0509`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -2485,6 +2485,49 @@ integration.
   eighty-second-choice chain would be a different case). The 50ms sleep is
   not a readiness barrier; no source readiness API. Proposed, not present;
   the source repo is not modified and no test was run.
+- Eighty-third-choice chain with a dead non-chosen at BI: 0509 extends
+  0508 from a middle `Failed` at BG (the fifty-ninth choice) in an
+  eighty-second-choice chain to a dead non-chosen at BI (the sixty-first
+  choice) in an eighty-third-choice chain. The nominal chain
+  A->B->...->BV->BW->BX->BY->BZ->CA->CB->CC->CD->CE->CF has CF as the leaf and X1–X83 non-chosen
+  slots; AX (the fiftieth choice) chooses AY (live), AY (the fifty-first
+  choice) chooses AZ (live), AZ (the fifty-second choice) chooses BA
+  (live), BA (the fifty-third choice) chooses BB (live), BB (the
+  fifty-fourth choice) chooses BC (live), BC (the fifty-fifth choice)
+  chooses BD (live), BD (the fifty-sixth choice) chooses BE (live),
+  BE (the fifty-seventh choice) chooses BF (live), BF (the
+  fifty-eighth choice) chooses BG (live), BG (the fifty-ninth choice)
+  chooses BH (live), BH (the sixtieth choice) chooses BI (live), and
+  BI (the sixty-first choice) has BJ (chosen live) and X61 (dead
+  non-chosen); BI's pad favors BJ, not X61; BI's connect to BJ
+  succeeds, so BI relays to CF and the answer propagates back. X61 is
+  never contacted and leaves no `Failed` observation. BI..A observe
+  `Forwarded` (1.0, not `Failed`); no `Failed` occurs at any hop. The
+  response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF
+  with the leaf answer; X61 is absent. The test keeps the A..CF Arc clones
+  outside `serve_on`, snapshots the A..CE pre-forward pads, sends one
+  request, reads the pads after `send` returns, then aborts. X61 is a dead
+  address, not an engine; there is no X61 clone. BJ..CF are live
+  forwarders/leaf; X61 is never contacted. If the test wants to assert
+  non-contact, the response absence and the absence of an X61 clone are the
+  checks; there is no X61 observation to read. The expected choices are
+  B at A ... CF at CE, computed with `route` from pre-forward pads and
+  contribution chain values; fixed `RandomSource` or the real source; do not
+  assume the first neighbor is chosen. BI's computed choice must be BJ, not
+  X61. If `route` says X61 at BI, the pad/fixed source is wrong. The X61
+  slot is not multiplied (X61 is not contacted), though normalization may
+  rescale it; BI's chosen/other ~exp(0.1); the upstream ~1.0. The response
+  is A..CF with the leaf answer; X61 absent. The test proves the dead
+  non-chosen at BI in an 83-choice nominal chain, the live chosen path
+  unaffected, no `Failed` observation, and the full A..CF contribution
+  sequence; it does not prove a middle `Failed` at BI (a 61st-position
+  chosen Failure would be a different case), convergence/recovery (0407),
+  pad persistence, client policy (0417/0419/0422/0424/0426), or a dead
+  chosen node at BI (a 61st-position chosen Failure would be a different
+  case). The 50ms sleep is not a readiness barrier; no source readiness API.
+  Proposed, not present; the source repo is not modified and no test was
+  run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
