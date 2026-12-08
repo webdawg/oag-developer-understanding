@@ -6244,3 +6244,148 @@ design is closed as documentation; the next mechanism is the
 client-policy implementation/test run or a longer chain.
 
 SCORE: -1115
+
+## 2026-12-07 — finding 0426: concrete client-policy test harness and scoped no-policy search
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0426 adds
+`findings/0426-client-policy-test-harness-and-no-policy-search.md` and
+records the concrete client-policy harness and scoped no-policy search
+named by 0425's next investigation:
+
+- Scoped search (source inspection, not a test): base
+  `git grep -n -i -E 'retry|backoff|fallback|max_attempts|attempts|decide'
+  -- crates/oag-api/src/transfer.rs crates/oag-cli/src/commands.rs`
+  returns only `transfer.rs:516`, the `relay_fetch` comment "the caller
+  decides what error that becomes" (a server-side relay/Error-choice
+  seam, not a client retry/fallback policy). Base CLI
+  `git grep -n -i -E 'retry|backoff|fallback' -- crates/oag-cli/src`
+  returns only `config.rs:71`, an unrelated semantic-search "runtime
+  fallback" comment. `peer_fetch` call sites are `commands.rs:91` and
+  `main.rs:722`; no retry/fallback loop. Imagination
+  `git grep -n -i -E 'retry|backoff|fallback|decide|policycontext|action'
+  -- crates/oag-imagination/src crates/oag-imagination/examples` returns
+  only comments: `engine.rs:237-249` (pad floor/recovery "per decision")
+  and `source.rs:73,96` (hardware label/device fallback; not a client
+  policy). No `decide`/`Action`/`PolicyContext`/retry loop. The
+  `send`/`send_with` call sites (`integration.rs:62,125`;
+  `socket.rs:705,786,826,963,984,1022,1077,1101,1132`) are tests/gather
+  calls. Within `socket.rs`, the production engine-message wrappers are
+  `send`/`send_with` (`:106-123`), which return the request without
+  inspecting `answer`; other carriers/transports exist (0401/0408), but
+  none adds a client policy in the inspected paths. This is scoped to
+  the base transfer/CLI and imagination engine/example paths, not every
+  external caller.
+- Proposed concrete harness (test-only, not a source change):
+  `policy.rs` (pure `Action`/`PolicyContext`/`decide`, no I/O/clock/
+  globals); `stub_transport.rs` (queued `Outcome`/`TransportError`
+  sequence, records origins/addresses, no network); `policy_loop.rs`
+  (test-only loop consuming `decide`, calling the next origin for
+  `RetryOrigin`/`Fallback`, stopping on `Report`/`Abort`/`Escalate`, and
+  tracking whether the success side effect would run);
+  `unit_matrix.rs` (table-driven pure `decide` tests; the 0424 matrix
+  plus zero/one/many origins, max_attempts 0/1/many, deadline exceeded,
+  allow_fallback false, each refusal reason, answered/transport split,
+  same-origin vs next-origin); `stub_integration.rs` (action sequence,
+  fallback to a different origin, no success side effect on refusal or
+  transport error, stop at max attempts/deadline, refusal vs transport
+  distinction); `compat.rs` (old `send_with` still returns
+  `Ok(Request)` with `answer: None` for an unanswered response; typed
+  path additive); and `base_contrast.rs` (`peer_fetch` with a fresh
+  `--out` and a failing/missing server asserts `--out` is not created
+  and no success print; a success case asserts `--out` is written after
+  `fetch_and_verify` succeeds; a pre-existing `--out` would remain, and
+  the direct `std::fs::write` is not atomic, so the test asserts the
+  current write-only-after-success boundary, not atomic replacement).
+  The harness can be a separate test-only crate/module; the source repos
+  are read-only. The run plan is the project's test runner in the
+  test-only crate/module; the pure tests are deterministic, the stub
+  tests avoid the network, and the base contrast test would use the real
+  base client/CLI or a transport double. None of this is run.
+- Compact matrix: pure `decide` for `Answered`, `NoRoute` with/without
+  another origin, `TooManyHops` same/different path,
+  `ForwardFailed` Connect vs Write/Read/NotARequest with/without
+  another origin, `Relayed` inner reason, `Timeout` with/without a
+  retry budget, `Internal`, and `Err(TransportError)` with retries
+  remaining/exhausted; stub-loop tests for fallback, transport retry,
+  stop at the limit, `Answered` exactly-once success side effect, and
+  refusal-vs-transport; compatibility old `send_with`; base contrast
+  failing/successful `peer_fetch`. If `decide` takes only `Outcome`, the
+  loop maps `Err(TransportError)` to a transport action before calling
+  it; the transport rows use the loop/result boundary, not the pure
+  `Outcome` function. The matrix is a proposal; it does not assert that
+  any test exists or passes. The 0414/0415/0417 tests currently assert
+  `answer: None`/contributions; a typed client/policy would add reason
+  assertions. The 0420/0421/0423/0425 pad/route tests are server/pad
+  tests and do not exercise this policy.
+- Durable/rejected: the engine client returns `Ok(Request)` with
+  `answer: None` and no reason; no retry/fallback policy; the
+  `DreamLog` is answered-only; a transport error is `Err` while a
+  server-side forward failure is `Ok` + `None` because the server writes
+  the local request back. The base `peer_fetch` writes `--out` only after
+  `fetch_and_verify` succeeds; a failure does not create/overwrite
+  `--out` and does not print success (the direct write can be partial;
+  a pre-existing `--out` remains). The harness would not change source
+  behavior; pure tests are deterministic and stub tests do not prove the
+  real wire/envelope; a separate wire-level integration test would be
+  needed. If a policy is adopted, the success side effect should be
+  after `Answered`; refusals/transport errors should not
+  write/commit/record; fallback should use a different origin; transport
+  errors may retry with backoff/max attempts; a refusal should not be
+  silently retried on the same path.
+- Labels: Implemented for the scoped search results (no retry/fallback/
+  decision loop in the relevant base transfer/CLI or imagination
+  engine/example paths; only unrelated comments) and the current
+  answer/`send_with`/`forward_and_observe`/`handle` behavior, internal
+  `HandleOutcome`/carrier classifications, base `peer_fetch`
+  write-only-after-success/direct `std::fs::write`/no retry/fallback,
+  base `TransferError`/status/`fetch_and_verify`/non-success `Internal`
+  behavior, answered-only `DreamLog`, and the absence of an engine client
+  policy or typed outcome in the inspected source; Documented intent for
+  the base spec/client-writes-after-checks, the `relay_fetch` "caller
+  decides" comment, and the 0422/0424 designs; Inferred for the pure
+  policy/testability, the action-loop/stub sufficiency, the higher-level
+  registry/router need for fallback, the write-after-success boundary,
+  the base taxonomy being partial because non-success becomes
+  `Internal`, and the stub tests not proving the real wire/envelope;
+  Proposed for the harness layout (`policy.rs`, `stub_transport.rs`,
+  `policy_loop.rs`, `unit_matrix.rs`, `stub_integration.rs`,
+  `compat.rs`, `base_contrast.rs`), the compact matrix, the test-only
+  crate/module choice, the run plan, and the additive
+  `send_typed`/policy wiring; Unknown for whether the harness/source
+  should adopt the policy, the exact crate/module location, the exact
+  action taxonomy and whether retry/fallback is desired, the
+  origin/neighbor registry/router design, the policy's location (client
+  vs higher-level router), the `Timeout`/deadline scope, how a base
+  typed refusal would be surfaced from the current `Internal`/status
+  path, durable refusal logging/bounds, adoption by the source repo, and
+  interoperation with old `send_with` clients. No source change; no
+  resolver/network/transfer/test/server/client run.
+
+Change since 0425: no source head moved; 0426 documents the concrete
+client-policy test harness and scoped no-policy search named by 0425's
+next investigation as Proposed and does not supersede 0414/0415/0417/
+0419/0420/0421/0422/0423/0424/0425. The source repository is not
+modified; no test/engine/server/client/database was run. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1114`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a fifth-choice or longer multi-hop/multi-choice
+pad/route test, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe`. The second mechanism is
+a concrete client-policy implementation if the source team adopts the
+proposed harness, using the test-only `decide`/`Action`/stub transport
+and the base `peer_fetch` contrast. The harness/no-policy search is
+closed as documentation; the next mechanism is a longer chain or an
+adopted client-policy implementation.
+
+SCORE: -1114

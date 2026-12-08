@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0425`.
+2. [findings/](findings/) — mechanism findings `0001` through `0426`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -801,6 +801,20 @@ integration.
   it); f32-relative tolerance; the 50ms sleep is not a readiness
   barrier; 0407 covers floor/recovery. Proposed, not present; the source
   repo is not modified and no test was run.
+- Client-policy test harness and scoped no-policy search: 0426
+  documents a proposed standalone test-only harness for the 0424
+  `decide`/`Action` design — pure policy tests, a stub typed transport,
+  an action loop, a compatibility check for old `send_with` (still
+  `Ok(Request)` with `answer: None`), and a base `peer_fetch`
+  write-boundary contrast (`--out` written only after success; fresh
+  path; a pre-existing file would remain; the direct `std::fs::write`
+  is not atomic). The scoped search found no existing client policy,
+  retry/fallback loop, or `decide`/`Action` type in the base
+  transfer/CLI or imagination engine/examples; the only matches were the
+  `relay_fetch` "caller decides" comment, an unrelated semantic-search
+  runtime-fallback comment, and pad/device fallback comments. The
+  harness, matrix, and run plan are Proposed; no source change and no
+  test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
