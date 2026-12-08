@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0500`.
+2. [findings/](findings/) — mechanism findings `0001` through `0501`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -2216,6 +2216,20 @@ integration.
   request back. BC observes BB `Forwarded` (1.0, not `Failed`); BD..A
   observe `Forwarded`. The response is
   A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB with answer None; BC/BD/.../BW are not in the contributions; X54 is not contacted. Only BB observes `Failed` on BC; no upstream hop does. The test keeps the A..BB Arc clones outside, snapshots the A..BB pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. BC is a dead address, not an engine; there is no BC clone. X54 is a live non-chosen answerer; an optional X54 clone can assert no X54 contribution and no `Failed` observation for X54, but the response absence is the main check. The expected choices are B at A ... BB at BA, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. BB's computed choice must be BC, not X54. The X54 slot is not multiplied (X54 is not contacted), though normalization may rescale it; BB's chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..BB no answer; BC/BD/.../BW and X54 absent. The test proves the middle `Failed` at BB in a 74-choice nominal chain, the chosen-slot penalty, the live non-chosen X54 non-contact/non-penalty, and the upstream `Forwarded` no-ops; it does not prove a seventy-fifth-choice or longer chain, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead non-chosen at BB (0499 covers the dead non-chosen at BB in a seventy-third-choice chain; a dead non-chosen at BB in a seventy-fourth-choice chain would be a different case). The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
+- Seventy-fifth-choice chain with a dead non-chosen at BC: 0501 extends
+  0500 from a middle `Failed` at BB (the fifty-fourth choice) in a
+  seventy-fourth-choice chain to a dead non-chosen at BC (the fifty-fifth
+  choice) in a seventy-fifth-choice chain. The nominal chain
+  A->B->...->BV->BW->BX has BX as the leaf and X1–X76 non-chosen slots;
+  AX (the fiftieth choice) chooses AY (live), AY (the fifty-first
+  choice) chooses AZ (live), AZ (the fifty-second choice) chooses BA
+  (live), BA (the fifty-third choice) chooses BB (live), BB (the
+  fifty-fourth choice) chooses BC (live), and BC (the fifty-fifth
+  choice) has BD (chosen live) and X55 (dead non-chosen); BC's pad
+  favors BD, not X55; BC's connect to BD succeeds, so BC relays the
+  chosen path to BX and the answer propagates back. X55 is never
+  contacted and leaves no Failed observation. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX with the leaf answer; BC..A observe Forwarded (1.0, not Failed); no Failed occurs at any hop. The test keeps the A..BW Arc clones outside, plus the BX engine, snapshots the A..BW pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. X55 is a dead address, not an engine; there is no X55 clone. The expected choices are B at A ... BW at BV, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. BC's computed choice must be BD, not X55. The X55 slot is not multiplied (X55 is not contacted), though normalization may rescale it; BC's chosen/other ~exp(0.1); the upstream ~1.0. The response is A..BX with the leaf answer; X55 absent. The test proves the dead non-chosen at BC in a 75-choice nominal chain, the live chosen path unaffected, no Failed, the full A..BX sequence, and the upstream Forwarded no-ops; it does not prove a middle Failed at BC (a 55th-position chosen Failure would be a different case), convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead chosen node at BC. The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
