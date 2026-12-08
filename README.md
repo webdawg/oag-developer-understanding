@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0495`.
+2. [findings/](findings/) — mechanism findings `0001` through `0496`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -2150,6 +2150,19 @@ integration.
   BR and the answer propagates back. X52 is never contacted and
   leaves no Failed observation. The response is
   A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR with the leaf answer; AZ..A observe Forwarded (1.0, not Failed); no Failed occurs at any hop. The test keeps the A..BQ Arc clones outside, plus the BR engine, snapshots the A..BQ pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. X52 is a dead address, not an engine; there is no X52 clone. The expected choices are B at A ... BQ at BP, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AZ's computed choice must be BA, not X52. The X52 slot is not multiplied (X52 is not contacted), though normalization may rescale it; AZ's chosen/other ~exp(0.1); the upstream ~1.0. The response is A..BR with the leaf answer; X52 absent. The test proves the dead non-chosen at AZ in a 69-choice nominal chain, the live chosen path unaffected, no Failed, the full A..BR sequence, and the upstream Forwarded no-ops; it does not prove a middle Failed at AZ (a 52nd-position chosen Failure would be a different case), convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead chosen node at AZ. The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
+- Seventieth-choice chain with a middle `Failed` at AZ: 0496 extends
+  0495 from a dead non-chosen at AZ (the fifty-second choice) in a
+  sixty-ninth-choice chain to a middle `Failed` at AZ (the fifty-second
+  choice) in a seventieth-choice chain. The nominal chain
+  A->B->...->BR->BS has BS as the leaf and X1–X71 non-chosen slots;
+  AX (the fiftieth choice) chooses AY (live), AY (the fifty-first
+  choice) chooses AZ (live), and AZ (the fifty-second choice) has BA
+  (chosen dead) and X52 (live non-chosen); AZ's pad favors BA, not
+  X52; AZ's connect to BA fails, so AZ observes `Failed` on BA,
+  penalizes BA's slot, and writes the local A..AZ request back. AY
+  observes AZ `Forwarded` (1.0, not `Failed`); AX..A observe
+  `Forwarded`. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ with answer None; BA/BB/.../BS are not in the contributions; X52 is not contacted. Only AZ observes `Failed` on BA; no upstream hop does. The test keeps the A..AZ Arc clones outside, snapshots the A..AZ pre-forward pads, sends one request, reads the pads after `send` returns, then aborts. BA is a dead address, not an engine; there is no BA clone. X52 is a live non-chosen answerer; an optional X52 clone can assert no X52 contribution and no `Failed` observation for X52, but the response absence is the main check. The expected choices are B at A ... AZ at AY, computed with `route` from pre-forward pads and contribution chain values; fixed `RandomSource` or the real source; do not assume the first neighbor is chosen. AZ's computed choice must be BA, not X52. The X52 slot is not multiplied (X52 is not contacted), though normalization may rescale it; AZ's chosen/other ~exp(-0.1); the upstream ~1.0. The response is A..AZ no answer; BA/BB/.../BS and X52 absent. The test proves the middle `Failed` at AZ in a 70-choice nominal chain, the chosen-slot penalty, the live non-chosen X52 non-contact/non-penalty, and the upstream `Forwarded` no-ops; it does not prove a seventy-first-choice or longer chain, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead non-chosen at AZ (0495 covers the dead non-chosen at AZ in a sixty-ninth-choice chain; a dead non-chosen at AZ in a seventieth-choice chain would be a different case). The 50ms sleep is not a readiness barrier; no source readiness API. Proposed, not present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
