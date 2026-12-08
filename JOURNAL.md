@@ -6389,3 +6389,160 @@ closed as documentation; the next mechanism is a longer chain or an
 adopted client-policy implementation.
 
 SCORE: -1114
+
+## 2026-12-07 — finding 0427: five-choice / middle-choice multi-hop pad/route test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0427 adds
+`findings/0427-five-choice-middle-choice-pad-route-test.md` and records
+the five-choice/middle-choice test named by 0426's next investigation:
+
+- The five-choice topology: A chooses B/X1, B chooses C/X2, C chooses
+  D/X3, D chooses E/X4, and E chooses F/X5, with F the leaf and X1–X5
+  non-chosen answerers. There are five choice points A–E. The pads at
+  A–E are independent 32-slot pads; the first two slots are routing
+  and the rest normalization padding. The test keeps the relevant
+  `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots the
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's
+  seed is A's own contribution (first in the response), B's second,
+  C's third, D's fourth, and E's fifth. Fixed `RandomSource` values or
+  the real source can be used; the test should not assume the first
+  neighbor is chosen, and the pads/fixed sources should be chosen/verified
+  so the expected choices are B at A, C at B, D at C, E at D, and F at
+  E.
+- Base five-choice scenarios (the 0425 pattern extended by E->F):
+  Answered — A->B, B->C, C->D, D->E, E->F; F answers; X1–X5 answer
+  but are not chosen; response A/B/C/D/E/F with answer F; A–E chosen
+  slots gain exp(0.1); X1–X5 not contacted; chosen/other ratios
+  ~exp(0.1), means ~1.0. Forwarded at the last choice — F has no
+  neighbors/`None` resolver and returns `NoRoute`; E observes F
+  `Forwarded` (1.0), relays to D; D observes E `Forwarded`; C/B/A
+  observe `Forwarded`; response A/B/C/D/E/F with no answer (F's
+  contribution is present because F refused); X1–X5 not contacted; all
+  chosen/other ratios ~1.0. Failed at the last choice — F is dead;
+  E's connect to F fails, so E observes `Failed` on F and applies
+  exp(-0.1) to F's slot; E writes the local A/B/C/D/E request back
+  unanswered; D observes E `Forwarded` (1.0, not `Failed`); C/B/A
+  observe `Forwarded`; response A/B/C/D/E with no answer; F is not in
+  the contributions; X1–X5 not contacted; E's ratio ~exp(-0.1),
+  D/C/B/A ~1.0. The asymmetry: the last choice observes the failed
+  connect, the upstream nodes see `Forwarded`, and the Failed response
+  stops at the last choice, unlike Forwarded where the refuser is
+  present.
+- New gap — middle-choice Failed at D: D's chosen neighbor E is a dead
+  forwarder (bind-then-drop), not the leaf F; E's intended chosen leaf
+  F is not started. The expected choices are B at A, C at B, D at C,
+  and E at D; D's computed choice must be E, not X4. D's connect to E
+  fails, so D observes `Failed` on E and applies exp(-0.1) to E's slot;
+  D writes the local A/B/C/D request back unanswered. C observes D
+  `Forwarded` (1.0, not `Failed`); B and A observe `Forwarded`. The
+  response is A/B/C/D with `answer: None`; E and F are not in the
+  contributions because D's connect to E failed; X1–X4 are not
+  contacted; X5 is not contacted because E is never reached. D's
+  chosen/other ratio is ~exp(-0.1); C/B/A's are ~1.0. The failure is
+  observed by D, a non-final choice, while C/B/A only see `Forwarded`;
+  the Failed response stops at D, before E/F. This closes the
+  distinction between "the last choice saw a failed forward" and
+  "some choice in the chain saw a failed forward and stopped the chain
+  there," and it proves a dead forwarder is not treated like a leaf
+  refusal (a leaf refusal includes the refusing node and stops there).
+- Companion middle-choice Forwarded: D's chosen E is a live leaf with
+  no neighbors/`None` resolver, so E returns `NoRoute`; E relays
+  unanswered to D; D observes E `Forwarded` (1.0, effectively
+  unchanged on the already normalized/floored pad); D relays to C; C
+  observes D `Forwarded` (1.0); C relays to B; B observes C
+  `Forwarded` (1.0); B relays to A; A observes B `Forwarded` (1.0).
+  The response is A/B/C/D/E with no answer (E's contribution is
+  present because E responded); F/X5 are not in the contributions;
+  X1–X4 are not contacted; D/C/B/A's chosen/other ratios are ~1.0.
+  This proves the `Forwarded` classification at D, a non-final choice,
+  with the response stopping at E (the refuser) rather than at a leaf
+  F.
+- Assertions: for the middle-choice Failed case, keep the A/B/C/D
+  `Arc<Mutex<Engine>>` clones outside `serve_on` (E is dead, so there
+  is no E engine); snapshot the four pre-forward pads; after `send`
+  returns, read all four; then abort. For the middle-choice Forwarded
+  case, keep A/B/C/D/E clones outside (E is alive); snapshot all five
+  pre-forward pads; read after `send` returns; then abort. Each pad is
+  32 slots; the first two are routing and the rest padding; assert the
+  chosen/other ratio and the whole-pad mean at each choosing node, not
+  the non-chosen slot's absolute pre-send value (normalization can
+  rescale it). Use f32-relative tolerance (0416's values are f64
+  derivations and the code stores f32). The `Answered`/`Failed` ratios
+  are exp(0.1)/exp(-0.1); the `Forwarded` case is ~1.0 on an already
+  normalized/floored pad; the floor (0.01) should not bind in these
+  one-hop-per-node cases, and floor/recovery belongs to 0407. Assert
+  the response answer, the contribution sequence, and the absence of
+  X1–X5 and unreachable targets: Answered A/B/C/D/E/F answer F;
+  last-choice Forwarded A/B/C/D/E/F no answer; last-choice Failed
+  A/B/C/D/E no answer and no F; middle-choice Failed A/B/C/D no answer
+  and no E/F; middle-choice Forwarded A/B/C/D/E no answer and no F/X5.
+  The existing 50ms sleep is not a readiness barrier; the source has no
+  readiness API in the inspected path; note the flakiness risk.
+- What it proves/doesn't: the base scenarios prove the five choices,
+  the chosen-slot updates at A–E, the non-chosen
+  non-contact/non-multiplication, and the last-choice classification
+  plus the upstream `Forwarded` no-ops. The middle-choice scenarios
+  prove the `Failed`/`Forwarded` classification at a non-final choice
+  and the contribution sequence stopping at D (Failed, before E/F) or
+  at E (Forwarded, with E present and F absent). They would not prove a
+  longer chain with a choice at every node (six or more), the
+  convergence/recovery horizon (0407), pad persistence, the client
+  policy (0417/0419/0422/0424/0426), or `Forwarded` propagation beyond
+  the tested hops; they would not replace 0407's unit tests/convergence
+  or 0420/0421/0423/0425's one-/two-/three-/four-choice scenarios.
+- Labels: Implemented for the per-node `route`/`handle`/`observe_hop`
+  order, the `forward_and_observe` classification, the one-/two-/three-/
+  four-choice current tests, and the absence of a five-choice or
+  middle-choice multi-hop test; Documented intent for the
+  `route`/`observe_hop`/`forward_and_observe` comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal; Proposed for the five-choice topology, the
+  fixed-source/expected-route control, the five-/four-engine
+  snapshot/read-after-response pattern, the base and middle-choice
+  scenarios, and the assertions (none present in the source repo; the
+  source repo is not modified); Inferred for the f32 tolerance and
+  exact stored last-bit differences, fixed-source reproducibility, the
+  non-chosen non-multiplication/normalization rescaling, the
+  expected-route computation, the middle-choice failure being observed
+  by D while C/B/A see `Forwarded`, the Failed response stopping at D
+  (no E/F) while the middle-choice Forwarded response includes E but
+  not F, and determinism with fixed sources; Unknown for whether to add
+  the test, the exact pads/fixed sources, whether to assert only the
+  first two slots or all 32, whether to add a sixth choice or a longer
+  chain, whether the `Forwarded` scenario should use `NoRoute` or
+  `TooManyHops`, whether the middle-choice Forwarded case should use a
+  live leaf with no neighbors/None or a `TooManyHops` at a leaf, and
+  whether the source repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0426: no source head moved; 0427 documents the
+five-choice/middle-choice multi-hop/multi-choice pad/route test named by
+0426's next investigation as Proposed and does not supersede 0413/
+0416/0418/0420/0421/0422/0423/0424/0425/0426. The source repository
+is not modified; no test/engine/server/client/database was run. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1133`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a sixth-choice or longer chain with a
+middle-choice classification, using `Engine::route`/`Engine::handle`/
+`Engine::observe_hop` and `socket::forward_and_observe`. The second
+mechanism is a concrete client-policy implementation if the source team
+adopts the proposed 0426 harness, using the test-only
+`decide`/`Action`/stub transport and the base `peer_fetch` contrast.
+The five-choice/middle-choice design is closed as documentation; the
+next mechanism is a longer chain or an adopted client-policy
+implementation.
+
+SCORE: -1133
