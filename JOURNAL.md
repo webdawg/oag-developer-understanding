@@ -8412,3 +8412,155 @@ documentation; the next mechanism is a longer chain, another pruning
 position, or an adopted client-policy implementation.
 
 SCORE: -1323
+
+## 2026-12-07 — finding 0438: cyclic two-hop TooManyHops test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0438 adds
+`findings/0438-cyclic-two-hop-toomanyhops-test.md` and records the
+cyclic two-hop TooManyHops test, a different mechanism from the linear
+chain series named by 0437's next investigation as the alternative
+longer-cycle/pruning direction:
+
+- The cyclic topology: A (origin) neighbors B and X1, pad favors B;
+  B neighbors A and X2, pad favors A; X1/X2 are non-chosen answerers
+  or leaves. A and B each have independent 32-slot pads, first two
+  slots routing, the rest normalization padding. The test keeps the
+  A/B `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots the
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's seed
+  is A's own contribution (first in the response), B's is B's own
+  (second). Fixed `RandomSource` values or the real source can be used;
+  the test should not assume the first neighbor is chosen, and the
+  pads/fixed sources should be chosen/verified so the expected choices
+  are B at A and A at B. If `route` says X1 or X2 at either node, the
+  pad/fixed source is wrong and the case is not a cycle.
+- Hop order and the budget: A receives the request, appends A (1),
+  resolves to `None`, checks `1 >= 64` (false), routes to B, and
+  returns `RouteTo(B)`; A's `forward_and_observe` writes the request
+  to B, reads B's response, classifies B's `answer: None` response as
+  `Forwarded`, calls `observe_hop(B, Forwarded)`, and relays the
+  response to the client; the pad observation at A is a `Forwarded`
+  no-op. B receives the request, appends B (2), resolves to `None`,
+  checks `2 >= 64` (false), routes to A, and returns `RouteTo(A)`; B's
+  forward observes A as `Forwarded` and relays. The cycle repeats;
+  the response grows A, B, A, B, ... by two contributions per cycle.
+  When B receives a request already carrying 63 contributions, it
+  appends B (64), resolves to `None`, checks `64 >= 64` (true), and
+  returns `TooManyHops` without routing. The response from that B
+  carries 64 contributions, alternating A/B and ending with B. The
+  response is relayed back through A and B; each observes the next hop
+  as `Forwarded` (the response has `answer: None`) and relays it. The
+  client receives the 64-contribution request with `answer: None`.
+  The budget is checked after the resolver attempt, so a node that
+  could answer would answer regardless of the chain length; here
+  neither A nor B has an answering resolver, so the budget decides.
+  The `Forwarded` classification is the answer-absent case, not a
+  failure; the pad is not multiplied. The non-chosen X1/X2 are never
+  contacted, so the request cannot terminate there.
+- Response and pad assertions: the response is a `Request` with
+  `answer: None`; exactly 64 contributions, alternating A/B:
+  A, B, A, B, ..., B (64 contributions; B is the node that reaches
+  the budget); no X1/X2 contributions; and the final response's last
+  contribution is B (the node that returned `TooManyHops`). The pads
+  at A and B are updated by `Forwarded` no-ops at every relay; on an
+  already normalized/floored pad, a `Forwarded` no-op leaves the pad
+  unchanged, so the chosen/other ratio and whole-pad mean at A and B
+  should be ~1.0, not exact f64 equality. The floor (0.01) should not
+  bind in these one-hop-per-cycle cases; floor/recovery belongs to
+  0407. The non-chosen X1/X2 slots are not multiplied by the outcome;
+  normalization can rescale them, so assert the chosen/other ratio and
+  mean, not the non-chosen slot's absolute pre-send value. Use
+  f32-relative tolerance (the code stores `f32`; 0416's values are
+  f64 derivations).
+- The test would prove: the 64-contribution budget is reached and
+  returns `TooManyHops` under a pad-chosen cycle; the response
+  alternates A/B for exactly 64 contributions and ends with B; the
+  non-chosen X1/X2 are not contacted and do not appear; every forward
+  is classified `Forwarded`, so the A/B pads are effectively unchanged
+  on the already normalized/floored pad; and the `TooManyHops`
+  classification is distinct from a `NoRoute` or a `Failed` forward
+  (the connections succeed, so it is not a failure). It would not prove
+  a linear 64-hop chain (0414 covers the budget in that shape),
+  convergence/recovery (0407), pad persistence, the client policy
+  (0417/0419/0422/0424/0426), or a cycle that terminates by a different
+  mechanism. It would not replace 0414's TooManyHops tests or the
+  0420–0437 chain designs.
+- Assertion boundaries: keep the A/B `Arc<Mutex<Engine>>` clones outside
+  `serve_on` (there are only two engines; both are live). Snapshot the
+  A/B pre-forward pads; after `send` returns, read both; then abort. Do
+  not abort before the reads. The first two slots at A and B are
+  routing slots; the rest are normalization padding. Do not treat slots
+  past the first two as routing slots. Assert the chosen/other ratio
+  and the whole-pad mean at A and B, not the non-chosen slot's absolute
+  pre-send value (normalization can rescale it). The response's
+  contribution sequence must be exactly 64 entries and alternate A/B;
+  the answer must be `None`; X1/X2 must be absent. If the sequence is
+  not 64 or does not alternate, the pad/fixed source did not produce
+  the intended cycle and the case is invalid. The existing 50ms sleep
+  is not a readiness barrier; the proposed test can use the existing
+  pattern but should not depend on the sleep as a guarantee; note the
+  flakiness risk. The source has no readiness API in the inspected path.
+  The cycle is 64 contributions deep, so a test timeout should be
+  generous; the current `UPSTREAM_TIMEOUT` is 30s per connection/hop,
+  not an overall request deadline. The source has no overall request
+  deadline in the inspected path; the test should use a client timeout
+  that comfortably exceeds 64 hops. The test would prove the cycle and
+  the budget boundary, not a longer cycle or a different budget. The 64
+  is `MAX_ROUTE_HOPS`; a test that changes the budget would test a
+  different constant.
+- Labels: Implemented for the 64-contribution budget
+  (`engine.rs:544-546`), the `TooManyHops`/`NoRoute`/`RouteTo`
+  classification (`engine.rs:454-466`, `548-557`), the `Forwarded`
+  no-op (`engine.rs:571-584`), the `forward_and_observe` classification
+  and relay (`socket.rs:617-654`), and the absence of a
+  cycle/TooManyHops multi-choice test; the 0420–0437 chain designs are
+  Proposed, not current source tests. Documented intent for the
+  `route`/`observe_hop`/`forward_and_observe` comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal. Proposed for the cyclic topology, the
+  fixed-source/expected-route control, the two-engine
+  snapshot/read-after-response pattern, the TooManyHops scenario, and
+  the assertions (none present in the source repo; the source repo is
+  not modified). Inferred for the 64 alternating contributions ending
+  with B, the every-forward `Forwarded` no-op and unchanged pads on
+  the already normalized/floored pad, the non-chosen X1/X2 non-contact,
+  the response being `TooManyHops` rather than `NoRoute` or `Failed`,
+  the 64 being `MAX_ROUTE_HOPS`, and determinism with fixed sources.
+  Unknown for whether to add the test, the exact pads/fixed sources,
+  whether to assert only the first two slots or all 32, whether to use
+  a 64-contribution cycle or a different budget, and whether the source
+  repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0437: no source head moved; 0438 documents the cyclic
+two-hop TooManyHops multi-choice pad/route test, a different mechanism
+from the linear chain series, named by 0437's next investigation as the
+alternative longer-cycle/pruning direction. It does not supersede
+0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/0427/0428/0429/
+0430/0431/0432/0433/0434/0435/0436/0437. The source repository is
+not modified; no test/engine/server/client/database was run. The
+`goal-check.sh` run after this journal entry was
+`SCORE: -1342`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a sixteenth-choice or longer chain with pruning
+at another position, a middle-choice classification at another position,
+or a client-policy implementation if the source team adopts the proposed
+0426 harness, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe` for the chain cases and
+the test-only `decide`/`Action`/stub transport for the policy case. The
+cyclic two-hop TooManyHops design is closed as documentation; the next
+mechanism is a longer chain, another cycle/budget case, or an adopted
+client-policy implementation.
+
+SCORE: -1342

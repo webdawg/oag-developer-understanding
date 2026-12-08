@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0437`.
+2. [findings/](findings/) — mechanism findings `0001` through `0438`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1081,6 +1081,31 @@ integration.
   may rescale it); f32-relative tolerance; the 50ms sleep is not a
   readiness barrier; 0407 covers floor/recovery. Proposed, not
   present; the source repo is not modified and no test was run.
+- Cyclic two-hop TooManyHops test: 0438 adds a different mechanism
+  from the linear chain series. A neighbors B/X1 with a pad favoring
+  B; B neighbors A/X2 with a pad favoring A; X1/X2 are non-chosen
+  answerers. The test keeps the A/B Arc clones outside, snapshots the
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are B at A and A at B,
+  computed with `route` from pre-forward pads and contribution chain
+  values; fixed `RandomSource` or the real source; do not assume the
+  first neighbor is chosen. A appends A (1) and routes B; B appends B
+  (2) and routes A; the cycle repeats. When B receives 63 contributions,
+  it appends B (64), checks `64 >= 64`, and returns `TooManyHops`
+  without routing. The response has 64 contributions alternating A/B
+  and ending with B, `answer: None`, and no X1/X2. Every forward is
+  `Forwarded`, so the A/B pads are effectively unchanged on the
+  already normalized/floored pad; assert chosen/other ~1.0 and mean
+  ~1.0, not the non-chosen slot's absolute pre-send value. The test
+  proves the budget under a pad-chosen cycle, the alternating 64-entry
+  response ending with B, the `Forwarded` no-op at every hop, and the
+  distinction from `NoRoute`/`Failed`; it does not prove a linear
+  64-hop chain (0414), convergence/recovery (0407), pad persistence,
+  client policy (0417/0419/0422/0424/0426), or a different
+  termination. The existing 50ms sleep is not a readiness barrier; the
+  current `UPSTREAM_TIMEOUT` is 30s per connection/hop, not an overall
+  deadline; the test should use a generous client timeout. Proposed,
+  not present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
