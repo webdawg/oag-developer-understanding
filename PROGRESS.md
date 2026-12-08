@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0433` exist. The latest findings close the
+Findings `0001`–`0434` exist. The latest findings close the
 client-policy branch: 0426 documents a proposed standalone test-only
 harness for the 0424 `decide`/`Action` design (pure policy tests, stub
 typed transport, action loop, old `send_with` compatibility, and base
@@ -82,6 +82,7 @@ X7/Z7/X8/Z8 absent; the expected choices are computed with `route`
 from pre-forward pads and the contribution chain values, and the test
 keeps the relevant Arc clones outside and reads the pads after `send`
 returns. Proposed, not present; no source change and no test run.
+0434 then documents the twelfth-choice/late middle-choice `Failed` at I and I/J pruning multi-hop/multi-choice pad/route test: the 0433 eleven-choice pattern extended by L->M, with a middle-choice `Failed` at I (J a dead forwarder; the response stops at I, no J/K/L/M) and I/J pruning (I chooses J over X9 a forwarder to Z9; J chooses K over X10 a forwarder to Z10; the chosen path A/B/C/D/E/F/G/H/I/J/K/L/M is present and X9/Z9/X10/Z10 absent); the expected choices are computed with `route` from pre-forward pads and the contribution chain values, and the test keeps the relevant Arc clones outside and reads the pads after `send` returns. Proposed, not present; no source change and no test run.
 The latest work documented the out-of-workspace `oag-brain` attention exchanger (0353), corrected the
 “core” labels on findings 0348/0349/0350, whose SHAs are actually mesh and
 collisions (0354), and analyzed the shared `tensor_pads` concurrent-writer

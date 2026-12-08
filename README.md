@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0433`.
+2. [findings/](findings/) — mechanism findings `0001` through `0434`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -973,6 +973,32 @@ integration.
   sleep is not a readiness barrier; 0407 covers floor/recovery.
   Proposed, not present; the source repo is not modified and no test
   was run.
+- Twelfth-choice / late middle-choice `Failed` and pruning test: 0434
+  extends 0433's eleven-choice pattern by L->M and adds a late
+  middle-choice `Failed` at I plus I/J pruning. A chooses B/X1,
+  B C/X2, C D/X3, D E/X4, E F/X5, F G/X6, G H/X7, H I/X8,
+  I J/X9, J K/X10, K L/X11, and L M/X12, with M the leaf and
+  X1–X12 non-chosen answerers. The base scenarios (Answered,
+  Forwarded at the last choice, Failed at the last choice) extend
+  0433 by one choice. The new cases: a middle-choice `Failed` at I,
+  where I's chosen J is a dead forwarder and I observes `Failed` on J,
+  so the response stops at I (A/B/C/D/E/F/G/H/I, no answer, no
+  J/K/L/M), while H sees `Forwarded`; and I/J pruning, where I chooses
+  J over a non-chosen X9 that is a forwarder to answerer Z9, and J
+  chooses K over a non-chosen X10 that is a forwarder to answerer
+  Z10, with the chosen path A/B/C/D/E/F/G/H/I/J/K/L/M active and M
+  answering, while X9/Z9 and X10/Z10 are viable alternatives that must
+  not be contacted. The response is A/B/C/D/E/F/G/H/I/J/K/L/M with
+  answer M and no X9/Z9/X10/Z10. Expected choices are computed with
+  `route` from pre-forward pads and contribution chain values (A first
+  through L twelfth); fixed `RandomSource` or the real source; do not
+  assume the first neighbor is chosen. The test keeps the relevant Arc
+  clones outside, snapshots the pre-forward pads, reads after `send`
+  returns, then aborts; assert the chosen/other ratio and whole-pad
+  mean, not the non-chosen slot's absolute pre-send value (normalization
+  may rescale it); f32-relative tolerance; the 50ms sleep is not a
+  readiness barrier; 0407 covers floor/recovery. Proposed, not
+  present; the source repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
