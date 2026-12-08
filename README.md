@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0450`.
+2. [findings/](findings/) — mechanism findings `0001` through `0451`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1433,6 +1433,33 @@ integration.
   non-chosen at X would be a different case). The 50ms sleep is not a
   readiness barrier; no source readiness API. Proposed, not present;
   the source repo is not modified and no test was run.
+- Twenty-fifth-choice chain with a middle dead non-chosen at W: 0451 extends
+  0450 from a middle Failed at X (the twenty-fourth choice) to the dead
+  non-chosen branch. The nominal chain A->B->...->Y->Z has Z as the leaf
+  and X1–X25 non-chosen answerers; W (the twenty-third choice) neighbors
+  X (chosen live forwarder to Y) and X23 (dead non-chosen); W's pad
+  favors X; W never contacts X23; the chosen path A..Z is active and Z
+  answers. The response is A..Z with Z's answer and no X23; there is no
+  Failed. X23 is a dead address, not an engine. The test keeps the A..Z
+  Arc clones outside, snapshots the A..W pre-forward pads (and optionally
+  Z's pad), sends one request, reads the pads after `send` returns, then
+  aborts. The expected choices are B at A ... Y at X, computed with
+  `route` from pre-forward pads and contribution chain values; fixed
+  `RandomSource` or the real source; do not assume the first neighbor is
+  chosen. W's computed choice must be X, not X23. W's X23 slot is not
+  multiplied (not contacted), though normalization may rescale it;
+  W's chosen/other ~exp(0.1); the upstream ~1.0. The response is the full
+  A..Z chain (26 contributions) with Z's answer; X23 absent. The test
+  proves the dead non-chosen avoidance at W in a 25-choice chain, the
+  chosen path's completion, the absence of a Failed at any hop, and the
+  X23 non-contact/non-multiplication; it does not prove a dead
+  non-chosen at another position, a middle Failed, a twenty-sixth-choice
+  or longer chain, convergence/recovery (0407), pad persistence, client
+  policy (0417/0419/0422/0424/0426), or a dead chosen neighbor (0415
+  covers the origin; 0429–0450 cover chosen dead forwarders at later
+  positions). The 50ms sleep is not a readiness barrier; no source
+  readiness API. Proposed, not present; the source repo is not modified
+  and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
