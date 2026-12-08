@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0432`.
+2. [findings/](findings/) — mechanism findings `0001` through `0433`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -950,6 +950,29 @@ integration.
   rescale it); f32-relative tolerance; the 50ms sleep is not a
   readiness barrier; 0407 covers floor/recovery. Proposed, not
   present; the source repo is not modified and no test was run.
+- Eleventh-choice / later-position forwarder-subtree test: 0433
+  extends 0432's ten-choice pattern by K->L and adds pruning at G
+  and H. A chooses B/X1, B C/X2, C D/X3, D E/X4, E F/X5,
+  F G/X6, G H/X7, H I/X8, I J/X9, J K/X10, and K L/X11, with L the
+  leaf and X1–X11 non-chosen answerers. The base scenarios
+  (Answered, Forwarded at the last choice, Failed at the last choice)
+  extend 0432 by one choice. The new pruning case: G's non-chosen X7
+  is a forwarder to answerer Z7; H's non-chosen X8 is a forwarder to
+  answerer Z8; G chooses H over X7 and H chooses I over X8; the
+  chosen path A/B/C/D/E/F/G/H/I/J/K/L is active and L answers, while
+  X7/Z7 and X8/Z8 are viable alternatives that must not be contacted.
+  The response is A/B/C/D/E/F/G/H/I/J/K/L with answer L and no
+  X7/Z7/X8/Z8. Expected choices are computed with `route` from
+  pre-forward pads and contribution chain values (A first through K
+  eleventh); fixed `RandomSource` or the real source; do not assume
+  the first neighbor is chosen. The test keeps the chosen-path Arc
+  clones outside, snapshots the pre-forward pads, reads after `send`
+  returns, then aborts; assert the chosen/other ratio and whole-pad
+  mean, not the non-chosen slot's absolute pre-send value
+  (normalization may rescale it); f32-relative tolerance; the 50ms
+  sleep is not a readiness barrier; 0407 covers floor/recovery.
+  Proposed, not present; the source repo is not modified and no test
+  was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log

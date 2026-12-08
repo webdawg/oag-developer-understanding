@@ -7404,3 +7404,173 @@ documentation; the next mechanism is a longer chain, another pruning
 position, or an adopted client-policy implementation.
 
 SCORE: -1228
+
+## 2026-12-07 — finding 0433: eleventh-choice / later-position forwarder-subtree test
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0433 adds
+`findings/0433-eleventh-choice-later-forwarder-subtree-test.md` and records
+the eleventh-choice/later-position pruning test named by 0432's next
+investigation:
+
+- The eleven-choice topology: A chooses B/X1, B C/X2, C D/X3,
+  D E/X4, E F/X5, F G/X6, G H/X7, H I/X8, I J/X9, J K/X10, and
+  K L/X11, with L the leaf and X1–X11 non-chosen answerers. There
+  are eleven choice points A–K. The pads at A–K are independent
+  32-slot pads; the first two slots are routing and the rest
+  normalization padding. The test keeps the relevant
+  `Arc<Mutex<Engine>>` clones outside `serve_on`, snapshots the
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are computed with `route`
+  from the pre-forward pads and the contribution chain values: A's
+  seed is A's own contribution (first in the response), B's second,
+  C's third, D's fourth, E's fifth, F's sixth, G's seventh, H's
+  eighth, I's ninth, J's tenth, and K's eleventh. Fixed
+  `RandomSource` values or the real source can be used; the test should
+  not assume the first neighbor is chosen, and the pads/fixed sources
+  should be chosen/verified so the expected choices are B at A, C at
+  B, D at C, E at D, F at E, G at F, H at G, I at H, J at I, K at J,
+  and L at K. In the pruning case, G's computed choice must be H, not
+  X7; H's computed choice must be I, not X8. If `route` says X7 or
+  X8, the pad/fixed source is wrong and the case would not test the
+  pruning.
+- Base eleventh-choice scenarios (the 0432 pattern extended by one
+  choice): Answered — A->B, B->C, C->D, D->E, E->F, F->G, G->H,
+  H->I, I->J, J->K, K->L; L answers; X1–X11 answer but are not
+  chosen; response A/B/C/D/E/F/G/H/I/J/K/L with answer L; A–K chosen
+  slots gain exp(0.1); X1–X11 not contacted; chosen/other ratios
+  ~exp(0.1), means ~1.0. Forwarded at the last choice — L has no
+  neighbors/`None` resolver and returns `NoRoute`; K observes L
+  `Forwarded` (1.0), relays to J; J observes K `Forwarded`; I/H/G/
+  F/E/D/C/B/A observe `Forwarded`; response
+  A/B/C/D/E/F/G/H/I/J/K/L with no answer (L's contribution is
+  present because L refused); X1–X11 not contacted; all chosen/other
+  ratios ~1.0. Failed at the last choice — L is dead; K's connect to
+  L fails, so K observes `Failed` on L and applies exp(-0.1) to L's
+  slot; K writes the local A/B/C/D/E/F/G/H/I/J/K request back
+  unanswered; J observes K `Forwarded` (1.0, not `Failed`);
+  I/H/G/F/E/D/C/B/A observe `Forwarded`; response
+  A/B/C/D/E/F/G/H/I/J/K with no answer; L is not in the
+  contributions; X1–X11 not contacted; K's ratio ~exp(-0.1),
+  J/I/H/G/F/E/D/C/B/A ~1.0. The asymmetry: the last choice observes
+  the failed connect, the upstream nodes see `Forwarded`, and the
+  Failed response stops at K, unlike Forwarded where the refuser L is
+  present.
+- New pruning — G/H non-chosen forwarder subtrees: A chooses B, B
+  chooses C, C chooses D, D chooses E, E chooses F, F chooses G, G
+  chooses H, H chooses I, I chooses J, J chooses K, K chooses L;
+  L answers. G's non-chosen X7 is a forwarder to Z7 (Z7 answers);
+  H's non-chosen X8 is a forwarder to Z8 (Z8 answers); X1–X6 and
+  X9–X11 are non-chosen answerers/leaves as applicable. G's computed
+  choice must be H, not X7; H's computed choice must be I, not X8.
+  The chosen path A/B/C/D/E/F/G/H/I/J/K/L is active; L answers.
+  X7/Z7 and X8/Z8 are viable alternatives but are not chosen; they
+  must not appear in the contributions or be contacted. G's
+  chosen/other ratio is ~exp(0.1) after H is `Answered`; H's is
+  ~exp(0.1) after I is `Answered`; the upstream A/B/C/D/E/F/I/J/K/L
+  chosen/other ratios are ~exp(0.1) as the chosen path is answered.
+  The response is A/B/C/D/E/F/G/H/I/J/K/L with answer L; X7/Z7 and
+  X8/Z8 are absent. This proves the route choice prunes viable
+  forwarder subtrees at G and H: G chose H over X7, H chose I over
+  X8, the chosen path reached L, and X7/Z7/X8/Z8 were never contacted.
+  It would not prove a twelfth-choice or longer chain, the
+  convergence/recovery horizon (0407), pad persistence, the client
+  policy (0417/0419/0422/0424/0426), or `Forwarded` propagation beyond
+  the tested hops.
+- Assertions: for the G/H pruning case, keep the chosen-path engines
+  A–L outside `serve_on`; X7/Z7 and X8/Z8 are served but not
+  contacted. If their pads are asserted, keep their clones outside
+  too, but the core assertion is the absence of X7/Z7 and X8/Z8 from
+  the contributions and the presence of the chosen path. Snapshot the
+  chosen-path pre-forward pads A–L; after `send` returns, read them;
+  then abort. The response is A/B/C/D/E/F/G/H/I/J/K/L with answer L;
+  no X7/Z7/X8/Z8; G/H chosen/other ~exp(0.1); upstream A/B/C/D/E/F/
+  I/J/K/L ~exp(0.1). The test must assert the expected choice at G is
+  H, not X7, and at H is I, not X8. For the base eleventh-choice
+  cases, keep A–K clones outside for the Answered/Failed-last-choice
+  cases and snapshot A–K; for the last-choice Forwarded, L is alive
+  and its pad can be snapshotted too, but L's chosen slot is the
+  `Forwarded` no-op; the key assertions are A–K. Each pad is 32 slots;
+  the first two are routing and the rest padding; assert the
+  chosen/other ratio and the whole-pad mean at each choosing node, not
+  the non-chosen slot's absolute pre-send value (normalization can
+  rescale it). Use f32-relative tolerance (0416's values are f64
+  derivations and the code stores f32). The `Answered`/`Failed` ratios
+  are exp(0.1)/exp(-0.1); the `Forwarded` case is ~1.0 on an already
+  normalized/floored pad; the floor (0.01) should not bind in these
+  one-hop-per-node cases, and floor/recovery belongs to 0407. Assert
+  the response answer, the contribution sequence, and the absence of
+  X1–X11 and unreachable targets: Answered A/B/C/D/E/F/G/H/I/J/K/L
+  answer L; last-choice Forwarded A/B/C/D/E/F/G/H/I/J/K/L no answer;
+  last-choice Failed A/B/C/D/E/F/G/H/I/J/K no answer and no L; G/H
+  pruning A/B/C/D/E/F/G/H/I/J/K/L answer L and no X7/Z7/X8/Z8. The
+  existing 50ms sleep is not a readiness barrier; the source has no
+  readiness API in the inspected path; note the flakiness risk.
+- What it proves/doesn't: the eleventh-choice Answered proves the
+  eleven choices and the chosen-slot updates at A–K; the last-choice
+  Failed/Forwarded prove the last-choice classification and the upstream
+  `Forwarded` no-ops; the G/H pruning case proves the route choice
+  prunes viable forwarder subtrees at G and H (X7/Z7 and X8/Z8 absent)
+  while the chosen path is present. They would not prove a twelfth-choice
+  or longer chain, the convergence/recovery horizon (0407), pad
+  persistence, the client policy (0417/0419/0422/0424/0426), or
+  `Forwarded` propagation beyond the tested hops; they would not
+  replace 0407's unit tests/convergence or 0420/0421/0423/0425/0427/
+  0428/0429/0430/0431/0432's one-/two-/three-/four-/five-/six-/
+  seven-/eight-/nine-/ten-choice scenarios.
+- Labels: Implemented for the per-node `route`/`handle`/`observe_hop`
+  order, the `forward_and_observe` classification, the one-neighbor
+  current tests, and the absence of an eleventh-choice or later-position
+  (G/H) non-chosen forwarder-subtree multi-hop test; the one-/two-/
+  three-/four-/five-/six-/seven-/eight-/nine-/ten-choice designs are
+  Proposed, not current source tests. Documented intent for the
+  `route`/`observe_hop`/`forward_and_observe` comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal. Proposed for the eleven-choice topology,
+  the fixed-source/expected-route control, the eleven-engine (or
+  eleven-plus-four-engine for the two pruning subtrees)
+  snapshot/read-after-response pattern, the base scenarios, the G/H
+  pruning case, and the assertions (none present in the source repo;
+  the source repo is not modified). Inferred for the f32 tolerance and
+  exact stored last-bit differences, fixed-source reproducibility, the
+  non-chosen non-multiplication/normalization rescaling, the
+  expected-route computation, G choosing H over X7 and H choosing I
+  over X8, the chosen path reaching L, X7/Z7 and X8/Z8 being absent
+  while the chosen path is present, and determinism with fixed sources.
+  Unknown for whether to add the test, the exact pads/fixed sources,
+  whether to assert only the first two slots or all 32, whether to add
+  a twelfth choice or a longer chain, whether the `Forwarded` scenario
+  should use `NoRoute` or `TooManyHops`, whether the pruning subtrees
+  should use live answerers Z7/Z8 or dead leaves, and whether the
+  source repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0432: no source head moved; 0433 documents the
+eleventh-choice/later-position non-chosen forwarder-subtree multi-hop/multi-choice
+pad/route test named by 0432's next investigation as Proposed and does
+not supersede 0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/
+0427/0428/0429/0430/0431/0432. The source repository is not modified;
+no test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -1247`, exit 1
+by design.
+
+## Next investigation
+
+Named next file/symbol: a twelfth-choice or longer chain with pruning
+at another position, a middle-choice classification at another position,
+or a client-policy implementation if the source team adopts the proposed
+0426 harness, using `Engine::route`/`Engine::handle`/`Engine::
+observe_hop` and `socket::forward_and_observe` for the chain cases and
+the test-only `decide`/`Action`/stub transport for the policy case. The
+eleventh-choice/later-position forwarder-subtree design is closed as
+documentation; the next mechanism is a longer chain, another pruning
+position, or an adopted client-policy implementation.
+
+SCORE: -1247
