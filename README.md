@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0435`.
+2. [findings/](findings/) — mechanism findings `0001` through `0436`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1019,6 +1019,33 @@ integration.
   X11/Z11/X12/Z12. Expected choices are computed with `route` from
   pre-forward pads and contribution chain values (A first through M
   thirteenth); fixed `RandomSource` or the real source; do not assume
+  the first neighbor is chosen. The test keeps the relevant Arc
+  clones outside, snapshots the pre-forward pads, reads after `send`
+  returns, then aborts; assert the chosen/other ratio and whole-pad
+  mean, not the non-chosen slot's absolute pre-send value (normalization
+  may rescale it); f32-relative tolerance; the 50ms sleep is not a
+  readiness barrier; 0407 covers floor/recovery. Proposed, not
+  present; the source repo is not modified and no test was run.
+- Fourteenth-choice / late middle-choice `Failed` and pruning test: 0436
+  extends 0435's thirteen-choice pattern by N->O and adds a late
+  middle-choice `Failed` at M plus M/N pruning. A chooses B/X1,
+  B C/X2, C D/X3, D E/X4, E F/X5, F G/X6, G H/X7, H I/X8,
+  I J/X9, J K/X10, K L/X11, L M/X12, M N/X13, and N O/X14, with O
+  the leaf and X1–X14 non-chosen answerers. The base scenarios
+  (Answered, Forwarded at the last choice, Failed at the last choice)
+  extend 0435 by one choice. The new cases: a middle-choice `Failed`
+  at M, where M's chosen N is a dead forwarder and M observes `Failed`
+  on N, so the response stops at M (A/B/C/D/E/F/G/H/I/J/K/L/M, no
+  answer, no N/O), while L sees `Forwarded`; and M/N pruning, where M
+  chooses N over a non-chosen X13 that is a forwarder to answerer Z13,
+  and N chooses O over a non-chosen X14 that is a forwarder to answerer
+  Z14, with the chosen path A/B/C/D/E/F/G/H/I/J/K/L/M/N/O active and O
+  answering, while X13/Z13 and X14/Z14 are viable alternatives that
+  must not be contacted. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O with answer O and no
+  X13/Z13/X14/Z14. Expected choices are computed with `route` from
+  pre-forward pads and contribution chain values (A first through N
+  fourteenth); fixed `RandomSource` or the real source; do not assume
   the first neighbor is chosen. The test keeps the relevant Arc
   clones outside, snapshots the pre-forward pads, reads after `send`
   returns, then aborts; assert the chosen/other ratio and whole-pad
