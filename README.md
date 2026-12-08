@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0529`.
+2. [findings/](findings/) — mechanism findings `0001` through `0530`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -3466,6 +3466,57 @@ integration.
   case). The 50ms sleep is not a readiness barrier; no source readiness API.
   Proposed, not present; the source repo is not modified and no test was
   run.
+- Hundred-and-fourth-choice chain with a middle Failed at BS: 0530 extends
+  0529 from a dead non-chosen at BS (the seventy-first choice) in a
+  hundred-and-third-choice chain to a middle `Failed` at BS (the
+  seventy-first choice) in a hundred-and-fourth-choice chain. The nominal chain
+  A->B->...->BV->BW->BX->BY->BZ->CA->CB->CC->CD->CE->CF->CG->CH->CI->CJ->CK->CL->CM->CN->CO->CP->CQ->CR->CS->CT->CU->CV->CW->CX->CY->CZ->DA has DA as the leaf and X1–X104 non-chosen
+  slots; AX (the fiftieth choice) chooses AY (live), AY (the fifty-first
+  choice) chooses AZ (live), AZ (the fifty-second choice) chooses BA
+  (live), BA (the fifty-third choice) chooses BB (live), BB (the
+  fifty-fourth choice) chooses BC (live), BC (the fifty-fifth choice)
+  chooses BD (live), BD (the fifty-sixth choice) chooses BE (live),
+  BE (the fifty-seventh choice) chooses BF (live), BF (the
+  fifty-eighth choice) chooses BG (live), BG (the fifty-ninth choice)
+  chooses BH (live), BH (the sixtieth choice) chooses BI (live), BI
+  (the sixty-first choice) chooses BJ (live), BJ (the sixty-second
+  choice) chooses BK (live), BK (the sixty-third choice) chooses BL
+  (live), BL (the sixty-fourth choice) chooses BM (live), BM (the
+  sixty-fifth choice) chooses BN (live), BN (the sixty-sixth choice)
+  chooses BO (live), BO (the sixty-seventh choice) chooses BP (live), BP (the sixty-eighth choice) chooses BQ (live), BQ (the sixty-ninth choice) chooses BR (live), BR (the seventieth choice) chooses BS (live), and BS (the seventy-first choice) has BT (chosen dead) and X71 (live non-chosen); BS's pad
+  favors BT, not X71. BS's connect to BT fails, so BS observes
+  `Failed` on BT, applies `exp(-0.1)` to BT's slot, and writes the
+  local A..BS request back unanswered. BR..A observe `Forwarded`
+  (1.0, not `Failed`). The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS
+  with `answer: None`; BT/BU/.../DA and X71 are absent; X71 is not
+  contacted. No upstream `Failed` occurs; only BS observes `Failed` on
+  BT. The test keeps the A..BS Arc clones outside `serve_on`, snapshots the
+  A..BS pre-forward pads, sends one request, reads the pads after
+  `send` returns, then aborts. BT is a dead address, not an engine;
+  there is no BT clone. X71 is a live non-chosen answerer; an optional
+  X71 clone can assert no X71 contribution and no `Failed` observation
+  for X71, but the response absence is the main check. The expected
+  choices are B at A ... BS at BR, computed with `route` from
+  pre-forward pads and contribution chain values; fixed
+  `RandomSource` or the real source; do not assume the first neighbor
+  is chosen. BS's computed choice must be BT, not X71. If `route` says
+  X71 at BS, the pad/fixed source is wrong. The X71 slot is not
+  multiplied (X71 is not contacted), though normalization may rescale
+  it; BS's chosen/other ~exp(-0.1); the upstream ~1.0. The response
+  is A..BS with no answer; BT/BU/.../DA and X71 absent. The test
+  proves the chosen `Failed` at BS in a 104-choice nominal chain, the
+  chosen-slot penalty at BS, the live non-chosen X71
+  non-contact/non-penalty, the upstream `Forwarded` no-ops, the
+  contribution sequence stopping at BS, and no answer; it does not
+  prove a 105-choice-or-longer chain, convergence/recovery (0407),
+  pad persistence, client policy (0417/0419/0422/0424/0426), or a
+  dead non-chosen at BS (0529 covers the dead non-chosen at BS in a
+  hundred-and-third-choice chain; a dead non-chosen at BS in a
+  hundred-and-fourth-choice chain would be a different case). The 50ms
+  sleep is not a readiness barrier; no source readiness API.
+  Proposed, not present; the source repo is not modified and no test
+  was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
