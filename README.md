@@ -9,7 +9,7 @@ License: [AGPL-3.0-or-later](LICENSE).
 ## Start here
 
 1. [JOURNAL.md](JOURNAL.md) — what has been investigated and what comes next.
-2. [findings/](findings/) — mechanism findings `0001` through `0440`.
+2. [findings/](findings/) — mechanism findings `0001` through `0441`.
 3. [flows/connection-register.md](flows/connection-register.md) — established and proposed cross-repository connections.
 4. [diagrams/0001-local-assertion-commit.md](diagrams/0001-local-assertion-commit.md) — local assertion sequence.
 
@@ -1156,6 +1156,33 @@ integration.
   0429–0437). The 50ms sleep is not a readiness barrier; no source
   readiness API. Proposed, not present; the source repo is not modified
   and no test was run.
+- Sixteenth-choice chain with a middle dead non-chosen: 0441 extends
+  0440 from a short chain to a long chain. The chain
+  A->B->...->P->Q has Q as the leaf and X1–X16 non-chosen
+  answerers; M (the thirteenth choice) neighbors N (chosen live
+  forwarder to O) and X13 (dead); M's pad favors N; M never contacts
+  X13. The test keeps the A..Q Arc clones outside, snapshots the A..P
+  pre-forward pads, sends one request, reads the pads after `send`
+  returns, then aborts. The expected choices are B at A ... Q at P,
+  computed with `route` from pre-forward pads and contribution chain
+  values; fixed `RandomSource` or the real source; do not assume the
+  first neighbor is chosen. A appends A (1) and routes B; ...; L
+  appends L (12) and routes M; M appends M (13) and routes N, not X13;
+  N appends N (14) and routes O; O appends O (15) and routes P; P
+  appends P (16) and routes Q; Q appends Q (17) and answers.
+  M's forward to N reads N's response carrying Q's answer, classifies
+  N `Answered`, and observes N; M's X13 slot is not multiplied (not
+  contacted), though normalization may rescale it. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q with Q's answer and no X13.
+  A..P observe the chosen Answered hops; chosen/other ~exp(0.1), mean
+  ~1.0, not the non-chosen slot's absolute pre-send value. The test
+  proves the dead non-chosen avoidance in a long chain, the full 17-
+  contribution answer, and the absence of X13; it does not prove a
+  seventeenth-choice or longer chain, convergence/recovery (0407), pad
+  persistence, client policy (0417/0419/0422/0424/0426), or a dead
+  chosen neighbor (0415/0429–0437). The 50ms sleep is not a readiness
+  barrier; no source readiness API. Proposed, not present; the source
+  repo is not modified and no test was run.
 - The cross-repository dependency boundaries: oag-mesh and oag-imagination build
   from base core/crypto/storage at locked git revisions and their adapters read
   base peers/tensor pads through one-shot `open_pool` paths, with no event-log
