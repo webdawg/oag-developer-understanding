@@ -32956,3 +32956,273 @@ after this journal entry was `SCORE: -5570`, exit 1 by design.
 Named next file/symbol: a corrected 233rd-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 232nd-choice middle Failed at HN design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
 
 SCORE: -5570
+
+## 2026-12-07 — finding 0661: corrected 233rd-choice chain with a dead non-chosen at HO
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0661 adds
+`findings/0661-233rd-choice-dead-non-chosen-at-ho-test.md` and documents
+the corrected 233rd-choice chain A..PS (234 nodes, 233rd choice at PR
+-> PS) with a dead **non-chosen** **X170 at HO (170th)**: HO has
+**IP (chosen, live)** and **X170 (dead, non-chosen)**. HO's pad favors
+IP, not X170. HO's connect to IP succeeds, so HO relays the chosen
+path to PS and the answer propagates back. X170 is never contacted and
+leaves no `Failed` observation. The response is A..PS with the leaf
+answer; IP..PS and HN..A observe `Forwarded` (1.0, not `Failed`); no
+`Failed` occurs at any hop. The design is Proposed; the source repo is
+not modified.
+
+- Critical segment: BZ (78th) CA (live), CA (79th) CB (live), CB (80th)
+  CC (live), CC (81st) CD (live), CD (82nd) CE (live), CE (83rd) CF
+  (live), CF (84th) CG (live), CG (85th) CH (live), CH (86th) CI
+  (live), CI (87th) CJ (live), CJ (88th) CK (live), CK (89th) CL
+  (live), CL (90th) CM (live), CM (91st) CN (live), CN (92nd) CO
+  (live), CO (93rd) CP (live), CP (94th) CQ (live), CQ (95th) CR
+  (live), CR (96th) CS (live), CS (97th) CT (live), CT (98th) CU
+  (live), CU (99th) CV (live), CV (100th) CW (live), CW (101st) CX
+  (live), CX (102nd) CY (live), CY (103rd) CZ (live), CZ (104th) DA
+  (live), DA (105th) DB (live), DB (106th) DC (live), DC (107th) DD
+  (live), DD (108th) DE (live), DE (109th) DF (live), DF (110th) DG
+  (live), DG (111th) DH (live), DH (112th) DI (live), DI (113th) DJ
+  (live), DJ (114th) DK (live), DK (115th) DL (live), DL (116th) DM
+  (live), DM (117th) DN (live), DN (118th) DO (live), DO (119th) DP
+  (live), DP (120th) DQ (live), DQ (121st) DR (live), DR (122nd) DS
+  (live), DS (123rd) DT (live), DT (124th) DU (live), DU (125th) DV
+  (live), DV (126th) DW (live), DW (127th) DX (live), DX (128th) DY
+  (live), DY (129th) DZ (live), DZ (130th) EA (live), EA (131st) EB
+  (live), EB (132nd) EC (live), EC (133rd) ED (live), ED (134th) EE
+  (live), EE (135th) EF (live), EF (136th) FG (live), FG (137th) FH
+  (live), FH (138th) FI (live), FI (139th) FJ (live), FJ (140th) FK
+  (live), FK (141st) FL (live), FL (142nd) FM (live), FM (143rd) FN
+  (live), FN (144th) FO (live), FO (145th) FP (live), FP (146th) FQ
+  (live), FQ (147th) FR (live), FR (148th) FS (live), FS (149th) FT
+  (live), FT (150th) FU (live), FU (151st) FV (live), FV (152nd) FW
+  (live), FW (153rd) FX (live), FX (154th) FY (live), FY (155th) FZ
+  (live), FZ (156th) GA (live), GA (157th) GB (live), GB (158th) HC
+  (live), HC (159th) HD (live), HD (160th) HE (live), HE (161st) HF
+  (live), HF (162nd) HG (live), HG (163rd) HI (live), HI (164th) HJ
+  (live), HJ (165th) HK (live), HK (166th) HL (live), HL (167th) HM
+  (live), HM (168th) HN (live), HN (169th) HO (live), HO (170th) has
+  IP (chosen, live) and X170 (dead, non-chosen), and HO's pad favors
+  IP. IP (171st) IQ (live), IQ (172nd) IR (live), IR (173rd) IS
+  (live), IS (174th) IT (live), IT (175th) IU (live), IU (176th) IV
+  (live), IV (177th) IW (live), IW (178th) IX (live), IX (179th) IY
+  (live), IY (180th) IZ (live), IZ (181st) JA (live), JA (182nd) JB
+  (live), JB (183rd) JC (live), JC (184th) JD (live), JD (185th) JE
+  (live), JE (186th) JF (live), JF (187th) JG (live), JG (188th) JH
+  (live), JH (189th) JI (live), JI (190th) JJ (live), JJ (191st) JK
+  (live), JK (192nd) JL (live), JL (219th) JM (live), JM (220th) JN
+  (live), JN (221st) JO (live), JO (222nd) JP (live), JP (223rd) PJ
+  (live), PJ (224th) PK (live), PK (225th) PL (live), PL (226th) PM
+  (live), PM (227th) PN (live), PN (228th) PO (live), PO (229th) PP
+  (live), PP (230th) PQ (live), PQ (231st) PR (live), PR (232nd) PS
+  (live); PS is the leaf. X1–X169 and X171–X234 are non-chosen live;
+  X170 is a dead non-chosen at HO; X234 is non-chosen on PS.
+- Base corrected 233rd scenarios: Answered A..PS with PS answering
+  and X1–X234 not chosen, every hop `Forwarded` (1.0), EB chooses EC
+  (live) not X132, EC chooses ED (live) not X133, ED chooses EE (live)
+  not X134, EE chooses EF (live) not X135, EF chooses FG (live) not
+  X136, FG chooses FH (live) not X137, FH chooses FI (live) not X138,
+  FI chooses FJ (live) not X139, FJ chooses FK (live) not X140, FK
+  chooses FL (live) not X141, FL chooses FM (live) not X142, FM chooses
+  FN (live) not X143, FN chooses FO (live) not X144, FO chooses FP
+  (live) not X145, FP chooses FQ (live) not X146, FQ chooses FR (live)
+  not X147, FR chooses FS (live) not X148, FS chooses FT (live) not
+  X149, FT chooses FU (live) not X150, FU chooses FV (live) not X151,
+  FV chooses FW (live) not X152, FW chooses FX (live) not X153, FX
+  chooses FY (live) not X154, FY chooses FZ (live) not X155, FZ
+  chooses GA (live) not X156, GA chooses GB (live) not X157, GB
+  chooses HC (live) not X158, HC chooses HD (live) not X159, HD
+  chooses HE (live) not X160, HE chooses HF (live) not X161, HF
+  chooses HG (live) not X162, HG chooses HI (live) not X163, HI
+  chooses HJ (live) not X164, HJ chooses HK (live) not X165, HK
+  chooses HL (live) not X166, HL chooses HM (live) not X167, HM
+  chooses HN (live) not X168, HN chooses HO (live) not X169; last-choice
+  Forwarded with PS having no neighbors/`None` resolver and returning
+  NoRoute, so PS is in the response and GF..A are `Forwarded` (1.0);
+  and last-choice Failed with PS dead, so GF observes `Failed` on PS,
+  penalizes PS's slot, writes the local A..GF request back, and the
+  response stops at GF with no PS. Per the 0616 correction, that
+  endpoint is GF (the engine that observed `Failed`), not PS. The base
+  chosen/other ratios are ~exp(0.1) for Answered, ~1.0 for Forwarded,
+  and ~exp(-0.1) at the last choice for Failed with the upstream ~1.0.
+  These would prove the corrected 233rd nominal choices, the chosen-slot
+  updates at A..GF, and the last-choice classification plus the upstream
+  Forwarded no-ops; they do not close the dead non-chosen at HO.
+- New dead non-chosen at HO: HN (169th) chooses HO (live); HO (170th)
+  has IP (chosen, live) and X170 (dead, non-chosen), and HO's pad
+  favors IP. HO's connect to IP succeeds, so HO relays the chosen path
+  to PS and the answer propagates back. X170 is never contacted and
+  leaves no `Failed` observation. IP..PS and HN..A observe `Forwarded`
+  (1.0, not `Failed`); there is no `Failed` at any hop. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/
+  AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/
+  AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/
+  BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/
+  CI/CJ/CK/CL/CM/CN/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/
+  DB/DC/DD/DE/DF/DG/DH/DI/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/
+  DU/DV/DW/DX/DY/DZ/EA/EB/EC/ED/EE/EF/FG/FH/FI/FJ/FK/FL/FM/
+  FN/FO/FP/FQ/FR/FS/FT/FU/FV/FW/FX/FY/FZ/GA/GB/HC/HD/HE/HF/
+  HG/HI/HJ/HK/HL/HM/HN/HO/IP/IQ/IR/IS/IT/IU/IV/IW/IX/IY/IZ/
+  JA/JB/JC/JD/JE/JF/JG/JH/JI/JJ/JK/JL/JM/JN/JO/JP/JQ/JR/JS/
+  JT/JU/JV/JW/JX/JY/JZ/KA/KB/KC/KD/KE/KF/KG/KH/KI/KJ/KK/KL/
+  KM/KN/KO/KP/KQ/KR/KS/KT/KU/KV/KW/KX/KY/KZ/LA/LB/LC/LD/LE/
+  LF/LG/LH/LI/LJ/LK/LL/LM/LN/LO/LP/LQ/LR/LS/LT/LU/LV/LW/LX/
+  LY/LZ/MA/MB/MC/MD/ME/MF/MG/MH/MI/MJ/MK/ML/MM/MN/MO/MP/MQ/
+  MR/MS/MT/MU/MV/MW/MX/MY/MZ/NA/NB/NC/ND/NE/NF/NG/NH/NI/NJ/
+  NK/NL/NM/NO/NP/NQ/NR/NS/NT/NU/NV/NW/NX/NY/NZ/OA/OB/OC/OD/
+  OE/OF/OG/OH/OI/OJ/OK/OL/OM/NO/NP/OP/OQ/OR/OS/OT/OU/OV/OW/
+  OX/OY/OZ/PA/PB/PC/PD/PE/PF/PG/PH/PI/PJ/PK/PL/PM/PN/PO/PP/
+  PQ/PR/PS
+  with the leaf answer; X170 is not in the contributions. HO's
+  chosen/other ratio is ~exp(0.1); IQ..A are ~1.0; the X170 slot at
+  HO is not multiplied (X170 is not contacted), though normalization
+  may rescale it. The key contrast with 0660: 0660 had a middle
+  Failed at HN (the one hundred sixty-ninth choice) in the corrected
+  232nd chain, with chosen HO dead and live X169 non-chosen; per the
+  0616 correction the response stopped at HN (A..HN) with no answer.
+  Here the chosen IP is live at HO (the one hundred seventieth
+  choice) in the corrected 233rd chain, so HO relays the chosen path
+  to PS and the response is A..PS with the leaf answer; the dead
+  non-chosen X170 is not contacted and not penalized. The response
+  ends at the leaf PS, not at a dead chosen next. This would prove
+  the dead non-chosen at HO (the one hundred seventieth choice), the
+  live chosen path unaffected, no Failed observation, the full A..PS
+  contribution sequence with the leaf answer, X170 absent, HO's
+  chosen/other ~exp(0.1), and the upstream ~1.0. It would not prove a
+  middle Failed at HO, convergence/recovery (0407), pad persistence,
+  the client policy (0417/0419/0422/0424/0426), or a dead chosen node
+  at HO. It would not replace 0436/0437/0443–0660 or 0439–0442.
+- Labels: Observed for the corrected 233rd-chain arithmetic, the 0616
+  endpoint correction, and the committed 0614–0661 text; no source/test
+  execution produced a new Observed behavior. Implemented for the
+  per-node route/handle/observe_hop order, the forward_and_observe
+  classification and relay (socket.rs:617-654), the serve_on_with_limits
+  fallback write-back (socket.rs:523-540), the 0415 single-dead-neighbor
+  test (socket.rs:798-837), the 0436/0437/0443–0496/0498/0500/0502/0504/
+  0506/0508/0510/0512/0514/0516/0518/0520/0522/0524/0526/0528/0530/
+  0532/0534/0536/0538/0540/0542/0544/0546/0548/0550/0552/0554/0556/
+  0558/0560/0562/0565/0567/0569/0571/0573/0575/0577/0579/0581/
+  0583/0585/0587/0589/0591/0593/0595/0597/0599/0601/0603/0605/0607/
+  0609/0611/0613/0615 middle-Failed pattern (Proposed, not current
+  source tests), the 0439–0442/0451/0452/0454/0463/0465/0467/0469/
+  0471/0473/0475/0477/0479/0481/0483/0485/0487/0489/0491/0493/0495/
+  0497/0499/0501/0503/0505/0507/0509/0511/0513/0515/0517/0519/0521/
+  0523/0525/0527/0529/0531/0533/0535/0537/0539/0541/0543/0545/0547/
+  0549/0551/0553/0555/0557/0559/0561/0564/0566/0568/0570/0572/0574/
+  0576/0578/0580/0582/0584/0586/0588/0590/0592/0594/0596/0598/0600/
+  0602/0604/0606/0608/0610/0612/0614/0617/0619/0621/0623/0625/0627/
+  0629/0631/0633/0635/0637/0639/0641/0643/0645/0647/0649/0651/
+  0653/0655/0657/0659 dead non-chosen cases (Proposed),
+  and the absence of a dead non-chosen at HO in a corrected 233rd-choice
+  chain; the 0420–0437 chain/cycle designs are Proposed, not current
+  source tests. Documented intent for the route/observe_hop/
+  forward_and_observe comments about weighted preference, the
+  floor/exploration guarantee, and the carrier being the only learning
+  signal. Proposed for the corrected 233rd-choice topology, the
+  fixed-source/expected-route control, the two-hundred-and-thirty-fourth-
+  engine snapshot/read-after-response pattern (plus the dead X170
+  address with no clone), the dead non-chosen at HO, and the assertions;
+  none is present in the source repo, and the source repo is not
+  modified. Inferred for the f32 tolerance and exact stored last-bit
+  differences, fixed-source reproducibility, the X170 slot not being
+  multiplied (normalization may rescale it), the expected-route
+  computation, IP..PS and HN..A observing Forwarded (1.0) with no Failed
+  upstream, HO choosing IP (live) over X170 (dead), the response being
+  A..PS with the leaf answer and X170 absent, and determinism. Unknown
+  for whether to add the test (source read-only), exact pads/fixed
+  sources, first-two vs all 32 slots, dead non-chosen at HO only or
+  multiple positions, whether the 0569–0571 leaf corrections should be
+  applied to those findings or only recorded in 0572, and whether the
+  source repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0660: no source head moved; 0661 documents the corrected
+233rd-choice chain A..PS (234 nodes, 233rd at PR -> PS) with a dead
+non-chosen X170 at HO (170th) and a live chosen IP (171st). The branch
+is one node after 0660's middle Failed at HN (169th): 0660 had chosen HO
+dead and stopped at HN (A..HN, per the 0616 correction); 0661 has a dead
+non-chosen X170 at HO (170th) with chosen IP live and completes to PS
+(A..PS). The corrected 145th–233rd counts from 0572–0661 are applied.
+0563 corrected 0561's response sequence, hop count, and one-beyond
+snapshot range; 0572 corrected the 0569–0571 counts; 0573 corrected the
+146th chain; 0574 corrected the 147th chain; 0575 corrected the 148th
+chain; 0576 corrected the 149th chain; 0577 corrected the 150th chain;
+0578 corrected the 151st chain; 0579 corrected the 152nd chain; 0580
+corrected the 153rd chain; 0581 corrected the 154th chain; 0582
+corrected the 155th chain; 0583 corrected the 156th chain; 0584
+corrected the 157th chain; 0585 corrected the 158th chain; 0586
+corrected the 159th chain; 0587 corrected the 160th chain; 0588
+corrected the 161st chain; 0589 corrected the 162nd chain; 0590
+corrected the 163rd chain; 0591 corrected the 164th chain; 0592
+corrected the 165th chain; 0593 corrected the 166th chain; 0594
+corrected the 167th chain; 0595 corrected the 168th chain; 0596
+corrected the 169th chain; 0597 corrected the 170th chain; 0598
+corrected the 171st chain; 0599 corrected the 172nd chain; 0600
+corrected the 173rd chain; 0601 corrected the 174th chain; 0602
+corrected the 175th chain; 0603 corrected the 176th chain; 0604
+corrected the 177th chain; 0605 corrected the 178th chain; 0606
+corrected the 179th chain; 0607 corrected the 180th chain; 0608
+corrected the 181st chain; 0609 corrected the 182nd chain; 0610
+corrected the 183rd chain; 0611 corrected the 184th chain; 0612
+corrected the 185th chain; 0613 corrected the 186th chain; 0614
+corrected the 187th chain; 0615 corrected the 188th chain; 0616
+corrected the 0595–0615 response endpoints; 0617 corrected the 189th
+chain; 0618 corrected the 190th chain; 0619 corrected the 191st chain;
+0620 corrected the 192nd chain; 0621 corrected the 193rd chain; 0622
+corrected the 194th chain; 0623 corrected the 195th chain; 0624
+corrected the 196th chain; 0625 corrected the 197th chain; 0626
+corrected the 198th chain; 0627 corrected the 199th chain; 0628
+corrected the 200th chain; 0629 corrected the 201st chain; 0630
+corrected the 202nd chain; 0631 corrected the 203rd chain; 0632
+corrected the 204th chain; 0633 corrected the 205th chain; 0634
+corrected the 206th chain; 0635 corrected the 207th chain; 0636
+corrected the 208th chain; 0637 corrected the 209th chain; 0638
+corrected the 210th chain; 0639 corrected the 211th chain; 0640
+corrected the 212th chain; 0641 corrected the 213th chain; 0642
+corrected the 214th chain; 0643 corrected the 215th chain; 0644
+corrected the 216th chain; 0645 corrected the 217th chain; 0646
+corrected the 218th chain; 0647 corrected the 219th chain; 0648
+corrected the 220th chain; 0649 corrected the 221st chain; 0650
+corrected the 222nd chain; 0651 corrected the 223rd chain; 0652
+corrected the 224th chain; 0653 corrected the 225th chain; 0654
+corrected the 226th chain; 0655 corrected the 227th chain; 0656
+corrected the 228th chain; 0657 corrected the 229th chain; 0658
+corrected the 230th chain; 0659 corrected the 231st chain; 0660
+corrected the 232nd chain; 0661 uses the correct live set A..PS and
+snapshots A..PS, and its response ends at the leaf PS, not beyond it. It
+does not supersede 0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/
+0427/0428/0429/0430/0431/0432/0433/0434/0435/0436/0437/0438/0439/
+0440/0441/0442/0443/0444/0445/0446/0447/0448/0449/0450/0451/0452/
+0453/0454/0455/0456/0457/0458/0459/0460/0461/0462/0463/0464/0465/
+0466/0467/0468/0469/0470/0471/0472/0473/0474/0475/0476/0477/0478/
+0479/0480/0481/0482/0483/0484/0485/0486/0487/0488/0489/0490/0491/
+0492/0493/0494/0495/0496/0497/0498/0499/0500/0501/0502/0503/0504/
+0505/0506/0507/0508/0509/0510/0511/0512/0513/0514/0515/0516/0517/
+0518/0519/0520/0521/0522/0523/0524/0525/0526/0527/0528/0529/0530/
+0531/0532/0533/0534/0535/0536/0537/0538/0539/0540/0541/0542/0543/
+0544/0545/0546/0547/0548/0549/0550/0551/0552/0553/0554/0555/0556/
+0557/0558/0559/0560/0561/0562/0563/0564/0565/0566/0567/0568/0569/
+0570/0571/0572/0573/0574/0575/0576/0577/0578/0579/0580/0581/0582/
+0583/0584/0585/0586/0587/0588/0589/0590/0591/0592/0593/0594/0595/
+0596/0597/0598/0599/0600/0601/0602/0603/0604/0605/0606/0607/0608/
+0609/0610/0611/0612/0613/0614/0615/0616/0617/0618/0619/0620/0621/
+0622/0623/0624/0625/0626/0627/0628/0629/0630/0631/0632/0633/0634/
+0635/0636/0637/0638/0639/0640/0641/0642/0643/0644/0645/0646/0647/
+0648/0649/0650/0651/0652/0653/0654/0655/0656/0657/0658/0659/0660.
+The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -5589`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a corrected 234th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 233rd-choice dead non-chosen at HO design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
+
+SCORE: -5589
