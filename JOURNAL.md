@@ -14337,3 +14337,78 @@ test/engine/server/client/database was run. The `goal-check.sh` run after this j
 Named next file/symbol: a hundred-and-seventh-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. The hundred-and-sixth-choice middle `Failed` design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
 
 SCORE: -3698
+
+## 2026-12-07 — finding 0563: correction of 0561 response sequence, hop count, and one-beyond snapshot ranges
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0563 adds
+`findings/0563-correction-0561-response-sequence-and-hop-count.md` and
+corrects 0561 without rewriting the committed finding:
+
+- 0561's chain is a 135th-choice chain; DE (the 135th choice) chooses
+  DF; DF is the leaf. Contributions A..DF inclusive = 136; hops = 135.
+  The finding line 478 says "A..DF (134 hops)" and the timeout text
+  repeats 134; both should be 135 hops / 136 contributions.
+- 0561 finding line 438 and line 473 (and the 0561 journal bullet at
+  JOURNAL.md:14273) append DG/DH/DI/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/
+  DU/DV/DW/DX/DY after DF, then repeat DA/DB/DC/DD/DE/DF. None of
+  DG..DY is in the 135-choice chain. The correct response sequence ends
+  at DF; the repeated DA..DF tail is a duplicate of the 79th–84th
+  positions.
+- 0561 line 459 says the A..DF Arc<Mutex<Engine>> clones are kept
+  outside serve_on; line 460 says to snapshot/read A..DG. DG is
+  unstarted, so the correct snapshot/read range is A..DF unless the
+  intended test deliberately starts DG as a decoy/unstarted engine,
+  which the finding does not say. 0560 (live A..CH, snapshot A..CI) and
+  0562 (live A..CI, snapshot A..CJ) use the same one-beyond phrasing.
+- The substantive 0561 mechanism is unchanged: 135th-choice chain;
+  dead non-chosen X87 at CI (the eighty-seventh choice); live chosen
+  CJ; CI's pad favors CJ; CI relays the chosen path to DF; response
+  A..DF with the leaf answer; X87 absent; no Failed at any hop; CI
+  chosen/other ~exp(0.1); upstream ~1.0.
+- 0562 does not contain the extra DG..DY tail; its response ends at
+  CI. Its A..CJ snapshot phrase is the same one-beyond convention.
+- This is a correction finding, not a rewrite: 0561 stays committed;
+  0563 records the corrected text and the affected line numbers. No
+  source repository was modified; no test/engine/server/client/
+  database was run. The correction is an observation of the committed
+  file text and chain arithmetic, not execution evidence.
+- Labels: Observed for the file text at 0561 lines 438/460/473/478–479,
+  JOURNAL.md:14273, and the 0562 response ending at CI with its
+  A..CJ snapshot phrase; Inferred for 135 hops / 136 contributions, DG
+  being unstarted from the 0561 text, and the DG..DY block being a
+  drafting artifact rather than a second response path; Unknown for
+  whether the intended test starts DG (or CI in 0562) as an
+  unstarted/decoy engine, whether to apply the same correction to 0560
+  or other long-chain findings using the one-beyond snapshot phrase,
+  and whether any other long-chain finding has a repeated tail or
+  wrong hop count. No source/test run.
+
+Change since 0562: no source head moved; 0563 corrects 0561's
+response sequence, hop count, and one-beyond snapshot range, and
+records that 0562 is clean on the extra tail. It does not supersede
+0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/0427/0428/0429/0430/
+0431/0432/0433/0434/0435/0436/0437/0438/0439/0440/0441/0442/0443/0444/
+0445/0446/0447/0448/0449/0450/0451/0452/0453/0454/0455/0456/0457/0458/
+0459/0460/0461/0462/0463/0464/0465/0466/0467/0468/0469/0470/0471/0472/
+0473/0474/0475/0476/0477/0478/0479/0480/0481/0482/0483/0484/0485/0486/
+0487/0488/0489/0490/0491/0492/0493/0494/0495/0496/0497/0498/0499/0500/
+0501/0502/0503/0504/0505/0506/0507/0508/0509/0510/0511/0512/0513/0514/
+0515/0516/0517/0518/0519/0520/0521/0522/0523/0524/0525/0526/0527/0528/
+0529/0530/0531/0532/0533/0534/0535/0536/0537/0538/0539/0540/0541/0542/
+0543/0544/0545/0546/0547/0548/0549/0550/0551/0552/0553/0554/0555/0556/
+0557/0558/0559/0560/0561/0562. The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run after this journal entry was `SCORE: -3727`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: 0564, the 137th-choice chain with a dead non-chosen X88 at CJ (the eighty-eighth choice), a live chosen CK, and a DH leaf: A->B->...->CG->CH->CI->CJ->CK->CL->CM->CN->CO->CP->CQ->CR->CS->CT->CU->CV->CW->CX->CY->CZ->DA->DB->DC->DD->DE->DF->DG->DH, with DH the leaf and X1–X137 non-chosen slots; CJ (88th) has CK (chosen, live) and X88 (dead, non-chosen); CH (86th) chooses CI (live); CI (87th) chooses CJ (live); CJ chooses CK, not X88. Alternatively, audit the one-beyond snapshot phrase across 0436–0562 and decide whether it is a convention or an error before writing the next long-chain finding. The 0561 response-sequence and hop-count errors are corrected here; 0562 remains clean on the extra tail.
+
+SCORE: -3727
