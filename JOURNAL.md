@@ -19879,3 +19879,179 @@ after this journal entry was `SCORE: -4430`, exit 1 by design.
 Named next file/symbol: a corrected 174th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. The corrected 173rd-choice dead non-chosen at DF design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
 
 SCORE: -4430
+
+## 2026-12-07 — finding 0601: corrected 174th-choice chain with a middle Failed at DG
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0601 adds
+`findings/0601-174th-choice-middle-failed-at-dg-test.md` and documents the
+corrected 174th-choice chain A..FS (175 nodes, 174th at FR -> FS) with a
+middle `Failed` at **DG (111th)**. DG has **DH (chosen, dead)** and
+**X111 (live, non-chosen)**; DG's pad favors DH. DG's connect to DH
+fails, so DG observes `Failed` on DH, applies `exp(-0.1)` to DH's slot,
+and writes the local A..DG request back unanswered. DI observes DG
+`Forwarded` (1.0, not `Failed`); DH..A observe `Forwarded` (1.0). The
+response is A..DH with `answer: None`; DH/.../FS and X111 are absent;
+X111 is not contacted. No upstream `Failed` occurs; only DG observes
+`Failed` on DH. The design is Proposed; the source repo is not
+modified.
+
+- Critical segment: BZ (78th) CA (live), CA (79th) CB (live), CB (80th)
+  CC (live), CC (81st) CD (live), CD (82nd) CE (live), CE (83rd) CF
+  (live), CF (84th) CG (live), CG (85th) CH (live), CH (86th) CI
+  (live), CI (87th) CJ (live), CJ (88th) CK (live), CK (89th) CL
+  (live), CL (90th) CM (live), CM (91st) CN (live), CN (92nd) CO
+  (live), CO (93rd) CP (live), CP (94th) CQ (live), CQ (95th) CR
+  (live), CR (96th) CS (live), CS (97th) CT (live), CT (98th) CU
+  (live), CU (99th) CV (live), CV (100th) CW (live), CW (101st) CX
+  (live), CX (102nd) CY (live), CY (103rd) CZ (live), CZ (104th) DA
+  (live), DA (105th) DB (live), DB (106th) DC (live), DC (107th) DD
+  (live), DD (108th) DE (live), DE (109th) DF (live), DF (110th) DG
+  (live), DG (111th) has DH (chosen, dead) and X111 (live,
+  non-chosen), and DG's pad favors DH. DG's connect to DH fails, so
+  DG observes Failed on DH. The chain continues DH->DI->DJ->DK->DL->
+  DM->DN->DO->DP->DQ->DR->DS->DT->DU->DV->DW->DX->DY->DZ->EA->
+  EB->EC->ED->EE->EF->EG->EH->EI->EJ->EK->EL->EM->EN->EO->EP->
+  EQ->ER->ES->ET->EU->EV->EW->EX->EY->EZ->FA->FB->FC->FD->FE->
+  FF->FG->FH->FI->FJ->FK->FL->FM->FN->FO->FP->FQ->FR->FS. The
+  174th choice is at FR -> FS.
+- Base corrected 174th scenarios: Answered A..FS with FS answering
+  and X1–X175 not chosen, every hop `Forwarded` (1.0), DG chooses DH
+  (live), not X111; last-choice Forwarded with FS having no
+  neighbors/`None` resolver and returning NoRoute, so FS is in the
+  response and FR..A are `Forwarded` (1.0); and last-choice Failed
+  with FS dead, so FR observes `Failed` on FS, penalizes FS's slot,
+  writes the local A..FR request back, and the response stops at FR
+  with no FS. The base chosen/other ratios are ~exp(0.1) for
+  Answered, ~1.0 for Forwarded, and ~exp(-0.1) at the last choice
+  for Failed with the upstream ~1.0. These would prove the corrected
+  174th nominal choices, the chosen-slot updates at A..FR, and the
+  last-choice classification plus the upstream Forwarded no-ops; they
+  do not close the middle Failed at DG.
+- New middle Failed at DG: DF (110th) chooses DG (live); DG (111th)
+  has DH (chosen, dead) and X111 (live, non-chosen), and DG's pad
+  favors DH. DG's connect to DH fails, so DG observes Failed on DH,
+  applies exp(-0.1) to DH's slot, and writes the local
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/
+  AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/
+  AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/
+  BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/
+  CI/CJ/CK/CL/CM/CN/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/
+  DB/DC/DD/DE/DF/DG request back unanswered. DI observes DG Forwarded
+  (1.0, not Failed); DH..A observe Forwarded (1.0). Only DG observes
+  Failed on DH. The response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/
+  R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/
+  AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/
+  BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/
+  BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CM/CN/CO/CP/CQ/CR/
+  CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DH with answer: None;
+  DH/DI/.../FS and X111 are not in the contributions. DG's
+  chosen/other is ~exp(-0.1); DH..A are ~1.0; the X111 slot at DG is
+  not multiplied (X111 is not contacted), though normalization may
+  rescale it. The key contrast with 0600: 0600 had a dead non-chosen
+  X110 at DF (the one hundred tenth choice) in the corrected 173rd
+  chain, so the chosen DG path was live, FR answered, and the
+  response was A..FR. Here the chosen DH is dead at DG (the one
+  hundred eleventh choice) in the corrected 174th chain, so the chain
+  stops at DG with no answer; the live non-chosen X111 is not
+  contacted and not penalized. The response stops at DG, before DH.
+  This would prove the chosen Failed at DG (the one hundred eleventh
+  choice), the chosen-slot penalty at DG, the live non-chosen X111
+  non-contact/non-penalty, the upstream Forwarded no-ops, the
+  contribution sequence stopping at DG, and no answer. It would not
+  prove a corrected 175th-choice or longer chain,
+  convergence/recovery (0407), pad persistence, the client policy
+  (0417/0419/0422/0424/0426), or a dead non-chosen at DG.
+- Labels: Observed for the corrected 174th-chain arithmetic and the
+  committed 0600 text; no source/test execution produced a new
+  Observed behavior. Implemented for the per-node route/handle/
+  observe_hop order, the forward_and_observe classification and relay
+  (socket.rs:617-654), the 0415 single-dead-neighbor test
+  (socket.rs:798-837), the 0436/0437/0443–0496/0498/0500/0502/0504/
+  0506/0508/0510/0512/0514/0516/0518/0520/0522/0524/0526/0528/0530/
+  0532/0534/0536/0538/0540/0542/0544/0546/0548/0550/0552/0554/0556/
+  0558/0560/0562/0565/0567/0569/0571/0573/0575/0577/0579/0581/
+  0583/0585/0587/0589/0591/0593/0595/0597/0599/0601 middle-Failed pattern (Proposed, not
+  current source tests), the 0439–0442/0451/0452/0454/0463/0465/
+  0467/0469/0471/0473/0475/0477/0479/0481/0483/0485/0487/0489/
+  0491/0493/0495/0497/0499/0501/0503/0505/0507/0509/0511/0513/
+  0515/0517/0519/0521/0523/0525/0527/0529/0531/0533/0535/0537/
+  0539/0541/0543/0545/0547/0549/0551/0553/0555/0557/0559/0561/
+  0564/0566/0568/0570/0572/0574/0576/0578/0580/0582/0584/0586/
+  0588/0590/0592/0594/0596/0598/0600 dead non-chosen cases (Proposed), and the absence of
+  a middle Failed at DG in a corrected 174th-choice chain; the
+  0420–0437 chain/cycle designs are Proposed, not current source
+  tests. Documented intent for the route/observe_hop/
+  forward_and_observe comments about weighted preference, the
+  floor/exploration guarantee, and the carrier being the only
+  learning signal. Proposed for the corrected 174th-choice topology,
+  the fixed-source/expected-route control, the
+  one-hundred-and-seventy-fifth-engine snapshot/read-after-response
+  pattern (plus the live X111 address, optional clone), the middle
+  Failed at DG with a live non-chosen, and the assertions; none is
+  present in the source repo, and the source repo is not modified.
+  Inferred for the f32 tolerance and exact stored last-bit
+  differences, fixed-source reproducibility, the X111 slot not being
+  multiplied (normalization may rescale it), the expected-route
+  computation, DH..A observing Forwarded (1.0) with no Failed
+  upstream, DG choosing DH (dead) over X111 (live), the response being
+  A..DH with no answer and DH/DI/.../FS and X111 absent, and
+  determinism. Unknown for whether to add the test (source read-only),
+  exact pads/fixed sources, first-two vs all 32 slots, middle Failed
+  at DG only or multiple positions, whether the 0569–0571 leaf
+  corrections should be applied to those findings or only recorded in
+  0572, and whether the source repo should adopt the pattern. No
+  test/engine/server/client/database was run.
+
+Change since 0600: no source head moved; 0601 documents the corrected
+174th-choice chain A..FS (175 nodes, 174th at FR -> FS) with a middle
+Failed at DG (111th), chosen DH (112th) dead and X111 (111th non-chosen)
+live. The branch is one node after 0600's dead non-chosen at DF (110th):
+0600 had chosen DG live and completed to FR; 0601 chooses DH dead at DG
+and stops there. The corrected 145th–174th counts from 0572–0600 are
+applied. 0563 corrected 0561's response sequence, hop count, and
+one-beyond snapshot range; 0572 corrected the 0569–0571 counts; 0573
+corrected the 146th chain; 0574 corrected the 147th chain; 0575
+corrected the 148th chain; 0576 corrected the 149th chain; 0577
+corrected the 150th chain; 0578 corrected the 151st chain; 0579
+corrected the 152nd chain; 0580 corrected the 153rd chain; 0581
+corrected the 154th chain; 0582 corrected the 155th chain; 0583
+corrected the 156th chain; 0584 corrected the 157th chain; 0585
+corrected the 158th chain; 0586 corrected the 159th chain; 0587
+corrected the 160th chain; 0588 corrected the 161st chain; 0589
+corrected the 162nd chain; 0590 corrected the 163rd chain; 0591
+corrected the 164th chain; 0592 corrected the 165th chain; 0593
+corrected the 166th chain; 0594 corrected the 167th chain; 0595
+corrected the 168th chain; 0596 corrected the 169th chain; 0597
+corrected the 170th chain; 0598 corrected the 171st chain; 0599
+corrected the 172nd chain; 0600 corrected the 173rd chain; 0601 uses
+the correct live set A..DH and snapshots A..DH, not one engine beyond
+the live set. It does not supersede
+0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/0427/0428/0429/
+0430/0431/0432/0433/0434/0435/0436/0437/0438/0439/0440/0441/0442/
+0443/0444/0445/0446/0447/0448/0449/0450/0451/0452/0453/0454/0455/
+0456/0457/0458/0459/0460/0461/0462/0463/0464/0465/0466/0467/0468/
+0469/0470/0471/0472/0473/0474/0475/0476/0477/0478/0479/0480/0481/
+0482/0483/0484/0485/0486/0487/0488/0489/0490/0491/0492/0493/0494/
+0495/0496/0497/0498/0499/0500/0501/0502/0503/0504/0505/0506/0507/
+0508/0509/0510/0511/0512/0513/0514/0515/0516/0517/0518/0519/0520/
+0521/0522/0523/0524/0525/0526/0527/0528/0529/0530/0531/0532/0533/
+0534/0535/0536/0537/0538/0539/0540/0541/0542/0543/0544/0545/0546/
+0547/0548/0549/0550/0551/0552/0553/0554/0555/0556/0557/0558/0559/
+0560/0561/0562/0563/0564/0565/0566/0567/0568/0569/0570/0571/0572/
+0573/0574/0575/0576/0577/0578/0579/0580/0581/0582/0583/0584/0585/0586/0587/0588/0589/0590/0591/0592/0593/0594/0595/0596/0597/0598/0599/0600. The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -4449`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a corrected 175th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. The corrected 174th-choice middle Failed at DG design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
+
+SCORE: -4449
