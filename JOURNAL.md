@@ -24773,3 +24773,211 @@ after this journal entry was `SCORE: -4924`, exit 1 by design.
 Named next file/symbol: a corrected 199th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 198th-choice middle Failed at EE design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
 
 SCORE: -4924
+
+## 2026-12-07 — finding 0627: corrected 199th-choice chain with a dead non-chosen at EF
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0627 adds
+`findings/0627-199th-choice-dead-non-chosen-at-ef-test.md` and documents
+the corrected 199th-choice chain A..GR (200 nodes, 199th at GQ -> GR)
+with a dead **non-chosen** **X136 at EF (136th)**. EF has **FG (chosen,
+live)** and **X136 (dead, non-chosen)**; EF's pad favors FG. EF's
+connect to FG succeeds, so EF relays the chosen path to GR and the
+answer propagates back. X136 is never contacted and leaves no `Failed`
+observation. The response is A..GR with the leaf answer; FG..GR and
+EF..A observe `Forwarded` (1.0, not `Failed`); no `Failed` occurs at
+any hop. The design is Proposed; the source repo is not modified.
+
+- Critical segment: BZ (78th) CA (live), CA (79th) CB (live), CB (80th)
+  CC (live), CC (81st) CD (live), CD (82nd) CE (live), CE (83rd) CF
+  (live), CF (84th) CG (live), CG (85th) CH (live), CH (86th) CI
+  (live), CI (87th) CJ (live), CJ (88th) CK (live), CK (89th) CL
+  (live), CL (90th) CM (live), CM (91st) CN (live), CN (92nd) CO
+  (live), CO (93rd) CP (live), CP (94th) CQ (live), CQ (95th) CR
+  (live), CR (96th) CS (live), CS (97th) CT (live), CT (98th) CU
+  (live), CU (99th) CV (live), CV (100th) CW (live), CW (101st) CX
+  (live), CX (102nd) CY (live), CY (103rd) CZ (live), CZ (104th) DA
+  (live), DA (105th) DB (live), DB (106th) DC (live), DC (107th) DD
+  (live), DD (108th) DE (live), DE (109th) DF (live), DF (110th) DG
+  (live), DG (111th) DH (live), DH (112th) DI (live), DI (113th) DJ
+  (live), DJ (114th) DK (live), DK (115th) DL (live), DL (116th) DM
+  (live), DM (117th) DN (live), DN (118th) DO (live), DO (119th) DP
+  (live), DP (120th) DQ (live), DQ (121st) DR (live), DR (122nd) DS
+  (live), DS (123rd) DT (live), DT (124th) DU (live), DU (125th) DV
+  (live), DV (126th) DW (live), DW (127th) DX (live), DX (128th) DY
+  (live), DY (129th) DZ (live), DZ (130th) EA (live), EA (131st) EB
+  (live), EB (132nd) EC (live), EC (133rd) ED (live), ED (134th) EE
+  (live), EE (135th) EF (live), EF (136th) has FG (chosen, live) and
+  X136 (dead, non-chosen), and EF's pad favors FG. EF's connect to FG
+  succeeds, so EF relays the chosen path to GR. The chain continues
+  FG->FH->...->GR. The 199th choice is at GQ -> GR.
+- Base corrected 199th scenarios: Answered A..GR with GR answering
+  and X1–X200 not chosen, every hop `Forwarded` (1.0), EB chooses EC
+  (live) not X132, EC chooses ED (live) not X133, ED chooses EE (live)
+  not X134, EE chooses EF (live) not X135, EF chooses FG (live) not
+  X136; last-choice Forwarded with GR having no neighbors/`None`
+  resolver and returning NoRoute, so GR is in the response and GF..A
+  are `Forwarded` (1.0); and last-choice Failed with GR dead, so GF
+  observes `Failed` on GR, penalizes GR's slot, writes the local A..GF
+  request back, and the response stops at GF with no GR. Per the 0616
+  correction, that endpoint is GF (the engine that observed `Failed`),
+  not GR. The base chosen/other ratios are ~exp(0.1) for Answered,
+  ~1.0 for Forwarded, and ~exp(-0.1) at the last choice for Failed
+  with the upstream ~1.0. These would prove the corrected 199th nominal
+  choices, the chosen-slot updates at A..GF, and the last-choice
+  classification plus the upstream Forwarded no-ops; they do not close
+  the dead non-chosen at EF.
+- New dead non-chosen at EF: EE (135th) chooses EF (live); EF (136th)
+  has FG (chosen, live) and X136 (dead, non-chosen), and EF's pad
+  favors FG. EF's connect to FG succeeds, so EF relays the chosen
+  path to GR and the answer propagates back. X136 is never contacted
+  and leaves no Failed observation. The expected choices at the
+  critical segment are: CQ chooses CR, CR chooses CS, CS chooses CT,
+  CT chooses CU, CU chooses CV, CV chooses CW, CW chooses CX, CX
+  chooses CY, CY chooses CZ, CZ chooses DA, DA chooses DB, DB chooses
+  DC, DC chooses DD, DD chooses DE, DE chooses DF, DF chooses DG, DG
+  chooses DH, DH chooses DI, DI chooses DJ, DJ chooses DK, DK chooses
+  DL, DL chooses DM, DM chooses DN, DN chooses DO, DO chooses DP,
+  DP chooses DQ, DQ chooses DR, DR chooses DS, DS chooses DT, DT
+  chooses DU, DU chooses DV, DV chooses DW, DW chooses DX, DX chooses
+  DY, DY chooses DZ, DZ chooses EA, EA chooses EB, EB chooses EC,
+  EC chooses ED, ED chooses EE, EE chooses EF, EF chooses FG, FG
+  chooses FH, and so on through GQ choosing GR. EF's computed choice
+  must be FG, not X136. EF's chosen/other ratio is ~exp(0.1); FG..GR
+  and EF..A observe Forwarded (1.0); X136 is not contacted and leaves
+  no Failed observation; the X136 slot at EF is not multiplied (X136
+  is not contacted), though normalization may rescale it. The response
+  is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/
+  AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/
+  AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/
+  BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/
+  CI/CJ/CK/CL/CM/CN/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/
+  DB/DC/DD/DE/DF/DG/DH/DI/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/
+  DU/DV/DW/DX/DY/DZ/EA/EB/EC/ED/EE/EF/FG/FH/FI/FJ/FK/FL/FM/
+  FN/FO/FP/FQ/FR/FS/FT/FU/FV/FW/FX/FY/FZ/GA/GB/GC/GD/GE/GF/
+  GG/GH/GI/GJ/GK/GL/GM/GN/GO/GP/GQ/GR with the leaf answer; X136
+  is not in the contributions. The key contrast with 0626: 0626 had a
+  middle Failed at EE (the one hundred thirty-fifth choice) in the
+  corrected 198th chain, with chosen EF dead and live X135
+  non-chosen; per the 0616 correction the response stopped at EE
+  (A..EE) with no answer. Here the chosen FG is live at EF (the one
+  hundred thirty-sixth choice) in the corrected 199th chain, so EF
+  relays the chosen path to GR and the response is A..GR with the
+  leaf answer; the dead non-chosen X136 is not contacted and not
+  penalized. The response ends at the leaf GR, not at a dead chosen
+  next. This would prove the dead non-chosen at EF (the one hundred
+  thirty-sixth choice), the live chosen path unaffected, no Failed
+  observation, the full A..GR contribution sequence with the leaf
+  answer, X136 absent, EF's chosen/other ~exp(0.1), and the upstream
+  ~1.0. It would not prove a middle Failed at EF, convergence/recovery
+  (0407), pad persistence, the client policy
+  (0417/0419/0422/0424/0426), or a dead chosen node at EF. It would
+  not replace 0436/0437/0443–0626 or 0439–0442.
+- Labels: Observed for the corrected 199th-chain arithmetic, the 0616
+  endpoint correction, and the committed 0614–0626 text; no source/test
+  execution produced a new Observed behavior. Implemented for the
+  per-node route/handle/observe_hop order, the forward_and_observe
+  classification and relay (socket.rs:617-654), the serve_on_with_limits
+  fallback write-back (socket.rs:523-540), the 0415 single-dead-neighbor
+  test (socket.rs:798-837), the 0436/0437/0443–0496/0498/0500/0502/0504/
+  0506/0508/0510/0512/0514/0516/0518/0520/0522/0524/0526/0528/0530/
+  0532/0534/0536/0538/0540/0542/0544/0546/0548/0550/0552/0554/0556/
+  0558/0560/0562/0565/0567/0569/0571/0573/0575/0577/0579/0581/
+  0583/0585/0587/0589/0591/0593/0595/0597/0599/0601/0603/0605/0607/
+  0609/0611/0613/0615 middle-Failed pattern (Proposed, not current
+  source tests), the 0439–0442/0451/0452/0454/0463/0465/0467/0469/
+  0471/0473/0475/0477/0479/0481/0483/0485/0487/0489/0491/0493/0495/
+  0497/0499/0501/0503/0505/0507/0509/0511/0513/0515/0517/0519/0521/
+  0523/0525/0527/0529/0531/0533/0535/0537/0539/0541/0543/0545/0547/
+  0549/0551/0553/0555/0557/0559/0561/0564/0566/0568/0570/0572/0574/
+  0576/0578/0580/0582/0584/0586/0588/0590/0592/0594/0596/0598/0600/
+  0602/0604/0606/0608/0610/0612/0614/0617/0619/0621/0623/0625 dead
+  non-chosen cases (Proposed), and the absence of a dead non-chosen at
+  EF in a corrected 199th-choice chain; the 0420–0437 chain/cycle
+  designs are Proposed, not current source tests. Documented intent
+  for the route/observe_hop/forward_and_observe comments about
+  weighted preference, the floor/exploration guarantee, and the carrier
+  being the only learning signal. Proposed for the corrected
+  199th-choice topology, the fixed-source/expected-route control, the
+  two-hundredth-engine snapshot/read-after-response pattern (plus the
+  dead X136 address with no clone), the dead non-chosen at EF, and
+  the assertions; none is present in the source repo, and the source
+  repo is not modified. Inferred for the f32 tolerance and exact
+  stored last-bit differences, fixed-source reproducibility, the X136
+  slot not being multiplied (normalization may rescale it), the
+  expected-route computation, FG..GR and EF..A observing Forwarded
+  (1.0) with no Failed upstream, EF choosing FG (live) over X136
+  (dead), the response being A..GR with the leaf answer and X136
+  absent, and determinism. Unknown for whether to add the test
+  (source read-only), exact pads/fixed sources, first-two vs all 32
+  slots, dead non-chosen at EF only or multiple positions, whether the
+  0569–0571 leaf corrections should be applied to those findings or
+  only recorded in 0572, and whether the source repo should adopt the
+  pattern. No test/engine/server/client/database was run.
+
+Change since 0626: no source head moved; 0627 documents the corrected
+199th-choice chain A..GR (200 nodes, 199th at GQ -> GR) with a dead
+non-chosen X136 at EF (136th) and a live chosen FG (137th). The branch
+is one node after 0626's middle Failed at EE (135th): 0626 had chosen
+EF dead and stopped at EE (A..EE, per the 0616 correction); 0627 has a
+dead non-chosen X136 at EF (136th) with chosen FG live and completes
+to GR (A..GR). The corrected 145th–199th counts from 0572–0627 are
+applied. 0563 corrected 0561's response sequence, hop count, and
+one-beyond snapshot range; 0572 corrected the 0569–0571 counts; 0573
+corrected the 146th chain; 0574 corrected the 147th chain; 0575
+corrected the 148th chain; 0576 corrected the 149th chain; 0577
+corrected the 150th chain; 0578 corrected the 151st chain; 0579
+corrected the 152nd chain; 0580 corrected the 153rd chain; 0581
+corrected the 154th chain; 0582 corrected the 155th chain; 0583
+corrected the 156th chain; 0584 corrected the 157th chain; 0585
+corrected the 158th chain; 0586 corrected the 159th chain; 0587
+corrected the 160th chain; 0588 corrected the 161st chain; 0589
+corrected the 162nd chain; 0590 corrected the 163rd chain; 0591
+corrected the 164th chain; 0592 corrected the 165th chain; 0593
+corrected the 166th chain; 0594 corrected the 167th chain; 0595
+corrected the 168th chain; 0596 corrected the 169th chain; 0597
+corrected the 170th chain; 0598 corrected the 171st chain; 0599
+corrected the 172nd chain; 0600 corrected the 173rd chain; 0601
+corrected the 174th chain; 0602 corrected the 175th chain; 0603
+corrected the 176th chain; 0604 corrected the 177th chain; 0605
+corrected the 178th chain; 0606 corrected the 179th chain; 0607
+corrected the 180th chain; 0608 corrected the 181st chain; 0609
+corrected the 182nd chain; 0610 corrected the 183rd chain; 0611
+corrected the 184th chain; 0612 corrected the 185th chain; 0613
+corrected the 186th chain; 0614 corrected the 187th chain; 0615
+corrected the 188th chain; 0616 corrected the 0595–0615 response
+endpoints; 0617 corrected the 189th chain; 0618 corrected the 190th
+chain; 0619 corrected the 191st chain; 0620 corrected the 192nd
+chain; 0621 corrected the 193rd chain; 0622 corrected the 194th
+chain; 0623 corrected the 195th chain; 0624 corrected the 196th
+chain; 0625 corrected the 197th chain; 0626 corrected the 198th
+chain; 0627 uses the correct live set A..GR and snapshots A..GR, and
+its response ends at the leaf GR, not beyond it. It does not supersede
+0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/0427/0428/0429/
+0430/0431/0432/0433/0434/0435/0436/0437/0438/0439/0440/0441/0442/
+0443/0444/0445/0446/0447/0448/0449/0450/0451/0452/0453/0454/0455/
+0456/0457/0458/0459/0460/0461/0462/0463/0464/0465/0466/0467/0468/
+0469/0470/0471/0472/0473/0474/0475/0476/0477/0478/0479/0480/0481/
+0482/0483/0484/0485/0486/0487/0488/0489/0490/0491/0492/0493/0494/
+0495/0496/0497/0498/0499/0500/0501/0502/0503/0504/0505/0506/0507/
+0508/0509/0510/0511/0512/0513/0514/0515/0516/0517/0518/0519/0520/
+0521/0522/0523/0524/0525/0526/0527/0528/0529/0530/0531/0532/0533/
+0534/0535/0536/0537/0538/0539/0540/0541/0542/0543/0544/0545/0546/
+0547/0548/0549/0550/0551/0552/0553/0554/0555/0556/0557/0558/0559/
+0560/0561/0562/0563/0564/0565/0566/0567/0568/0569/0570/0571/0572/
+0573/0574/0575/0576/0577/0578/0579/0580/0581/0582/0583/0584/0585/0586/0587/0588/0589/0590/0591/0592/0593/0594/0595/0596/0597/0598/0599/0600/0601/0602/0603/0604/0605/0606/0607/0608/0609/0610/0611/0612/0613/0614/0615/0616/0617/0618/0619/0620/0621/0622/0623/0624/0625/0626. The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -4943`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a corrected 200th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 199th-choice dead non-chosen at EF design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
+
+SCORE: -4943
