@@ -22629,3 +22629,79 @@ after this journal entry was `SCORE: -4715`, exit 1 by design.
 Named next file/symbol: a corrected 189th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. The corrected 188th-choice middle Failed at DU design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
 
 SCORE: -4715
+
+## 2026-12-07 — finding 0616: correction of the middle-Failed response endpoint (0595–0615)
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0616 adds
+`findings/0616-correction-0595-0615-middle-failed-response-endpoint.md`
+and corrects a defect found by comparing the 0595–0615 text with the
+protocol code. Those eleven findings name the **dead chosen next** `D`
+as the endpoint of the client response and then say that `D` is absent.
+That is wrong: when engine `E` observes `Failed` on `D`, `D` never
+receives the request successfully and never contributes; `E` writes its
+own local request (with `E`'s contribution) back unanswered, so the
+client response ends at `E`, not `D`. The correct responses are
+`A..DA`, `A..DC`, `A..DE`, `A..DG`, `A..DI`, `A..DK`, `A..DM`,
+`A..DO`, `A..DQ`, `A..DS`, and `A..DU` for 0595, 0597, 0599, 0601,
+0603, 0605, 0607, 0609, 0611, 0613, and 0615 respectively; the dead
+chosen next in each case is absent. The hop/contribution counts printed
+in those findings (104/105, 106/107, 108/109, 110/111, 112/113,
+114/115, 116/117, 118/119, 120/121, 122/123, 124/125) are already
+the counts for `A..E`; only the endpoint name was off by one node.
+0593 is the control: its endpoint `CY` (the engine that observed
+`Failed` on `CZ`) is correct.
+
+The mechanism citations were read with `git show` from
+oag-imagination `origin/master` `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`:
+
+- `socket.rs:523-540`: after `engine.handle`, a `RouteTo(next)` is
+  forwarded; when `forward_and_observe` returns `None`, the original
+  `request` (which `handle` has already extended with this engine's
+  contribution) is written back to the client.
+- `engine.rs:517-558`: `handle` pushes this engine's own contribution
+  before routing, so the write-back contains `E`'s contribution and no
+  contribution from `D`.
+- `socket.rs:617-654`: `forward_and_observe` returns `None` without
+  relaying on connect/write/read failure or a non-`Request` reply, and
+  first calls `observe_hop(next, HopOutcome::Failed)`; it never fabricates
+  a contribution for `D`.
+- `engine.rs:571-584`: `observe_hop` applies the `Failed` penalty to
+  the chosen slot and normalizes; it does not add a neighbor or a
+  contribution.
+- The relay treats the answer-less response as `Forwarded`, so upstreams
+  record `Forwarded` (1.0) and the response still ends at `E`.
+
+The finding records the labels honestly: no new Observed (nothing was
+executed); the code paths are Implemented as present at the cited
+commit; the comments about degrading without dropping are Documented
+intent; the correction itself is Inferred from the code order and the
+0593 control; and the Unknowns include whether the source team has a
+test for this endpoint, whether the 0595–0615 files have other endpoint
+slips beyond the response name, and whether the source team should
+apply the correction (this repo does not rewrite history). The source
+repositories are not modified; no test/engine/server/client/database
+was run.
+
+Change since 0615: no source head moved; 0616 records and corrects the
+response endpoint in 0595–0615 without rewriting those findings. 0616
+does not change the chain topologies, expected choices, pad arithmetic,
+or the classification; it changes one endpoint name and the
+contribution-sequence length to read with it. 0593 is the in-range
+correct example. The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run
+after this journal entry was `SCORE: -4734`, exit 1
+by design.
+
+## Next investigation
+
+Named next file/symbol: a corrected 189th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 188th-choice middle Failed at DU design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
+
+SCORE: -4734
