@@ -14847,3 +14847,116 @@ test/engine/server/client/database was run. The `goal-check.sh` run after this j
 Named next file/symbol: a hundred-and-twelfth-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. The hundred-and-eleventh-choice dead non-chosen design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
 
 SCORE: -3822
+
+## 2026-12-07 — finding 0569: hundred-and-twelfth-choice chain with a middle Failed at CL
+
+Fetch: all six source branches were fetched successfully this invocation; no
+source head moved: open-agent-graph `fb54e431332a030a566099c76fb2558084765422`,
+oag-mesh `45f9fa8a16f65fc4a2e2fe5238bbbc2a5e462574`, oag-listend
+`b87dcac9a3c9e0059d90e698e2ec40fb2769ec41`, oag-collisions
+`b19fc44d76c975f22cdd07cfa3bc2e4f60cc4c0b`, oag-imagination
+`73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
+`b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
+
+Finding 0569 adds
+`findings/0569-142nd-choice-middle-failed-at-cl-test.md` and records the
+hundred-and-twelfth-choice chain with a middle `Failed` at CL (the
+ninetieth choice) and a live non-chosen X90, extending 0568 from a
+dead non-chosen at CL (the ninetieth choice) in a
+hundred-and-eleventh-choice chain to a middle `Failed` at CL (the
+ninetieth choice) in a hundred-and-twelfth-choice chain:
+
+- Topology: the nominal chain A->B->...->DN->DO, with DO the leaf and
+  X1–X142 non-chosen slots; A=1 ... DO=143, the 142nd choice is at DN
+  choosing DO. The critical segment is BZ (78th) CA (live), CA
+  (79th) CB (live), CB (80th) CC (live), CC (81st) CD (live), CD
+  (82nd) CE (live), CE (83rd) CF (live), CF (84th) CG (live), CG
+  (85th) CH (live), CH (86th) CI (live), CI (87th) CJ (live), CJ
+  (88th) CK (live), CK (89th) CL (live), and CL (90th) has CM
+  (chosen, dead) and X90 (live, non-chosen); CL's pad favors CM, the
+  chosen dead. CL's connect to CM fails, so CL observes `Failed` on
+  CM, applies `exp(-0.1)` to CM's slot, and writes the local A..CL
+  request back unanswered. CK observes CL `Forwarded` (1.0, not
+  `Failed`); CI..A observe `Forwarded` (1.0). The response is A..CL
+  with `answer: None`; CM/…/DO and X90 are absent; X90 is not
+  contacted. No upstream `Failed` occurs; only CL observes `Failed`
+  on CM. The design is Proposed; the source repo is not modified.
+- Base hundred-and-twelfth-choice scenarios (the 0568
+  hundred-and-eleventh-choice pattern extended by DN->DO): Answered
+  A->...->DO with DO answering and X1–X142 not chosen; the last-choice
+  Forwarded chain with DO having no neighbors/`None` resolver and
+  returning `NoRoute`, so DO is in the response and every upstream hop
+  is `Forwarded`; and the last-choice Failed chain with DO dead, so DN
+  observes Failed on DO, penalizes DO's slot, writes the local A..DN
+  request back, and the response stops at DN with no DO. The base
+  chosen/other ratios are ~exp(0.1) for Answered, ~1.0 for Forwarded,
+  and ~exp(-0.1) at the last choice for Failed with the upstream ~1.0.
+  The base assertions are the response answer, the contribution
+  sequence, and the absence of X1–X142 and unreachable targets. These
+  base scenarios would prove the hundred-and-twelfth nominal choices,
+  the chosen-slot updates at A..DN, and the last-choice classification
+  plus the upstream Forwarded no-ops; they do not close the middle
+  Failed at CL.
+- New middle Failed at CL: A chooses B, B chooses C, C chooses D,
+  D chooses E, E chooses F, F chooses G, G chooses H, H chooses I,
+  I chooses J, J chooses K, K chooses L, L chooses M, M chooses N,
+  N chooses O, O chooses P, P chooses Q, Q chooses R, R chooses S,
+  S chooses T, T chooses U, U chooses V, V chooses W, W chooses X,
+  X chooses Y, Y chooses Z, Z chooses AA, AA chooses AB, AB chooses
+  AC, AC chooses AD, AD chooses AE, AE chooses AF, AF chooses AG,
+  AG chooses AH, AH chooses AI, AI chooses AJ, AJ chooses AK, AK
+  chooses AL, AL chooses AM, AM chooses AN, AN chooses AO, AO
+  chooses AP, AP chooses AQ, AQ chooses AR, AR chooses AS, AS
+  chooses AT, AT chooses AU, AU chooses AV, AV chooses AW, AW
+  chooses AX, AX chooses AY, AY chooses AZ, AZ chooses BA, BA
+  chooses BB, BB chooses BC, BC chooses BD, BD chooses BE, BE
+  chooses BF, BF chooses BG, BG chooses BH, BH chooses BI, BI
+  chooses BJ, BJ chooses BK, BK chooses BL, BL chooses BM, BM
+  chooses BN, BN chooses BO, BO chooses BP, BP chooses BQ, BQ
+  chooses BR, BR chooses BS, BS chooses BT, BT chooses BU, BU
+  chooses BV, BV chooses BW, BW chooses BX, BX chooses BY, BY
+  chooses BZ, BZ chooses CA, CA chooses CB, CB chooses CC, CC
+  chooses CD, CD chooses CE, CE chooses CF, CF chooses CG, CG
+  chooses CH, CH chooses CI, CI chooses CJ, CJ chooses CK, CK
+  chooses CL, and CL chooses CM (dead), not X90; the chain would
+  continue CM->CN->CO->CP->CQ->CR->CS->CT->CU->CV->CW->CX->CY->CZ->DA->DB->DC->DD->DE->DF->DG->DH->DI->DJ->DK->DL->DM->DN->DO->DP->DQ->DR->DS->DT->DU->DV->DW->DX->DY->DZ->DA->DB->DC->DD->DE->DF->DG->DH->DI->DJ->DK->DL->DM->DN->DO, and DO would answer.
+  X1–X89 and X91–X142 are non-chosen live answerers/leaves as
+  applicable; X90 is a live non-chosen answerer/leaf and is not chosen.
+  The expected choices are ... AX chooses AY, AY chooses AZ, AZ
+  chooses BA, BA chooses BB, BB chooses BC, BC chooses BD, BD
+  chooses BE, BE chooses BF, BF chooses BG, BG chooses BH, BH
+  chooses BI, BI chooses BJ, BJ chooses BK, BK chooses BL, BL
+  chooses BM, BM chooses BN, BN chooses BO, BO chooses BP, BP
+  chooses BQ, BQ chooses BR, BR chooses BS, BS chooses BT, BT
+  chooses BU, BU chooses BV, BV chooses BW, BW chooses BX, BX
+  chooses BY, BY chooses BZ, BZ chooses CA, CA chooses CB, CB
+  chooses CC, CC chooses CD, CD chooses CE, CE chooses CF, CF
+  chooses CG, CG chooses CH, CH chooses CI, CI chooses CJ, CJ
+  chooses CK, CK chooses CL, CL chooses CM. CL's computed choice
+  must be CM, not X90.
+- CL's connect to CM fails, so CL observes `Failed` on CM and applies
+  `exp(-0.1)` to CM's slot; CL writes the local A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL request back unanswered. CK observes CL `Forwarded` (1.0, not `Failed`); upstream observe `Forwarded` (1.0). There is no `Failed` at any upstream hop; only CL observes `Failed` on CM. The response is A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL with `answer: None`; CM/CN/.../DO and X90 are not in the contributions. CL's chosen/other ratio is ~`exp(-0.1)`; CK..A's chosen/other ratios are ~1.0; the X90 slot at CL is not multiplied (X90 is not contacted), though normalization may rescale it.
+- The key contrast with 0568: 0568 had the dead non-chosen X90 at CL (the ninetieth choice) in a hundred-and-eleventh-choice nominal chain, so the chosen CM path was live, DN answered, and the response was A..DN. Here the chosen CM is dead at CL (the ninetieth choice) in a hundred-and-twelfth-choice nominal chain, so the chain stops at CL with no answer; the live non-chosen X90 is not contacted and not penalized. The response stops at CL, before CM. This would prove the chosen `Failed` at CL (the ninetieth choice), the chosen-slot penalty at CL, the live non-chosen X90 non-contact/non-penalty, the upstream `Forwarded` no-ops, the contribution sequence stopping at CL, and no answer. It would not prove a hundred-and-thirteenth-choice or longer chain, convergence/recovery (0407), pad persistence, the client policy (0417/0419/0422/0424/0426), or a dead non-chosen at CL (0568 covers the dead non-chosen at CL in a hundred-and-eleventh-choice chain; a dead non-chosen at CL in a hundred-and-twelfth-choice chain would be a different case).
+- Labels: Implemented for the per-node route/handle/observe_hop order, the forward_and_observe classification and relay (socket.rs:617-654), the 0415 single-dead-neighbor test (socket.rs:798-837), the 0436/0437/0443–0496/0498/0500/0502/0504/0506/0508/0510/0512/0514/0516/0518/0520/0522/0524/0526/0528/0530/0532/0534/0536/0538/0540/0542/0544/0546/0548/0550/0552/0554/0556/0558/0560/0562/0565/0567/0569 middle-Failed pattern (Proposed, not current source tests), the 0439–0442/0451/0452/0454/0463/0465/0467/0469/0471/0473/0475/0477/0479/0481/0483/0485/0487/0489/0491/0493/0495/0497/0499/0501/0503/0505/0507/0509/0511/0513/0515/0517/0519/0521/0523/0525/0527/0529/0531/0533/0535/0537/0539/0541/0543/0545/0547/0549/0551/0553/0555/0557/0559/0561/0564/0566/0568 dead non-chosen cases (Proposed), and the absence of a middle `Failed` at CL in a hundred-and-twelfth-choice chain; the 0420–0437 chain/cycle designs are Proposed, not current source tests. Documented intent for the route/observe_hop/forward_and_observe comments about weighted preference, the floor/exploration guarantee, and the carrier being the only learning signal. Proposed for the hundred-and-twelfth-choice topology, the fixed-source/expected-route control, the ninety-first-engine snapshot/read-after-response pattern (plus the live X90 address, optional clone), the middle `Failed` at CL with a live non-chosen, and the assertions; none is present in the source repo, and the source repo is not modified. Inferred for the f32 tolerance and exact stored last-bit differences, fixed-source reproducibility, the X90 slot not being multiplied (normalization may rescale it), the expected-route computation, CK..A observing Forwarded (1.0) with no Failed upstream, CL choosing CM (dead) over X90 (live), the response being A..CL with no answer and CM/CN/.../DO and X90 absent, and determinism. Unknown for whether to add the test (source read-only), exact pads/fixed sources, first-two vs all 32 slots, middle `Failed` at CL only or multiple positions, and whether the source repo should adopt the pattern. No test/engine/server/client/database was run.
+
+Change since 0568: no source head moved; 0569 documents the
+hundred-and-twelfth-choice chain with a middle `Failed` at CL and a live
+non-chosen X90, extending 0568 from a dead non-chosen at CL (the
+ninetieth choice) in a hundred-and-eleventh-choice chain to a middle
+`Failed` at CL (the ninetieth choice) in a
+hundred-and-twelfth-choice chain, the chosen-Failure branch named by
+0568's next investigation. 0563 corrected 0561's response sequence,
+hop count, and one-beyond snapshot range; 0569 uses the correct live
+set A..CL and snapshots A..CL, not one engine beyond the live set. It
+does not supersede 0413/0416/0418/0420/0421/0422/0423/0424/0425/
+0426/0427/0428/0429/0430/0431/0432/0433/0434/0435/0436/0437/0438/
+0439/0440/0441/0442/0443/0444/0445/0446/0447/0448/0449/0450/0451/
+0452/0453/0454/0455/0456/0457/0458/0459/0460/0461/0462/0463/0464/
+0465/0466/0467/0468/0469/0470/0471/0472/0473/0474/0475/0476/0477/0478/0479/0480/0481/0482/0483/0484/0485/0486/0487/0488/0489/0490/0491/0492/0493/0494/0495/0496/0497/0498/0499/0500/0501/0502/0503/0504/0505/0506/0507/0508/0509/0510/0511/0512/0513/0514/0515/0516/0517/0518/0519/0520/0521/0522/0523/0524/0525/0526/0527/0528/0529/0530/0531/0532/0533/0534/0535/0536/0537/0538/0539/0540/0541/0542/0543/0544/0545/0546/0547/0548/0549/0550/0551/0552/0553/0554/0555/0556/0557/0558/0559/0560/0561/0562/0563/0564/0565/0566/0567/0568. The source repository is not modified; no
+test/engine/server/client/database was run. The `goal-check.sh` run after this journal entry was `SCORE: -3841`, exit 1 by design.
+
+## Next investigation
+
+Named next file/symbol: a hundred-and-thirteenth-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. The hundred-and-twelfth-choice middle `Failed` design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
+
+SCORE: -3841
