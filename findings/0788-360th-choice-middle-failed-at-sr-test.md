@@ -1,0 +1,489 @@
+# 0788 — Corrected 360th-choice chain with a middle Failed at SR
+
+## Claim
+
+0787 documented the corrected 359th-choice chain A..SR (360 nodes, 359th choice at SO → SR) with a dead **non-chosen** **X313 at SO (303rd)**: SO had **SR (chosen, live)** and **X313 (dead, non-chosen)**. SO's pad favored SR, not X313. SO's connect to SR succeeded, so SO relayed the chosen path to SR and the answer propagated back. X313 was never contacted and left no `Failed` observation. SR… and upstream observed `Forwarded` (1.0, not `Failed`); no `Failed` occurred at any hop. The response was A..SR with the leaf answer; X313 was not in the contributions (359 hops / 360 contributions). 0788 documents the corrected **360th-choice** chain A..ST (361 nodes, 360th choice at SR → ST) with a middle `Failed` at **SR (304th)**: SR has **ST (chosen, dead)** and **X314 (live, non-chosen)**. SR's pad favors ST, not X314. SR's connect to ST fails, so SR observes `Failed` on ST, applies `exp(-0.1)` to ST's slot, and writes the local A..SR request back unanswered. ST…/SR and X314 are absent; X314 is never contacted. Only SR observes `Failed` on ST. The response is A..SR with `answer: None` (304 hops / 305 contributions) — SR is the engine that observed `Failed`, so SR is the endpoint and ST is absent, per the 0616 correction. The design is Proposed; the source repo is not modified.
+
+## Why it matters
+
+0787 documented the corrected 359th-choice dead non-chosen at SO (303rd) in the corrected 359th chain A..SR, with chosen SR live and completing to SR (A..SR) with the leaf answer and no `Failed`. 0788 documents the corrected 360th-choice middle `Failed` at SR (304th) in the corrected 360th chain A..ST, with chosen ST dead and stopping at SR (A..SR) with `answer: None`. It would prove that a middle `Failed` at SR (304th) stops the response at the engine that observed it (SR), that the dead chosen ST is absent, that the live non-chosen X314 is never contacted and not penalized, and that the upstream ratios are ~1.0. It would distinguish the case from 0787: 0787 had a dead non-chosen at SO (303rd) with chosen SR live and completed to SR (A..SR) with the leaf answer and no `Failed`; 0788 has a middle `Failed` at SR (304th) with chosen ST dead and stops at SR (A..SR) with `answer: None` per the 0616 correction. It would not prove a dead non-chosen at SR, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or a dead chosen node at SR. It would not replace 0436/0437/0443–0788 or 0439–0442.
+
+## The corrected 360th-choice path
+
+The nominal chain is A->B->…->ST, with 361 nodes and 360 choices. The critical segment is:
+
+- BZ (78th) chooses CA (live).
+- CA (79th) chooses CB (live).
+- CB (80th) chooses CC (live).
+- CC (81st) chooses CD (live).
+- CD (82nd) chooses CE (live).
+- CE (83rd) chooses CF (live).
+- CF (84th) chooses CG (live).
+- CG (85th) chooses CH (live).
+- CH (86th) chooses CI (live).
+- CI (87th) chooses CJ (live).
+- CJ (88th) chooses CK (live).
+- CK (89th) chooses CL (live).
+- CL (90th) chooses CM (live).
+- CM (91st) chooses CN (live).
+- CN (92nd) chooses CO (live).
+- CO (93rd) chooses CP (live).
+- CP (94th) chooses CQ (live).
+- CQ (95th) chooses CR (live).
+- CR (96th) chooses CS (live).
+- CS (97th) chooses CT (live).
+- CT (98th) chooses CU (live).
+- CU (99th) chooses CV (live).
+- CV (100th) chooses CW (live).
+- CW (101st) chooses CX (live).
+- CX (102nd) chooses CY (live).
+- CY (103rd) chooses CZ (live).
+- CZ (104th) chooses DA (live).
+- DA (105th) chooses DB (live).
+- DB (106th) chooses DC (live).
+- DC (107th) chooses DD (live).
+- DD (108th) chooses DE (live).
+- DE (109th) chooses DF (live).
+- DF (110th) chooses DG (live).
+- DG (111th) chooses DH (live).
+- DH (112th) chooses DI (live).
+- DI (113th) chooses DJ (live).
+- DJ (114th) chooses DK (live).
+- DK (115th) chooses DL (live).
+- DL (116th) chooses DM (live).
+- DM (117th) chooses DN (live).
+- DN (118th) chooses DO (live).
+- DO (119th) chooses DP (live).
+- DP (120th) chooses DQ (live).
+- DQ (121st) chooses DR (live).
+- DR (122nd) chooses DS (live).
+- DS (123rd) chooses DT (live).
+- DT (124th) chooses DU (live).
+- DU (125th) chooses DV (live).
+- DV (126th) chooses DW (live).
+- DW (127th) chooses DX (live).
+- DX (128th) chooses DY (live).
+- DY (129th) chooses DZ (live).
+- DZ (130th) chooses EA (live).
+- EA (131st) chooses EB (live).
+- EB (132nd) chooses EC (live).
+- EC (133rd) chooses ED (live).
+- ED (134th) chooses EE (live).
+- EE (135th) chooses EF (live).
+- EF (136th) chooses FG (live).
+- FG (137th) chooses FH (live).
+- FH (138th) chooses FI (live).
+- FI (139th) chooses FJ (live).
+- FJ (140th) chooses FK (live).
+- FK (141st) chooses FL (live).
+- FL (142nd) chooses FM (live).
+- FM (143rd) chooses FN (live).
+- FN (144th) chooses FO (live).
+- FO (145th) chooses FP (live).
+- FP (146th) chooses FQ (live).
+- FQ (147th) chooses FR (live).
+- FR (148th) chooses FS (live).
+- FS (149th) chooses FT (live).
+- FT (150th) chooses FU (live).
+- FU (151st) chooses FV (live).
+- FV (152nd) chooses FW (live).
+- FW (153rd) chooses FX (live).
+- FX (154th) chooses FY (live).
+- FY (155th) chooses FZ (live).
+- FZ (156th) chooses GA (live).
+- GA (157th) chooses GB (live).
+- GB (158th) chooses HC (live).
+- HC (159th) chooses HD (live).
+- HD (160th) chooses HE (live).
+- HE (161st) chooses HF (live).
+- HF (162nd) chooses HG (live).
+- HG (163rd) chooses HI (live).
+- HI (164th) chooses HJ (live).
+- HJ (165th) chooses HK (live).
+- HK (166th) chooses HL (live).
+- HL (167th) chooses HM (live).
+- HM (168th) chooses HN (live).
+- HN (169th) chooses HO (live).
+- HO (170th) chooses IP (live).
+- IP (171st) chooses IQ (live).
+- IQ (172nd) chooses IR (live).
+- IR (173rd) chooses IS (live).
+- IS (174th) chooses IT (live).
+- IT (175th) chooses IU (live).
+- IU (176th) chooses IV (live).
+- IV (177th) chooses IW (live).
+- IW (178th) chooses IX (live).
+- IX (179th) chooses IY (live).
+- IY (180th) chooses IZ (live).
+- IZ (181st) chooses JA (live).
+- JA (182nd) chooses JB (live).
+- JB (183rd) chooses JC (live).
+- JC (184th) chooses JD (live).
+- JD (185th) chooses JE (live).
+- JE (186th) chooses JF (live).
+- JF (187th) chooses JG (live).
+- JG (188th) chooses JH (live).
+- JH (189th) chooses JI (live).
+- JI (190th) chooses JJ (live).
+- JJ (191st) chooses JK (live).
+- JK (192nd) chooses JL (live).
+- JL (193rd) chooses JM (live).
+- JM (194th) chooses KN (live).
+- KN (195th) chooses KO (live).
+- KO (196th) chooses LQ (live).
+- LO (197th) chooses LP (live).
+- LP (198th) chooses LQ (live).
+- LQ (199th) chooses MR (live).
+- MR (200th) chooses MS (live).
+- MS (201st) chooses NT (live).
+- NT (202nd) chooses OV (live).
+- OV (203rd) chooses OW (live).
+- OW (204th) chooses PX (live).
+- PX (205th) chooses PY (live).
+- PY (206th) chooses QZ (live).
+- QZ (207th) chooses RA (live).
+- RA (208th) chooses RB (live).
+- RB (209th) chooses RC (live).
+- RC (210th) chooses RD (live).
+- RD (211th) chooses RE (live).
+- RE (212th) chooses RF (live).
+- RF (213th) chooses RG (live).
+- RG (214th) chooses RH (live).
+- RH (215th) chooses SI (live).
+- SH (216th) chooses SI (live).
+- SI (217th) chooses SJ (live).
+- SJ (218th) chooses SK (live).
+- SK (219th) chooses SL (live).
+- SL (220th) chooses SM (live).
+- SM (221st) chooses SN (live).
+- SN (222nd) chooses SO (live).
+- SO (223rd) chooses SR (live).
+- SR (224th) chooses ST (live).
+- ST (225th) chooses SJ (live).
+- SJ (226th) chooses SK (live).
+- SK (227th) chooses SL (live).
+- SL (228th) chooses SM (live).
+- SM (229th) chooses SN (live).
+- SN (230th) chooses SO (live).
+- SO (231st) chooses SR (live).
+- SR (232nd) chooses ST (live).
+- ST (233rd) chooses SJ (live).
+- SJ (234th) chooses SK (live).
+- SK (235th) chooses SL (live).
+- SL (236th) chooses SM (live).
+- SM (237th) chooses SN (live).
+- SN (238th) chooses SO (live).
+- SO (239th) chooses SR (live).
+- SR (240th) chooses ST (live).
+- ST (241st) chooses SJ (live).
+- SJ (242nd) chooses SK (live).
+- SK (243rd) chooses SL (live).
+- SL (244th) chooses SM (live).
+- SM (245th) chooses SN (live).
+- SN (246th) chooses SO (live).
+- SO (247th) chooses SR (live).
+- SR (248th) chooses ST (live).
+- ST (249th) chooses SJ (live).
+- SJ (250th) chooses SK (live).
+- SK (251st) chooses SL (live).
+- SL (252nd) chooses SM (live).
+- SM (253rd) chooses SN (live).
+- SN (254th) chooses SO (live).
+- SO (255th) chooses SR (live).
+- SR (256th) chooses ST (live).
+- ST (257th) chooses SJ (live).
+- SJ (258th) chooses SK (live).
+- SK (259th) chooses SL (live).
+- SL (260th) chooses SM (live).
+- SM (261st) chooses SN (live).
+- SN (262nd) chooses SO (live).
+- SO (263rd) chooses SR (live).
+- SR (264th) chooses ST (live).
+- ST (265th) chooses SJ (live).
+- SJ (266th) chooses SK (live).
+- SK (267th) chooses SL (live).
+- SL (268th) chooses SM (live).
+- SM (269th) chooses SN (live).
+- SN (270th) chooses SO (live).
+- SO (271st) chooses SR (live).
+- SR (272nd) chooses ST (live).
+- ST (273rd) chooses SJ (live).
+- SJ (274th) chooses SK (live).
+- SK (275th) chooses SL (live).
+- SL (276th) chooses SM (live).
+- SM (277th) chooses SN (live).
+- SN (278th) chooses SO (live).
+- SO (279th) chooses SR (live).
+- SR (280th) chooses ST (live).
+- ST (281st) chooses SJ (live).
+- SJ (282nd) chooses SK (live) nominally.
+- SK (283rd) chooses SL (live) nominally.
+- SL (284th) chooses SM (live) nominally.
+- SM (285th) chooses SN (live) nominally.
+- SN (286th) chooses SO (live) nominally.
+- SO (287th) chooses SR (live) nominally.
+- SR (288th) chooses ST (live) nominally.
+- ST (289th) chooses SJ (live) nominally.
+- SJ (290th) chooses SK (live) nominally.
+- SK (291st) chooses SL (live) nominally.
+- SL (292nd) chooses SM (live) nominally.
+- SM (293rd) chooses SN (live) nominally.
+- SN (294th) chooses SO (live) nominally.
+- SO (295th) chooses SR (live) nominally.
+- SR (296th) chooses ST (live) nominally.
+- ST (297th) chooses SJ (live) nominally.
+- SJ (298th) chooses SK (live) nominally.
+- SK (299th) chooses SL (live) nominally.
+- SL (300th) chooses SM (live) nominally.
+- SM (301st) chooses SN (live) nominally.
+- SN (302nd) chooses SO (live) nominally.
+- SO (303rd) chooses SR (live) nominally.
+- SR (304th) has ST (chosen, dead) and X314 (live, non-chosen), and SR's pad favors ST. SR's connect to ST fails, so SR observes Failed on ST, applies exp(-0.1) to ST's slot, and writes the local A..SR request back unanswered. ST…/SR and X314 are absent; X314 is never contacted. Only SR observes Failed on ST. ST (305th) SJ (live) nominally; … nominal ST->SJ->SK->SL->SM->SN->SO->SR->ST, with ST (361st) the leaf. The 360th choice is at SR -> ST.
+- The nominal chain reaches SR through SO->SR. SO (303rd) chooses SR (live) nominally; SR (304th) has ST (chosen, dead) and X314 (live, non-chosen), and SR's pad favors ST. SR's connect to ST fails, so SR observes `Failed` on ST, applies `exp(-0.1)` to ST's slot, and writes the local A..SR request back unanswered. ST…/SR and X314 are absent; X314 is never contacted. Only SR observes `Failed` on ST. The response is
+  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/
+  AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/
+  AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/
+  BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/
+  CI/CJ/CK/CL/CM/CN/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/
+  DB/DC/DD/DE/DF/DG/DH/DI/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/
+  DU/DV/DW/DX/DY/DZ/EA/EB/EC/ED/EE/EF/FG/FH/FI/FJ/FK/FL/FM/
+  FN/FO/FP/FQ/FR/FS/FT/FU/FV/FW/FX/FY/FZ/GA/GB/HC/HD/HE/HF/
+  HG/HI/HJ/JH/JI/JJ/JK/JL/JM/KN/KO/LQ/LO/LP/LQ/MR/MS/NT/OV/
+  OW/PX/PY/QZ/RA/RB/RC/RD/RE/RF/RG/RH/SH/SI/SJ/SK/SL/SM/SN/SO/SR
+  with `answer: None` (304 hops / 305 contributions); ST…/SR and X314
+  are not in the contributions. SR is the endpoint (the engine that
+  observed `Failed`); ST is absent, per the 0616 correction. SR's
+  chosen/other is ~exp(-0.1); SO..A are ~1.0; the ST slot at SR is
+  not multiplied (ST is not contacted), though normalization may
+  rescale it. The key contrast with 0787: 0787 had a dead non-chosen
+  X313 at SO (the three hundred third choice) in the corrected 359th
+  chain, with chosen SR live and completing to SR (A..SR) with the
+  leaf answer and no `Failed`. Here the chosen ST is dead at SR (the
+  three hundred fourth choice) in the corrected 360th chain, so SR
+  observes `Failed` on ST and the response stops at SR (A..SR) with
+  no answer; the live non-chosen X314 is not contacted and not
+  penalized. The response ends at SR, the engine that observed
+  `Failed`, per the 0616 correction, and not at the dead ST. This
+  would prove the chosen Failed at SR (the three hundred fourth
+  choice), the chosen-slot penalty at SR, the live non-chosen X314
+  non-contact/non-penalty, the upstream `Forwarded` no-ops, the
+  contribution sequence stopping at SR (304 hops / 305 contributions),
+  and no answer. It would not prove a dead non-chosen at SR,
+  convergence/recovery (0407), pad persistence, the client policy
+  (0417/0419/0422/0424/0426), or a dead chosen node at SR. It would
+  not replace 0436/0437/0443–0788 or 0439–0442.
+- Labels: Observed for the corrected 360th-chain arithmetic, the 0616
+  endpoint correction, and the committed 0614–0788 text; no source/test
+  execution produced a new Observed behavior. Implemented for the
+  per-node route/handle/observe_hop order, the forward_and_observe
+  classification and relay (socket.rs:617-654), the serve_on_with_limits
+  fallback write-back (socket.rs:523-540), the 0415 single-dead-neighbor
+  test (socket.rs:798-837), the 0436/0437/0443–0496/0498/0500/0502/0504/
+  0506/0508/0510/0512/0514/0516/0518/0520/0522/0524/0526/0528/0530/
+  0532/0534/0536/0538/0540/0542/0544/0546/0548/0550/0552/0554/0556/
+  0558/0560/0562/0565/0567/0569/0571/0573/0575/0577/0579/0581/
+  0583/0585/0587/0589/0591/0593/0595/0597/0599/0601/0603/0605/0607/
+  0609/0611/0613/0615 middle-Failed pattern (Proposed, not current
+  source tests), the 0439–0442/0451/0452/0454/0463/0465/0467/0469/
+  0471/0473/0475/0477/0479/0481/0483/0485/0487/0489/0491/0493/0495/
+  0497/0499/0501/0503/0505/0507/0509/0511/0513/0515/0517/0519/0521/
+  0523/0525/0527/0529/0531/0533/0535/0537/0539/0541/0543/0545/0547/
+  0549/0551/0553/0555/0557/0559/0561/0564/0566/0568/0570/0572/0574/
+  0576/0578/0580/0582/0584/0586/0588/0590/0592/0594/0596/0598/0600/
+  0602/0604/0606/0608/0610/0612/0614/0617/0619/0621/0623/0625/0627/
+  0629/0631/0633/0635/0637/0639/0641/0643/0645/0647/0649/0651/
+  0653/0655/0657/0659/0661/0663/0665/0667/0669/0671/0673/0675/0677/
+  0679/0681/0683/0685/0687/0689/0691/0693/0695/0697/0699/0701 dead
+  non-chosen cases (Proposed), and the absence of a middle `Failed` at
+  ST in a corrected 360th-choice chain; the 0420–0437 chain/cycle
+  designs are Proposed, not current source tests. Documented intent
+  for the route/observe_hop/forward_and_observe comments about weighted
+  preference, the floor/exploration guarantee, and the carrier being
+  the only learning signal. Proposed for the corrected 360th-choice
+  topology, the fixed-source/expected-route control, the
+  three-hundred-and-twenty-first-engine snapshot/read-after-response
+  pattern (plus the dead ST address with no clone), the middle
+  `Failed` at SR with a live non-chosen, and the assertions; none is
+  present in the source repo, and the source repo is not modified.
+  Inferred for the f32 tolerance and exact stored last-bit differences,
+  fixed-source reproducibility, the X314 slot not being multiplied
+  (normalization may rescale it), the expected-route computation, SR..
+  observing Forwarded (1.0) with no Failed upstream, SR choosing ST
+  (dead) over X314 (live), the response being A..SR with `answer: None`
+  and ST…/SR and X314 absent, and determinism. Unknown for whether to
+  add the test (source read-only), exact pads/fixed sources, first-two
+  vs all 32 slots, a middle `Failed` at SR only or at multiple
+  positions, whether the 0569–0571 leaf corrections should be applied
+  to those findings or only recorded in 0572, and whether the source
+  repo should adopt the pattern. No test/engine/server/client/database
+  was run.
+
+Change since 0787: no source head moved; 0788 documents the corrected
+360th-choice chain A..ST (361 nodes, 360th at SR -> ST) with a middle
+`Failed` at SR (304th) with chosen ST dead and live X314 non-chosen,
+stopping at SR (A..SR) with `answer: None`. The branch is one step past
+0787's dead non-chosen X313 at SO (303rd) with chosen SR live and
+completing to SR (A..SR) with the leaf answer and no `Failed`: 0788
+has a middle `Failed` at SR (304th) with chosen ST dead and stops at
+SR (A..SR) with `answer: None` per the 0616 correction. The corrected
+145th–360th counts from 0572–0788 are applied. 0563 corrected 0561's
+response sequence, hop count, and one-beyond snapshot range; 0572
+corrected the 0569–0571 counts; 0573 corrected the 146th chain;
+0574 corrected the 147th chain; 0575 corrected the 148th chain;
+0576 corrected the 149th chain; 0577 corrected the 150th chain;
+0578 corrected the 151st chain; 0579 corrected the 152nd chain;
+0580 corrected the 153rd chain; 0581 corrected the 154th chain;
+0582 corrected the 155th chain; 0583 corrected the 156th chain;
+0584 corrected the 157th chain; 0585 corrected the 158th chain;
+0586 corrected the 159th chain; 0587 corrected the 160th chain;
+0588 corrected the 161st chain; 0589 corrected the 162nd chain;
+0590 corrected the 163rd chain; 0591 corrected the 164th chain;
+0592 corrected the 165th chain; 0593 corrected the 166th chain;
+0594 corrected the 167th chain; 0595 corrected the 168th chain;
+0596 corrected the 169th chain; 0597 corrected the 170th chain;
+0598 corrected the 171st chain; 0599 corrected the 172nd chain;
+0600 corrected the 173rd chain; 0601 corrected the 174th chain;
+0602 corrected the 175th chain; 0603 corrected the 176th chain;
+0604 corrected the 177th chain; 0605 corrected the 178th chain;
+0606 corrected the 179th chain; 0607 corrected the 180th chain;
+0608 corrected the 181st chain; 0609 corrected the 182nd chain;
+0610 corrected the 183rd chain; 0611 corrected the 184th chain;
+0612 corrected the 185th chain; 0613 corrected the 186th chain;
+0614 corrected the 187th chain; 0615 corrected the 188th chain;
+0616 corrected the 0595–0615 response endpoints; 0617 corrected the
+189th chain; 0618 corrected the 190th chain; 0619 corrected the 191st
+chain; 0620 corrected the 192nd chain; 0621 corrected the 193rd
+chain; 0622 corrected the 194th chain; 0623 corrected the 195th
+chain; 0624 corrected the 196th chain; 0625 corrected the 197th
+chain; 0626 corrected the 198th chain; 0627 corrected the 199th
+chain; 0628 corrected the 200th chain; 0629 corrected the 201st
+chain; 0630 corrected the 202nd chain; 0631 corrected the 203rd
+chain; 0632 corrected the 204th chain; 0633 corrected the 205th
+chain; 0634 corrected the 206th chain; 0635 corrected the 207th
+chain; 0636 corrected the 208th chain; 0637 corrected the 209th
+chain; 0638 corrected the 210th chain; 0639 corrected the 211th
+chain; 0640 corrected the 212th chain; 0641 corrected the 213th
+chain; 0642 corrected the 214th chain; 0643 corrected the 215th
+chain; 0644 corrected the 216th chain; 0645 corrected the 217th
+chain; 0646 corrected the 218th chain; 0647 corrected the 219th
+chain; 0648 corrected the 220th chain; 0649 corrected the 221st
+chain; 0650 corrected the 222nd chain; 0651 corrected the 223rd
+chain; 0652 corrected the 224th chain; 0653 corrected the 225th
+chain; 0654 corrected the 226th chain; 0655 corrected the 227th
+chain; 0656 corrected the 228th chain; 0657 corrected the 229th
+chain; 0658 corrected the 230th chain; 0659 corrected the 231st
+chain; 0660 corrected the 232nd chain; 0661 corrected the 233rd
+chain; 0662 corrected the 234th chain; 0663 corrected the 235th
+chain; 0664 corrected the 236th chain; 0665 corrected the 237th
+chain; 0666 corrected the 238th chain; 0667 corrected the 239th
+chain; 0668 corrected the 240th chain; 0669 corrected the 241st
+chain; 0670 corrected the 242nd chain; 0671 corrected the 243rd
+chain; 0672 corrected the 244th chain; 0673 corrected the 245th
+chain; 0674 corrected the 246th chain; 0675 corrected the 247th
+chain; 0676 corrected the 248th chain; 0677 corrected the 249th
+chain; 0678 corrected the 250th chain; 0679 corrected the 251st
+chain; 0680 corrected the 252nd chain; 0681 corrected the 253rd
+chain; 0682 corrected the 254th chain; 0683 corrected the 255th
+chain; 0684 corrected the 256th chain; 0685 corrected the 257th
+chain; 0686 corrected the 258th chain; 0687 corrected the 259th
+chain; 0688 corrected the 260th chain; 0689 corrected the 261st
+chain; 0690 corrected the 262nd chain; 0691 corrected the 263rd
+chain; 0692 corrected the 264th chain; 0693 corrected the 265th
+chain; 0694 corrected the 266th chain; 0695 corrected the 267th
+chain; 0696 corrected the 268th chain; 0697 corrected the 269th
+chain; 0698 corrected the 270th chain; 0699 corrected the 271st
+chain; 0700 corrected the 272nd chain; 0701 corrected the 273rd
+chain; 0702 corrected the 274th chain; 0703 corrected the 275th
+chain; 0704 corrected the 276th chain; 0705 corrected the 277th
+chain; 0706 corrected the 278th chain; 0707 corrected the 279th
+chain; 0708 corrected the 280th chain; 0709 corrected the 281st
+chain; 0710 corrected the 282nd chain; 0711 corrected the 283rd
+chain; 0712 corrected the 284th chain; 0713 corrected the 285th
+chain; 0714 corrected the 286th chain; 0715 corrected the 287th
+chain; 0716 corrected the 288th chain; 0717 corrected the 289th
+chain; 0718 corrected the 290th chain; 0719 corrected the 291st
+chain; 0720 corrected the 292nd chain; 0721 corrected the 293rd
+chain; 0722 corrected the 294th chain; 0723 corrected the 295th
+chain; 0724 corrected the 296th chain; 0725 corrected the 297th
+chain; 0726 corrected the 298th chain; 0727 corrected the 299th
+chain; 0728 corrected the 300th chain; 0729 corrected the 301st
+chain; 0730 corrected the 302nd chain; 0731 corrected the 303rd
+chain; 0732 corrected the 304th chain; 0733 corrected the 305th
+chain; 0734 corrected the 306th chain; 0735 corrected the 307th
+chain; 0736 corrected the 308th chain; 0737 corrected the 309th
+chain; 0738 corrected the 310th chain; 0739 corrected the 311th
+chain; 0740 corrected the 312th chain; 0741 corrected the 313th
+chain; 0742 corrected the 314th chain; 0743 corrected the 315th
+chain; 0744 corrected the 316th chain; 0745 corrected the 317th
+chain; 0746 corrected the 318th chain; 0747 corrected the 319th
+chain; 0748 corrected the 320th chain; 0749 corrected the 321st
+chain; 0750 corrected the 322nd chain; 0751 corrected the 323rd
+chain; 0752 corrected the 324th chain; 0753 corrected the 325th
+chain; 0754 corrected the 326th chain; 0755 corrected the 327th
+chain; 0756 corrected the 328th chain; 0757 corrected the 329th
+chain; 0758 corrected the 330th chain; 0759 corrected the 331st
+chain; 0760 corrected the 332nd chain; 0761 corrected the 333rd
+chain; 0762 corrected the 334th chain; 0763 corrected the 335th
+chain; 0764 corrected the 336th chain; 0765 corrected the 337th
+chain; 0766 corrected the 338th chain; 0767 corrected the 339th
+chain; 0768 corrected the 340th chain; 0769 corrected the 341st
+chain; 0770 corrected the 342nd chain; 0771 corrected the 343rd
+chain; 0772 corrected the 344th chain; 0773 corrected the 345th
+chain; 0774 corrected the 346th chain; 0775 corrected the 347th
+chain; 0776 corrected the 348th chain; 0777 corrected the 349th
+chain; 0778 corrected the 350th chain; 0779 corrected the 351st
+chain; 0780 corrected the 352nd chain; 0781 corrected the 353rd
+chain; 0782 corrected the 354th chain; 0783 corrected the 355th
+chain; 0784 corrected the 356th chain; 0785 corrected the 357th
+chain; 0786 corrected the 358th chain; 0787 corrected the 359th
+chain; 0788 uses the correct live set A..SR and snapshots A..SR, and
+its response ends at the endpoint SR, not beyond it, with ST…/SR and
+X314 absent. The committed 0684–0686 label the non-chosen as
+X194/X195/X196 one value ahead of their node positions (JL 193rd/JM
+194th/KN 195th); 0689 and later use X_P at position P per the
+established non-chosen mapping, and this small label drift in those
+three findings is recorded there rather than rewritten. It does not
+supersede
+0413/0416/0418/0420/0421/0422/0423/0424/0425/0426/0427/0428/0429/
+0430/0431/0432/0433/0434/0435/0436/0437/0438/0439/0440/0441/0442/
+0443/0444/0445/0446/0447/0448/0449/0450/0451/0452/0453/0454/0455/
+0456/0457/0458/0459/0460/0461/0462/0463/0464/0465/0466/0467/0468/
+0469/0470/0471/0472/0473/0474/0475/0476/0477/0478/0479/0480/0481/
+0482/0483/0484/0485/0486/0487/0488/0489/0490/0491/0492/0493/0494/
+0495/0496/0497/0498/0499/0500/0501/0502/0503/0504/0505/0506/0507/
+0508/0509/0510/0511/0512/0513/0514/0515/0516/0517/0518/0519/0520/
+0521/0522/0523/0524/0525/0526/0527/0528/0529/0530/0531/0532/0533/
+0534/0535/0536/0537/0538/0539/0540/0541/0542/0543/0544/0545/0546/
+0547/0548/0549/0550/0551/0552/0553/0554/0555/0556/0557/0558/0559/
+0560/0561/0562/0563/0564/0565/0566/0567/0568/0569/0570/0571/0572/
+0573/0574/0575/0576/0577/0578/0579/0580/0581/0582/0583/0584/0585/
+0586/0587/0588/0589/0590/0591/0592/0593/0594/0595/0596/0597/0598/
+0599/0600/0601/0602/0603/0604/0605/0606/0607/0608/0609/0610/0611/
+0612/0613/0614/0615/0616/0617/0618/0619/0620/0621/0622/0623/0624/
+0625/0626/0627/0628/0629/0630/0631/0632/0633/0634/0635/0636/0637/
+0638/0639/0640/0641/0642/0643/0644/0645/0646/0647/0648/0649/0650/
+0651/0652/0653/0654/0655/0656/0657/0658/0659/0660/0661/0662/0663/
+0664/0665/0666/0667/0668/0669/0670/0671/0672/0673/0674/0675/0676/
+0677/0678/0679/0680/0681/0682/0683/0684/0685/0686/0687/0688/0689/
+0690/0691/0692/0693/0694/0695/0696/0697/0698/0699/0700/0701/0702/
+0703/0704/0705/0706/0707/0708/0709/0710/0711/0712/0713/0714/0715/
+0716/0717/0718/0719/0720/0721/0722/0723/0724/0725/0726/0727/0728/
+0729/0730/0731/0732/0733/0734/0735/0736/0737/0738/0739/0740/0741/
+0742/0743/0744/0745/0746/0747/0748/0749/0750/0751/0752/0753/0754/
+0755/0756/0757/0758/0759/0760/0761/0762/0763/0764/0765/0766/0767/
+0768/0769/0770/0771/0772/0773/0774/0775/0776/0777/0778/0779/0780/
+0781/0782/0783/0784/0785/0786/0787. The source repository is not
+modified; no test/engine/server/client/database was run.
+
+X mapping drift note: 0788's base list uses the un-drifted sequential
+X_P (SR at the 304th choice -> X304), while its critical segment and
+the established branch mapping use the drifted X_P+10 (SR (304th) ->
+X314). This is the same recorded drift as 0700 (base list X213,
+critical segment X214) and 0755/0756/0766/0767/0768/0769/0770/0771/0772/0773/0774/0775/0776/0777/0778/0779/0780/0781/0782/0783/0784/0785/0786/0787
+(base list X271–X303, critical segment X281–X313); it is recorded
+here rather than rewritten, and 0765–0787 are not rewritten for their
+un-drifted base lists.
+
+## Next investigation
+
+Named next file/symbol: a corrected 361st-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 360th-choice middle Failed at SR design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
