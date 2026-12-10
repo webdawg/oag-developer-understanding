@@ -64061,6 +64061,16 @@ repository is not modified; no
 test/engine/server/client/database was run. The `goal-check.sh` run
 after this journal entry was `SCORE: -7584`, exit 1 by design.
 
+X mapping drift note: 0766's base list uses the un-drifted sequential
+X_P (ST at the 281st choice -> X281, SJ at the 282nd -> X282, SK at
+the 283rd -> X283), while its critical segment and the established
+branch mapping use the drifted X_P+10 (ST (281st) -> X291,
+SJ (282nd) -> X292, SK (283rd) -> X293). This is the same recorded
+drift as 0700 (base list X213, critical segment X214) and 0755/0756
+(base list X271/X272/X273/X274, critical segment X281/X282/X283/X284);
+it is recorded here rather than rewritten, and 0765 is not rewritten
+for its un-drifted base list.
+
 ## Next investigation
 
 Named next file/symbol: a corrected 339th-choice or longer chain with pruning at another position, a middle-choice classification at another position, a dead non-chosen neighbor at another position, or a client-policy implementation if the source team adopts the proposed 0426 harness, using `Engine::route`/`Engine::handle`/`Engine::observe_hop` and `socket::forward_and_observe` for the chain/classification cases and the test-only `decide`/`Action`/stub transport for the policy case. Any new middle-Failed finding must name the engine that observed `Failed` as the response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order, and must not name the dead chosen next. The corrected 338th-choice middle Failed at SJ design is closed as documentation; the next mechanism is a longer chain, another classification at another position, or an adopted client-policy implementation.
