@@ -92314,3 +92314,88 @@ Named next file/symbol: a correction finding for the stale header — findings 0
 Record: the committed 0837, 0838, and 0839 findings end mid-sentence at "Any new midd" in this section; their journal entries contain the complete next designs (0837 -> 0838, 0838 -> 0839, 0839 -> 0840), and the 0840–0909 journal entries carry the 0909 -> 0910 -> 0911 designs. The truncation is an incomplete ending, not a false citation; it is recorded here rather than rewritten in those findings, which remain as committed.
 
 -10301
+
+2026-12-14 — finding 0910: correction for the stale 0843 header in findings 0844–0908
+
+0910 records that findings 0844 through 0908 (65 committed files) all begin with
+the line "# 0843 — Corrected 415th-choice chain with a dead non-chosen at SK",
+even though each body documents the chain its file number and its Change since
+section describe. 0843 carries the correct header for itself, and 0909 carries
+"# 0909 — Corrected 481st-choice chain with a dead non-chosen at WW". The drift
+begins at 0844, the first file copied from 0843 without replacing its first
+line. The bodies, Change since headers, and node lists in 0844–0908 match their
+own numbers; the first line is the only line found inconsistent. The committed
+files remain as committed; 0910 is the correction finding, not a rewrite. Labels:
+Observed (the header lines were read with head -1), Implemented (this finding
+records the defect), Documented intent (each header was intended to name its own
+finding), Inferred (the cause is copying the previous file without updating line
+1), Proposed (a per-file correction replacing only line 1 in 0844–0908), Unknown
+(whether the team will apply it). Base scenarios are documentation scenarios,
+not runtime chains: reading 0908 by number expects a 480th chain but sees a 415th
+header; reading 0843 gets the correct 415th header; reading 0909 gets the correct
+481st header. No engine, test, server, or client was run; this is source-file
+inspection only. The 0909 finding's Record (header defect) note records the same
+fact from the file's own side.
+
+The 0844 finding records the correction to the 0841/0843 response-list tails:
+0841 ends `.../SO/ST` and 0843 ends `.../SO/ST/SJ/SK`, while the committed 0841
+and 0843 findings remain as written. 0910 is about headers, not response tails,
+and does not repeat that correction.
+
+Change since 0909: no source head moved; 0910 records the header defect.
+0909 is the first finding with its own corrected header; 0844–0908 remain as
+committed with the stale header. The chain series resumes at 0911 with the
+corrected 482nd-choice chain A..WZ (483 nodes, 482nd at WY -> WZ) with a middle
+`Failed` at WY (426th): WY has WZ (chosen, dead) and X436 (live, non-chosen);
+WY's pad favors WZ; WY's connect to WZ fails, so WY observes `Failed` on WZ,
+applies `exp(-0.1)` to WZ's slot, and writes the local A..WY request back
+unanswered; WZ…/WY and X436 are absent; X436 is never contacted; only WY
+observes `Failed` on WZ; the response is A..WY with `answer: None` (426 hops /
+427 contributions); WY is the endpoint per the 0616 correction, and WZ is absent.
+Contrast 0909: dead non-chosen X435 at WW (425th) with chosen WY (426th) live,
+completing A..WY (481/482) leaf answer, no Failed. 0910 does not replace any
+chain finding; it records a label defect in 0844–0908. The source repository is
+not modified; no test/engine/server/client/database was run. The journal entry
+lives in JOURNAL.md only.
+
+-10320
+
+X mapping drift note: 0910 is not a chain step, so it carries no X_P mapping;
+the 0909 base/critical drift (base X425 vs critical X435, recorded not rewritten)
+belongs to the 481st chain and is stated there. 0765–0909 are not rewritten for
+their un-drifted base lists.
+
+## Next investigation
+
+Named next file/symbol: 0911, the corrected 482nd-choice chain A..WZ (483
+nodes, 482nd at WY -> WZ) with a middle `Failed` at WY (426th): WY has WZ
+(chosen, dead) and X436 (live, non-chosen); WY's pad favors WZ; WY's connect to
+WZ fails, so WY observes `Failed` on WZ, applies `exp(-0.1)` to WZ's slot, and
+writes the local A..WY request back unanswered; WZ…/WY and X436 are absent;
+X436 is never contacted; only WY observes `Failed` on WZ; the response is A..WY
+with `answer: None` (426 hops / 427 contributions); WY is the endpoint per the
+0616 correction, and WZ is absent. Contrast 0910: 0910 records the header
+defect and has no chain; the dead chosen WZ is not named as a response endpoint.
+The next design after 0911 is the corrected 483rd-choice chain A..WA (484
+nodes, 483rd at WZ -> WA) with a dead non-chosen X437 at WY (427th): WY has WA
+(chosen, live) and X437 (dead, non-chosen); WY's pad favors WA; WY's connect to
+WA succeeds; WA…/upstream observe `Forwarded` (1.0, not `Failed`); no `Failed`
+occurs at any hop; the response is A..WA with the leaf answer (483 hops / 484
+contributions); X437 is not in the contributions; WA is the leaf, not the
+endpoint that observed anything; WY ~exp(0.1), WA..A and upstream ~1.0; the
+X437 slot at WY is not multiplied. Contrast 0912: middle `Failed` at WY (426th)
+with chosen WZ (427th) dead and live X436 non-chosen, stopping at WY
+(A..WY, 426/427) with `answer: None` per the 0616 correction, WZ absent. Any
+new middle-Failed finding must name the engine that observed `Failed` as the
+response endpoint, per the `socket.rs:523-540` and `engine.rs:517-558` order,
+and must not name the dead chosen next. The 0910 header correction is closed as
+documentation; the next mechanism is the chain step at 0911, then 0912.
+
+Record: the committed 0837, 0838, and 0839 findings end mid-sentence at "Any
+new midd" in their Next investigation; their journal entries contain the
+complete next designs (0837 -> 0838, 0838 -> 0839, 0839 -> 0840), and the
+0840–0910 journal entries carry the 0910 -> 0911 -> 0912 designs. The
+truncation is an incomplete ending, not a false citation; it is recorded here
+rather than rewritten in those findings, which remain as committed.
+
+-10320
