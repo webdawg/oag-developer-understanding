@@ -11,7 +11,7 @@ open-agent-graph `fb54e431332a030a566099c76fb2558084765422`, oag-mesh
 `73fadb3ccdc6249fb21d0410e1b5a794be70fe40`, and data-roads
 `b5cd2f4e8618f955eb06dd1c4d3edc7234041a7e`.
 
-Findings `0001`–`0837` exist. The latest findings close the
+Findings `0001`–`0838` exist. The latest findings close the
 client-policy branch: 0426 documents a proposed standalone test-only
 harness for the 0424 `decide`/`Action` design (pure policy tests, stub
 typed transport, action loop, old `send_with` compatibility, and base
@@ -1005,6 +1005,9 @@ answer (0377), and the embedding cache/recompute path: node-text
   `JOURNAL.md` is the authoritative
   append-only record; this file is a short status only.
 
+0838 then documents the corrected 410th-choice chain A..SM (411 nodes, 410th at SL -> SM) with a middle Failed at SL (354th): SM chosen dead and X364 live non-chosen. SL's pad favors SM, not X364; SL's connect to SM fails, so SL observes Failed on SM, applies exp(-0.1), and writes the local A..SL request back unanswered; SM…/SL and X364 are absent; X364 is never contacted; only SL observes Failed on SM; the response is A..SL with answer None (354 hops / 355 contributions) and SL is the endpoint per the 0616 correction, with SM absent. SL chosen/other ~exp(-0.1); RK..A ~1.0; the SM slot at SL is not multiplied (normalization may rescale). Base scenarios: Answered A..SM (410 hops / 411 contributions); last-choice Forwarded (SM no neighbors/NoRoute; SM in response; GF..A Forwarded); last-choice Failed (SM dead -> GF observes Failed, response A..GF no SM; endpoint GF per 0616). Would prove middle Failed at SL (354th), chosen-slot penalty at SL, X364 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at SL (354/355), no answer; would not prove dead non-chosen at SL, convergence/recovery (0407), pad persistence, client policy, or dead chosen node at SL; would not replace 0436/0437/0443–0838 or 0439–0442. Contrast 0837: dead non-chosen X363 at SK (353rd) with chosen SL (354th) live, completing to SL (A..SL, 409/410) leaf answer, no Failed. 0838 uses the correct live set A..SM and snapshots A..SM; the response ends at the endpoint SL, not beyond it, with SM…/SL and X364 absent. Proposed, not present; the source repo is not modified and no test was run. The corrected 410th chain uses the corrected 145th–410th counts from 0572–0838.
+
+
 0837 then documents the corrected 409th-choice chain A..SL (410 nodes, 409th at SK -> SL) with a dead non-chosen X363 at SK (353rd) and a live chosen SL (354th). SK's pad favors SL, not X363; SK's connect to SL succeeds, so SK relays the chosen path to SL and the answer propagates back; X363 is never contacted and leaves no Failed observation; SL… and upstream observe Forwarded (1.0, not Failed); no Failed occurs at any hop; the response is A..SL with the leaf answer and X363 is not in the contributions (409 hops / 410 contributions). SK chosen/other ~exp(0.1); SL..A and upstream ~1.0; the X363 slot at SK is not multiplied (normalization may rescale). Base scenarios: Answered A..SL (409 hops / 410 contributions); last-choice Forwarded (SL no neighbors/NoRoute; SL in response; GF..A Forwarded); last-choice Failed (SL dead -> GF observes Failed, response A..GF no SL; endpoint GF per 0616). Would prove dead non-chosen at SK (353rd), live chosen path unaffected, no Failed observation, full A..SL contribution sequence with leaf answer, X363 absent, SK ~exp(0.1), upstream ~1.0; would not prove middle Failed at SK, convergence/recovery (0407), pad persistence, client policy, or dead chosen node at SK; would not replace 0436/0437/0443–0837 or 0439–0442. Contrast 0836: middle Failed at SJ (352nd) with chosen SK (353rd) dead and live X362 non-chosen, stopping at SJ (A..SJ, 352/353) answer None per the 0616 correction, SK absent. 0837 uses the correct live set A..SL and snapshots A..SL; the response ends at the leaf SL, not beyond it, with X363 absent. Proposed, not present; the source repo is not modified and no test was run. The corrected 409th chain uses the corrected 145th–409th counts from 0572–0837.
 
 
@@ -1026,3 +1029,5 @@ answer (0377), and the embedding cache/recompute path: node-text
    no finding, or a claim that no longer matches the current source.
 3. Run `bash scripts/goal-check.sh` (it always exits 1 by design) and append
    the result and the next target to `JOURNAL.md`.
+
+SCORE: -8952
