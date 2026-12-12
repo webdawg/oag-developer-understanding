@@ -20,283 +20,310 @@ The design is Proposed; the source repo is not modified.
 
 0842 documented the corrected 414th-choice middle `Failed` at ST (358th) in the corrected 414th chain A..SJ, with chosen SJ dead and stopping at ST (A..ST) with `answer: None` per the 0616 correction. 0843 documented the corrected 415th-choice dead non-chosen at SJ (359th) in the corrected 415th chain A..SK, with chosen SK live and completing to SK (A..SK) with the leaf answer and no `Failed`. 0844 documented the corrected 416th-choice middle `Failed` at SK (360th) in the corrected 416th chain A..SL, with chosen SL dead and live X370 non-chosen, stopping at SK (A..SK) with `answer: None` per the 0616 correction. 0845 documented the corrected 417th-choice dead non-chosen at SL (361st) in the corrected 417th chain A..SM, with chosen SM live and completing to SM (A..SM) with the leaf answer and no `Failed`. 0846 documented the corrected 418th-choice middle `Failed` at SM (362nd) in the corrected 418th chain A..SN, with chosen SN dead and live X372 non-chosen, stopping at SM (A..SM) with `answer: None` per the 0616 correction. 0847 documented the corrected 419th-choice dead non-chosen at SN (363rd) in the corrected 419th chain A..SO, with chosen SO live and completing to SO (A..SO) with the leaf answer and no `Failed`. 0848 documented the corrected 420th-choice middle `Failed` at SO (364th) in the corrected 420th chain A..SP, with chosen SP dead and live X374 non-chosen, stopping at SO (A..SP) with `answer: None` per the 0616 correction. 0849 documented the corrected 421st-choice dead non-chosen at SP (365th) in the corrected 421st chain A..SQ, with chosen SQ live and completing to SQ (A..SQ) with the leaf answer and no `Failed`. 0850 documented the corrected 422nd-choice middle `Failed` at SQ (366th) in the corrected 422nd chain A..SR, with chosen SR dead and live X376 non-chosen, stopping at SQ (A..SQ) with `answer: None` per the 0616 correction. 0851 documented the corrected 423rd-choice dead non-chosen at SR (367th) in the corrected 423rd chain A..SS, with chosen SS live and completing to SS (A..SS) with the leaf answer and no `Failed`. 0852 documented the corrected 424th-choice middle `Failed` at SS (368th) in the corrected 424th chain A..ST, with chosen ST dead and live X378 non-chosen, stopping at SS (A..SS) with `answer: None` per the 0616 correction. 0853 documented the corrected 425th-choice dead non-chosen at ST (369th) in the corrected 425th chain A..SU, with chosen SU live and completing to SU (A..SU) with the leaf answer and no `Failed`. 0854 documented the corrected 426th-choice middle `Failed` at SU (370th) in the corrected 426th chain A..SV, with chosen SV dead and live X380 non-chosen, stopping at SU (A..SU) with `answer: None` per the 0616 correction. 0855 documented the corrected 427th-choice dead non-chosen at SV (371st) in the corrected 427th chain A..SW, with chosen SW live and completing to SW (A..SW) with the leaf answer and no `Failed`. 0856 documented the corrected 428th-choice middle `Failed` at SW (372nd) in the corrected 428th chain A..SX, with chosen SX dead and live X382 non-chosen, stopping at SW (A..SW) with `answer: None` per the 0616 correction. 0857 documented the corrected 429th-choice dead non-chosen at SX (373rd) in the corrected 429th chain A..SY, with chosen SY live and completing to SY (A..SY) with the leaf answer and no `Failed`. 0858 documented the corrected 430th-choice middle `Failed` at SY (374th) in the corrected 430th chain A..SZ, with chosen SZ dead and live X384 non-chosen, stopping at SY (A..SY) with `answer: None` per the 0616 correction. 0859 documented the corrected 431st-choice dead non-chosen at SY (375th) in the corrected 431st chain A..TA, with chosen TA live and completing to TA (A..TA) with the leaf answer and no `Failed`. 0860 documented the corrected 432nd-choice middle `Failed` at TA (376th) in the corrected 432nd chain A..TB, with chosen TB dead and live X386 non-chosen, stopping at TA (A..TA) with `answer: None` per the 0616 correction. 0861 documented the corrected 433rd-choice dead non-chosen at TA (377th) in the corrected 433rd chain A..TC, with chosen TC live and completing to TC (A..TC) with the leaf answer and no `Failed`. 0862 documented the corrected 434th-choice middle `Failed` at TC (378th) in the corrected 434th chain A..TD, with chosen TD dead and live X388 non-chosen, stopping at TC (A..TC) with `answer: None` per the 0616 correction. 0863 documented the corrected 435th-choice dead non-chosen at TC (379th) in the corrected 435th chain A..TE, with chosen TE live and completing to TE (A..TE) with the leaf answer and no `Failed`. 0864 documented the corrected 436th-choice middle `Failed` at TE (380th) in the corrected 436th chain A..TF, with chosen TF dead and live X390 non-chosen, stopping at TE (A..TE) with `answer: None` per the 0616 correction. 0865 documented the corrected 437th-choice dead non-chosen at TE (381st) in the corrected 437th chain A..TG, with chosen TG live and completing to TG (A..TG) with the leaf answer and no `Failed`. 0866 documented the corrected 438th-choice middle `Failed` at TG (382nd) in the corrected 438th chain A..TH, with chosen TH dead and live X392 non-chosen, stopping at TG (A..TG) with `answer: None` per the 0616 correction. 0867 documented the corrected 439th-choice dead non-chosen at TG (383rd) in the corrected 439th chain A..TI, with chosen TI live and completing to TI (A..TI) with the leaf answer and no `Failed`. 0868 documented the corrected 440th-choice middle `Failed` at TI (384th) in the corrected 440th chain A..TJ, with chosen TJ dead and live X394 non-chosen, stopping at TI (A..TI) with `answer: None` per the 0616 correction. 0869 documented the corrected 441st-choice dead non-chosen at TI (385th) in the corrected 441st chain A..TK, with chosen TK live and completing to TK (A..TK) with the leaf answer and no `Failed`. 0870 documented the corrected 442nd-choice middle `Failed` at TK (386th) in the corrected 442nd chain A..TL, with chosen TL dead and live X396 non-chosen, stopping at TK (A..TK) with `answer: None` per the 0616 correction. 0871 documented the corrected 443rd-choice dead non-chosen at TK (387th) in the corrected 443rd chain A..TM, with chosen TM live and completing to TM (A..TM) with the leaf answer and no `Failed`. 0872 documented the corrected 444th-choice middle `Failed` at TM (388th) in the corrected 444th chain A..TN, with chosen TN dead and live X398 non-chosen, stopping at TM (A..TM) with `answer: None` per the 0616 correction. 0873 documented the corrected 445th-choice dead non-chosen at TM (389th) in the corrected 445th chain A..TO, with chosen TO live and completing to TO (A..TO) with the leaf answer and no `Failed`. 0874 documented the corrected 446th-choice middle `Failed` at TO (390th) in the corrected 446th chain A..UP, with chosen UP dead and live X400 non-chosen, stopping at TO (A..TO) with `answer: None` per the 0616 correction. 0875 documented the corrected 447th-choice dead non-chosen at TO (391st) in the corrected 447th chain A..UQ, with chosen UQ live and completing to UQ (A..UQ) with the leaf answer and no `Failed`. 0876 documented the corrected 448th-choice middle `Failed` at UQ (392nd) in the corrected 448th chain A..UR, with chosen UR dead and live X402 non-chosen, stopping at UQ (A..UQ) with `answer: None` per the 0616 correction. 0877 documented the corrected 449th-choice dead non-chosen at UQ (393rd) in the corrected 449th chain A..US, with chosen US live and completing to US (A..US) with the leaf answer and no `Failed`. 0878 documented the corrected 450th-choice middle `Failed` at US (394th) in the corrected 450th chain A..UT, with chosen UT dead and live X404 non-chosen, stopping at US (A..US) with `answer: None` per the 0616 correction. 0879 documented the corrected 451st-choice dead non-chosen at US (395th) in the corrected 451st chain A..UV, with chosen UV live and completing to UV (A..UV) with the leaf answer and no `Failed`. 0880 documented the corrected 452nd-choice middle `Failed` at UV (396th) in the corrected 452nd chain A..UW, with chosen UW dead and live X406 non-chosen, stopping at UV (A..UV) with `answer: None` per the 0616 correction. 0881 documented the corrected 453rd-choice dead non-chosen at UV (397th) in the corrected 453rd chain A..UX, with chosen UX live and completing to UX (A..UX) with the leaf answer and no `Failed`. 0882 documents the corrected 454th-choice middle `Failed` at UX (398th) in the corrected 454th chain A..VX, with chosen VX dead and live X408 non-chosen, stopping at UX (A..UX) with `answer: None` per the 0616 correction. It would prove middle `Failed` at UX (398th), chosen-slot penalty at UX, X408 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at UX (398/399), no answer; would not prove dead non-chosen at UX, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at UX. It would distinguish the case from 0881: 0881 had a dead non-chosen X407 at UV (397th) with chosen UX live, completing to UX (A..UX, 453/454) with the leaf answer and no `Failed`; 0882 has a middle `Failed` at UX (398th) with chosen VX (399th) dead and live X408 non-chosen, stopping at UX (A..UX, 398/399) with `answer: None`. It would not prove middle `Failed` at UX, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at UX. 0884 documents the corrected 456th-choice middle `Failed` at VY (400th) in the corrected 456th chain A..VZ, with chosen VZ dead and live X410 non-chosen, stopping at VY (A..VY, 400/401) with `answer: None` per the 0616 correction. It would prove middle `Failed` at VY (400th), chosen-slot penalty at VY, X410 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at VY (400/401), no answer; would not prove dead non-chosen at VY, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at VY. It would distinguish the case from 0883: 0883 had a dead non-chosen X409 at UX (399th) with chosen VY (400th) live, completing to VY (A..VY, 455/456) with the leaf answer and no `Failed`; 0884 has a middle `Failed` at VY (400th) with chosen VZ (401st) dead and live X410 non-chosen, stopping at VY (A..VY, 400/401) with `answer: None`. It would not prove middle `Failed` at VY, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at VY. 0885 documents the corrected 457th-choice dead non-chosen at VY (401st) in the corrected 457th chain A..WA, with chosen WA live and X411 dead non-chosen, completing to WA (A..WA, 457/458) with the leaf answer and no `Failed`. It would prove dead non-chosen at VY (401st), live chosen path unaffected, no `Failed` observation, full A..WA contribution sequence with leaf answer, X411 absent, VY ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at VY, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at VY. It would distinguish the case from 0884: 0884 had a middle `Failed` at VY (400th) with chosen VZ (401st) dead and live X410 non-chosen, stopping at VY (A..VY, 400/401) with `answer: None` per the 0616 correction; 0885 has a dead non-chosen X411 at VY (401st) with chosen WA (402nd) live, completing to WA (A..WA, 457/458) with the leaf answer and no `Failed`. It would not prove middle `Failed` at VY, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at VY. 0886 documents the corrected 458th-choice middle `Failed` at WA (402nd) in the corrected 458th chain A..WB, with chosen WB dead and live X412 non-chosen, stopping at WA (A..WA, 402/403) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WA (402nd), chosen-slot penalty at WA, X412 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WA (402/403), no answer; would not prove dead non-chosen at WA, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WA. It would distinguish the case from 0885: 0885 had a dead non-chosen X411 at VY (401st) with chosen WA (402nd) live, completing to WA (A..WA, 457/458) with the leaf answer and no `Failed`; 0886 has a middle `Failed` at WA (402nd) with chosen WB (403rd) dead and live X412 non-chosen, stopping at WA (A..WA, 402/403) with `answer: None`. It would not prove middle `Failed` at WA, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WA. 0887 documents the corrected 459th-choice dead non-chosen at WA (403rd) in the corrected 459th chain A..WC, with chosen WC live and X413 dead non-chosen, completing to WC (A..WC, 459/460) with the leaf answer and no `Failed`. It would prove dead non-chosen at WA (403rd), live chosen path unaffected, no `Failed` observation, full A..WC contribution sequence with leaf answer, X413 absent, WA ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WA, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WA. It would distinguish the case from 0886: 0886 had a middle `Failed` at WA (402nd) with chosen WB (403rd) dead and live X412 non-chosen, stopping at WA (A..WA, 402/403) with `answer: None` per the 0616 correction; 0887 has a dead non-chosen X413 at WA (403rd) with chosen WC (404th) live, completing to WC (A..WC, 459/460) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WA, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WA. 0888 documents the corrected 460th-choice middle `Failed` at WC (404th) in the corrected 460th chain A..WD, with chosen WD dead and live X414 non-chosen, stopping at WC (A..WC, 404/405) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WC (404th), chosen-slot penalty at WC, X414 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WC (404/405), no answer; would not prove dead non-chosen at WC, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WC. It would distinguish the case from 0887: 0887 had a dead non-chosen X413 at WA (403rd) with chosen WC (404th) live, completing to WC (A..WC, 459/460) with the leaf answer and no `Failed`; 0888 has a middle `Failed` at WC (404th) with chosen WD (405th) dead and live X414 non-chosen, stopping at WC (A..WC, 404/405) with `answer: None`. It would not prove middle `Failed` at WC, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WC. 0889 documents the corrected 461st-choice dead non-chosen at WC (405th) in the corrected 461st chain A..WE, with chosen WE live and X415 dead non-chosen, completing to WE (A..WE, 461/462) with the leaf answer and no `Failed`. It would prove dead non-chosen at WC (405th), live chosen path unaffected, no `Failed` observation, full A..WE contribution sequence with leaf answer, X415 absent, WC ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WC, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WC. It would distinguish the case from 0888: 0888 had a middle `Failed` at WC (404th) with chosen WD (405th) dead and live X414 non-chosen, stopping at WC (A..WC, 404/405) with `answer: None` per the 0616 correction; 0889 has a dead non-chosen X415 at WC (405th) with chosen WE (406th) live, completing to WE (A..WE, 461/462) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WC, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WC. 0890 documents the corrected 462nd-choice middle `Failed` at WE (406th) in the corrected 462nd chain A..WF, with chosen WF dead and live X416 non-chosen, stopping at WE (A..WE, 406/407) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WE (406th), chosen-slot penalty at WE, X416 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WE (406/407), no answer; would not prove dead non-chosen at WE, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WE. It would distinguish the case from 0889: 0889 had a dead non-chosen X415 at WC (405th) with chosen WE (406th) live, completing to WE (A..WE, 461/462) with the leaf answer and no `Failed`; 0890 has a middle `Failed` at WE (406th) with chosen WF (407th) dead and live X416 non-chosen, stopping at WE (A..WE, 406/407) with `answer: None`. It would not prove middle `Failed` at WE, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WE. 0891 documents the corrected 463rd-choice dead non-chosen at WE (407th) in the corrected 463rd chain A..WG, with chosen WG (408th) live and dead non-chosen X417, completing A..WG (463/464) with the leaf answer and no `Failed`. It would prove dead non-chosen at WE (407th), live chosen path unaffected, no `Failed` observation, full A..WG contribution sequence with leaf answer, X417 absent, WE ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WE, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WE. It would distinguish the case from 0890: 0890 had a middle `Failed` at WE (406th) with chosen WF (407th) dead and live X416 non-chosen, stopping at WE (A..WE, 406/407) with `answer: None` per the 0616 correction and WF absent; 0891 has a dead non-chosen X417 at WE (407th) with chosen WG (408th) live, completing A..WG (463/464) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WE, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WE. 0892 documents the corrected 464th-choice middle `Failed` at WG (408th) in the corrected 464th chain A..WH, with chosen WH dead and live X418 non-chosen, stopping at WG (A..WG, 408/409) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WG (408th), chosen-slot penalty at WG, X418 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WG (408/409), no answer; would not prove dead non-chosen at WG, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WG. It would distinguish the case from 0891: 0891 had a dead non-chosen X417 at WE (407th) with chosen WG (408th) live, completing to WG (A..WG, 463/464) with the leaf answer and no `Failed`; 0892 has a middle `Failed` at WG (408th) with chosen WH (409th) dead and live X418 non-chosen, stopping at WG (A..WG, 408/409) with `answer: None`. It would not prove middle `Failed` at WG, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WG. 0893 documents the corrected 465th-choice dead non-chosen at WG (409th) in the corrected 465th chain A..WI, with chosen WI (410th) live and dead non-chosen X419, completing A..WI (465/466) with the leaf answer and no `Failed`. It would prove dead non-chosen at WG (409th), live chosen path unaffected, no `Failed` observation, full A..WI contribution sequence with leaf answer, X419 absent, WG ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WG, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WG. It would distinguish the case from 0892: 0892 had a middle `Failed` at WG (408th) with chosen WH (409th) dead and live X418 non-chosen, stopping at WG (A..WG, 408/409) with `answer: None` per the 0616 correction and WH absent; 0893 has a dead non-chosen X419 at WG (409th) with chosen WI (410th) live, completing A..WI (465/466) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WG, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WG. 0894 documents the corrected 466th-choice middle `Failed` at WI (410th) in the corrected 466th chain A..WJ, with chosen WJ dead and live X420 non-chosen, stopping at WI (A..WI, 410/411) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WI (410th), chosen-slot penalty at WI, X420 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WI (410/411), no answer; would not prove dead non-chosen at WI, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WI. It would distinguish the case from 0893: 0893 had a dead non-chosen X419 at WG (409th) with chosen WI (410th) live, completing to WI (A..WI, 465/466) with the leaf answer and no `Failed`; 0894 has a middle `Failed` at WI (410th) with chosen WJ (411th) dead and live X420 non-chosen, stopping at WI (A..WI, 410/411) with `answer: None`. It would not prove middle `Failed` at WI, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WI. 0895 documents the corrected 467th-choice dead non-chosen at WI (411th) in the corrected 467th chain A..WK, with chosen WK (412th) live and dead non-chosen X421, completing A..WK (467/468) with the leaf answer and no `Failed`. It would prove dead non-chosen at WI (411th), live chosen path unaffected, no `Failed` observation, full A..WK contribution sequence with leaf answer, X421 absent, WI ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WI, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WI. It would distinguish the case from 0894: 0894 had a middle `Failed` at WI (410th) with chosen WJ (411th) dead and live X420 non-chosen, stopping at WI (A..WI, 410/411) with `answer: None` per the 0616 correction and WJ absent; 0895 has a dead non-chosen X421 at WI (411th) with chosen WK (412th) live, completing A..WK (467/468) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WI, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WI. 0896 documents the corrected 468th-choice middle `Failed` at WK (412th) in the corrected 468th chain A..WL, with chosen WL dead and live X422 non-chosen, stopping at WK (A..WK, 412/413) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WK (412th), chosen-slot penalty at WK, X422 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WK (412/413), no answer; would not prove dead non-chosen at WK, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WK. It would distinguish the case from 0895: 0895 had a dead non-chosen X421 at WI (411th) with chosen WK (412th) live, completing to WK (A..WK, 467/468) with the leaf answer and no `Failed`; 0896 has a middle `Failed` at WK (412th) with chosen WL (413th) dead and live X422 non-chosen, stopping at WK (A..WK, 412/413) with `answer: None`. It would not prove middle `Failed` at WK, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WK. 0897 documents the corrected 469th-choice dead non-chosen at WK (413th) in the corrected 469th chain A..WM, with chosen WM (414th) live and dead non-chosen X423, completing A..WM (469/470) with the leaf answer and no `Failed`. It would prove dead non-chosen at WK (413th), live chosen path unaffected, no `Failed` observation, full A..WM contribution sequence with leaf answer, X423 absent, WK ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WK, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WK. It would distinguish the case from 0896: 0896 had a middle `Failed` at WK (412th) with chosen WL (413th) dead and live X422 non-chosen, stopping at WK (A..WK, 412/413) with `answer: None` per the 0616 correction and WL absent; 0897 has a dead non-chosen X423 at WK (413th) with chosen WM (414th) live, completing A..WM (469/470) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WK, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WK. 0898 documents the corrected 470th-choice middle `Failed` at WM (414th) in the corrected 470th chain A..WN, with chosen WN dead and live X424 non-chosen, stopping at WM (A..WM, 414/415) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WM (414th), chosen-slot penalty at WM, X424 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WM (414/415), no answer; would not prove dead non-chosen at WM, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WM. It would distinguish the case from 0897: 0897 had a dead non-chosen X423 at WK (413th) with chosen WM (414th) live, completing to WM (A..WM, 469/470) with the leaf answer and no `Failed`; 0898 has a middle `Failed` at WM (414th) with chosen WN (415th) dead and live X424 non-chosen, stopping at WM (A..WM, 414/415) with `answer: None`. It would not prove middle `Failed` at WM, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WM. 0899 documents the corrected 471st-choice dead non-chosen at WM (415th) in the corrected 471st chain A..WO, with chosen WO (416th) live and dead non-chosen X425, completing A..WO (471/472) with the leaf answer and no `Failed`. It would prove dead non-chosen at WM (415th), live chosen path unaffected, no `Failed` observation, full A..WO contribution sequence with leaf answer, X425 absent, WM ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WM, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WM. It would distinguish the case from 0898: 0898 had a middle `Failed` at WM (414th) with chosen WN (415th) dead and live X424 non-chosen, stopping at WM (A..WM, 414/415) with `answer: None` per the 0616 correction and WN absent; 0899 has a dead non-chosen X425 at WM (415th) with chosen WO (416th) live, completing A..WO (471/472) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WM, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WM. 0900 documents the corrected 472nd-choice middle `Failed` at WO (416th) in the corrected 472nd chain A..WP, with chosen WP dead and live X426 non-chosen, stopping at WO (A..WO, 416/417) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WO (416th), chosen-slot penalty at WO, X426 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WO (416/417), no answer; would not prove dead non-chosen at WO, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WO. It would distinguish the case from 0899: 0899 had a dead non-chosen X425 at WM (415th) with chosen WO (416th) live, completing to WO (A..WO, 471/472) with the leaf answer and no `Failed`; 0900 has a middle `Failed` at WO (416th) with chosen WP (417th) dead and live X426 non-chosen, stopping at WO (A..WO, 416/417) with `answer: None`. It would not prove middle `Failed` at WO, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WO. 0901 documents the corrected 473rd-choice dead non-chosen at WO (417th) in the corrected 473rd chain A..WQ, with chosen WQ (418th) live and dead X427 non-chosen, completing A..WQ (473/474) with the leaf answer. It would prove dead non-chosen at WO (417th), live chosen path unaffected, no `Failed` observation, full A..WQ contribution sequence with leaf answer, X427 absent, WO ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WO, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WO. It would distinguish the case from 0900: 0900 had a middle `Failed` at WO (416th) with chosen WP (417th) dead and live X426 non-chosen, stopping at WO (A..WO, 416/417) with `answer: None` per the 0616 correction; 0901 has a dead non-chosen X427 at WO (417th) with chosen WQ (418th) live, completing to WQ (A..WQ, 473/474) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WO, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WO. 0902 documents the corrected 474th-choice middle `Failed` at WQ (418th) in the corrected 474th chain A..WR, with chosen WR dead and live X428 non-chosen, stopping at WQ (A..WQ, 418/419) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WQ (418th), chosen-slot penalty at WQ, X428 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WQ (418/419), no answer; would not prove dead non-chosen at WQ, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WQ. It would distinguish the case from 0901: 0901 had a dead non-chosen X427 at WO (417th) with chosen WQ (418th) live, completing to WQ (A..WQ, 473/474) with the leaf answer and no `Failed`; 0902 has a middle `Failed` at WQ (418th) with chosen WR (419th) dead and live X428 non-chosen, stopping at WQ (A..WQ, 418/419) with `answer: None`. It would not prove middle `Failed` at WQ, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WQ. 0903 documents the corrected 475th-choice dead non-chosen at WQ (419th) in the corrected 475th chain A..WS, with chosen WS (420th) live and dead X429 non-chosen, completing A..WS (475/476) with the leaf answer. It would prove dead non-chosen at WQ (419th), live chosen path unaffected, no `Failed` observation, full A..WS contribution sequence with leaf answer, X429 absent, WQ ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WQ, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WQ. It would distinguish the case from 0902: 0902 had a middle `Failed` at WQ (418th) with chosen WR (419th) dead and live X428 non-chosen, stopping at WQ (A..WQ, 418/419) with `answer: None` per the 0616 correction; 0903 has a dead non-chosen X429 at WQ (419th) with chosen WS (420th) live, completing to WS (A..WS, 475/476) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WQ, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WQ. 0904 documents the corrected 476th-choice middle `Failed` at WS (420th) in the corrected 476th chain A..WT, with chosen WT dead and live X430 non-chosen, stopping at WS (A..WS, 420/421) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WS (420th), chosen-slot penalty at WS, X430 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WS (420/421), no answer; would not prove dead non-chosen at WS, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WS. It would distinguish the case from 0903: 0903 had a dead non-chosen X429 at WQ (419th) with chosen WS (420th) live, completing to WS (A..WS, 475/476) with the leaf answer and no `Failed`; 0904 has a middle `Failed` at WS (420th) with chosen WT (421st) dead and live X430 non-chosen, stopping at WS (A..WS, 420/421) with `answer: None`. It would not prove middle `Failed` at WS, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WS. 0905 documents the corrected 477th-choice dead non-chosen at WS (421st) in the corrected 477th chain A..WU, with chosen WU (422nd) live and dead X431 non-chosen, completing A..WU (477/478) with the leaf answer. It would prove dead non-chosen at WS (421st), live chosen path unaffected, no `Failed` observation, full A..WU contribution sequence with leaf answer, X431 absent, WS ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WS, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WS. It would distinguish the case from 0904: 0904 had a middle `Failed` at WS (420th) with chosen WT (421st) dead and live X430 non-chosen, stopping at WS (A..WS, 420/421) with `answer: None` per the 0616 correction; 0905 has a dead non-chosen X431 at WS (421st) with chosen WU (422nd) live, completing to WU (A..WU, 477/478) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WS, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WS. 0906 documents the corrected 478th-choice middle `Failed` at WU (422nd) in the corrected 478th chain A..WV, with chosen WV dead and live X432 non-chosen, stopping at WU (A..WU, 422/423) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WU (422nd), chosen-slot penalty at WU, X432 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WU (422/423), no answer; would not prove dead non-chosen at WU, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WU. It would distinguish the case from 0905: 0905 had a dead non-chosen X431 at WS (421st) with chosen WU (422nd) live, completing to WU (A..WU, 477/478) with the leaf answer and no `Failed`; 0906 has a middle `Failed` at WU (422nd) with chosen WV (423rd) dead and live X432 non-chosen, stopping at WU (A..WU, 422/423) with `answer: None`. It would not prove middle `Failed` at WU, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WU. 0907 documents the corrected 479th-choice dead non-chosen at WU (423rd) in the corrected 479th chain A..WW, with chosen WW (424th) live and dead X433 non-chosen, completing A..WW (479/480) with the leaf answer. It would prove dead non-chosen at WU (423rd), live chosen path unaffected, no `Failed` observation, full A..WW contribution sequence with leaf answer, X433 absent, WU ~exp(0.1), upstream ~1.0; would not prove middle `Failed` at WU, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WU. It would distinguish the case from 0906: 0906 had a middle `Failed` at WU (422nd) with chosen WV (423rd) dead and live X432 non-chosen, stopping at WU (A..WU, 422/423) with `answer: None` per the 0616 correction; 0907 has a dead non-chosen X433 at WU (423rd) with chosen WW (424th) live, completing to WW (A..WW, 479/480) with the leaf answer and no `Failed`. It would not prove middle `Failed` at WU, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WU. 0908 documents the corrected 480th-choice middle `Failed` at WW (424th) in the corrected 480th chain A..WX, with chosen WX dead and live X434 non-chosen, stopping at WW (A..WW, 424/425) with `answer: None` per the 0616 correction. It would prove middle `Failed` at WW (424th), chosen-slot penalty at WW, X434 non-contact/non-penalty, upstream Forwarded no-ops, contribution sequence stopping at WW (424/425), no answer; would not prove dead non-chosen at WW, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WW. It would distinguish the case from 0907: 0907 had a dead non-chosen X433 at WU (423rd) with chosen WW (424th) live, completing to WW (A..WW, 479/480) with the leaf answer and no `Failed`; 0908 has a middle `Failed` at WW (424th) with chosen WX (425th) dead and live X434 non-chosen, stopping at WW (A..WW, 424/425) with `answer: None`. It would not prove middle `Failed` at WW, convergence/recovery (0407), pad persistence, client policy (0417/0419/0422/0424/0426), or dead chosen node at WW. It would not replace 0436/0437/0443–0921 or 0439–0442.
 
-## The corrected 415th-choice path
+## The corrected 492nd-choice path
 
-The nominal chain is A->B->…->SK, with 416 nodes and 415 choices. The critical segment is:
+The nominal chain is A->B->…->VJ, with 493 nodes and 492 choices. The critical segment is:
 
-- BZ (78th) chooses CA (live).
-- CA (79th) chooses CB (live).
-- CB (80th) chooses CC (live).
-- CC (81st) chooses CD (live).
-- CD (82nd) chooses CE (live).
-- CE (83rd) chooses CF (live).
-- CF (84th) chooses CG (live).
-- CG (85th) chooses CH (live).
-- CH (86th) chooses CI (live).
-- CI (87th) chooses CJ (live).
-- CJ (88th) chooses CK (live).
-- CK (89th) chooses CL (live).
-- CL (90th) chooses CM (live).
-- CM (91st) chooses CN (live).
-- CN (92nd) chooses CO (live).
-- CO (93rd) chooses CP (live).
-- CP (94th) chooses CQ (live).
-- CQ (95th) chooses CR (live).
-- CR (96th) chooses CS (live).
-- CS (97th) chooses CT (live).
-- CT (98th) chooses CU (live).
-- CU (99th) chooses CV (live).
-- CV (100th) chooses CW (live).
-- CW (101st) chooses CX (live).
-- CX (102nd) chooses CY (live).
-- CY (103rd) chooses CZ (live).
-- CZ (104th) chooses DA (live).
-- DA (105th) chooses DB (live).
-- DB (106th) chooses DC (live).
-- DC (107th) chooses DD (live).
-- DD (108th) chooses DE (live).
-- DE (109th) chooses DF (live).
-- DF (110th) chooses DG (live).
-- DG (111th) chooses DH (live).
-- DH (112th) chooses DI (live).
-- DI (113th) chooses DJ (live).
-- DJ (114th) chooses DK (live).
-- DK (115th) chooses DL (live).
-- DL (116th) chooses DM (live).
-- DM (117th) chooses DN (live).
-- DN (118th) chooses DO (live).
-- DO (119th) chooses DP (live).
-- DP (120th) chooses DQ (live).
-- DQ (121st) chooses DR (live).
-- DR (122nd) chooses DS (live).
-- DS (123rd) chooses DT (live).
-- DT (124th) chooses DU (live).
-- DU (125th) chooses DV (live).
-- DV (126th) chooses DW (live).
-- DW (127th) chooses DX (live).
-- DX (128th) chooses DY (live).
-- DY (129th) chooses DZ (live).
-- DZ (130th) chooses EA (live).
-- EA (131st) chooses EB (live).
-- EB (132nd) chooses EC (live).
-- EC (133rd) chooses ED (live).
-- ED (134th) chooses EE (live).
-- EE (135th) chooses EF (live).
-- EF (136th) chooses FG (live).
-- FG (137th) chooses FH (live).
-- FH (138th) chooses FI (live).
-- FI (139th) chooses FJ (live).
-- FJ (140th) chooses FK (live).
-- FK (141st) chooses FL (live).
-- FL (142nd) chooses FM (live).
-- FM (143rd) chooses FN (live).
-- FN (144th) chooses FO (live).
-- FO (145th) chooses FP (live).
-- FP (146th) chooses FQ (live).
-- FQ (147th) chooses FR (live).
-- FR (148th) chooses FS (live).
-- FS (149th) chooses FT (live).
-- FT (150th) chooses FU (live).
-- FU (151st) chooses FV (live).
-- FV (152nd) chooses FW (live).
-- FW (153rd) chooses FX (live).
-- FX (154th) chooses FY (live).
-- FY (155th) chooses FZ (live).
-- FZ (156th) chooses GA (live).
-- GA (157th) chooses GB (live).
-- GB (158th) chooses HC (live).
-- HC (159th) chooses HD (live).
-- HD (160th) chooses HE (live).
-- HE (161st) chooses HF (live).
-- HF (162nd) chooses HG (live).
-- HG (163rd) chooses HI (live).
-- HI (164th) chooses HJ (live).
-- HJ (165th) chooses HK (live).
-- HK (166th) chooses HL (live).
-- HL (167th) chooses HM (live).
-- HM (168th) chooses HN (live).
-- HN (169th) chooses HO (live).
-- HO (170th) chooses IP (live).
-- IP (171st) chooses IQ (live).
-- IQ (172nd) chooses IR (live).
-- IR (173rd) chooses IS (live).
-- IS (174th) chooses IT (live).
-- IT (175th) chooses IU (live).
-- IU (176th) chooses IV (live).
-- IV (177th) chooses IW (live).
-- IW (178th) chooses IX (live).
-- IX (179th) chooses IY (live).
-- IY (180th) chooses IZ (live).
-- IZ (181st) chooses JA (live).
-- JA (182nd) chooses JB (live).
-- JB (183rd) chooses JC (live).
-- JC (184th) chooses JD (live).
-- JD (185th) chooses JE (live).
-- JE (186th) chooses JF (live).
-- JF (187th) chooses JG (live).
-- JG (188th) chooses JH (live).
-- JH (189th) chooses JI (live).
-- JI (190th) chooses JJ (live).
-- JJ (191st) chooses JK (live).
-- JK (192nd) chooses JL (live).
-- JL (193rd) chooses JM (live).
-- JM (194th) chooses KN (live).
-- KN (195th) chooses KO (live).
-- KO (196th) chooses LQ (live).
-- LO (197th) chooses LP (live).
-- LP (198th) chooses LQ (live).
-- LQ (199th) chooses MR (live).
-- MR (200th) chooses MS (live).
-- MS (201st) chooses NT (live).
-- NT (202nd) chooses OV (live).
-- OV (203rd) chooses OW (live).
-- OW (204th) chooses PX (live).
-- PX (205th) chooses PY (live).
-- PY (206th) chooses QZ (live).
-- QZ (207th) chooses RA (live).
-- RA (208th) chooses RB (live).
-- RB (209th) chooses RC (live).
-- RC (210th) chooses RD (live).
-- RD (211th) chooses RE (live).
-- RE (212th) chooses RF (live).
-- RF (213th) chooses RG (live).
-- RG (214th) chooses RH (live).
-- RH (215th) chooses SI (live).
-- SH (216th) chooses SI (live).
-- SI (217th) chooses SJ (live).
-- SJ (218th) chooses SK (live).
-- SK (219th) chooses SL (live).
-- SL (220th) chooses SM (live).
-- SM (221st) chooses SN (live).
-- SN (222nd) chooses SO (live).
-- SO (223rd) chooses SR (live).
-- SR (224th) chooses ST (live).
-- ST (225th) chooses SJ (live).
-- SJ (226th) chooses SK (live).
-- SK (227th) chooses SL (live).
-- SL (228th) chooses SM (live).
-- SM (229th) chooses SN (live).
-- SN (230th) chooses SO (live).
-- SO (231st) chooses SR (live).
-- SR (232nd) chooses ST (live).
-- ST (233rd) chooses SJ (live).
-- SJ (234th) chooses SK (live).
-- SK (235th) chooses SL (live).
-- SL (236th) chooses SM (live).
-- SM (237th) chooses SN (live).
-- SN (238th) chooses SO (live).
-- SO (239th) chooses SR (live).
-- SR (240th) chooses ST (live).
-- ST (241st) chooses SJ (live).
-- SJ (242nd) chooses SK (live).
-- SK (243rd) chooses SL (live).
-- SL (244th) chooses SM (live).
-- SM (245th) chooses SN (live).
-- SN (246th) chooses SO (live).
-- SO (247th) chooses SR (live).
-- SR (248th) chooses ST (live).
-- ST (249th) chooses SJ (live).
-- SJ (250th) chooses SK (live).
-- SK (251st) chooses SL (live).
-- SL (252nd) chooses SM (live).
-- SM (253rd) chooses SN (live).
-- SN (254th) chooses SO (live).
-- SO (255th) chooses SR (live).
-- SR (256th) chooses ST (live).
-- ST (257th) chooses SJ (live).
-- SJ (258th) chooses SK (live).
-- SK (259th) chooses SL (live).
-- SL (260th) chooses SM (live).
-- SM (261st) chooses SN (live).
-- SN (262nd) chooses SO (live).
-- SO (263rd) chooses SR (live).
-- SR (264th) chooses ST (live).
-- ST (265th) chooses SJ (live).
-- SJ (266th) chooses SK (live).
-- SK (267th) chooses SL (live).
-- SL (268th) chooses SM (live).
-- SM (269th) chooses SN (live).
-- SN (270th) chooses SO (live).
-- SO (271st) chooses SR (live).
-- SR (272nd) chooses ST (live).
-- ST (273rd) chooses SJ (live).
-- SJ (274th) chooses SK (live).
-- SK (275th) chooses SL (live).
-- SL (276th) chooses SM (live).
-- SM (277th) chooses SN (live).
-- SN (278th) chooses SO (live).
-- SO (279th) chooses SR (live).
-- SR (280th) chooses ST (live).
-- ST (281st) chooses SJ (live).
-- SJ (282nd) chooses SK (live) nominally.
-- SK (283rd) chooses SL (live) nominally.
-- SL (284th) chooses SM (live) nominally.
-- SM (285th) chooses SN (live) nominally.
-- SN (286th) chooses SO (live) nominally.
-- SO (287th) chooses SR (live) nominally.
-- SR (288th) chooses ST (live) nominally.
-- ST (289th) chooses SJ (live) nominally.
-- SJ (290th) chooses SK (live) nominally.
-- SK (291st) chooses SL (live) nominally.
-- SL (292nd) chooses SM (live) nominally.
-- SM (293rd) chooses SN (live) nominally.
-- SN (294th) chooses SO (live) nominally.
-- SO (295th) chooses SR (live) nominally.
-- SR (296th) chooses ST (live) nominally.
-- ST (297th) chooses SJ (live) nominally.
-- SJ (298th) chooses SK (live) nominally.
-- SK (299th) chooses SL (live) nominally.
-- SL (300th) chooses SM (live) nominally.
-- SM (301st) chooses SN (live) nominally.
-- SN (302nd) chooses SO (live) nominally.
-- SO (303rd) chooses SR (live) nominally.
-- SR (304th) chooses ST (live) nominally.
-- ST (305th) chooses SJ (live) nominally.
-- SJ (306th) chooses SK (live) nominally.
-- SK (307th) chooses SL (live) nominally.
-- SL (308th) chooses SM (live) nominally.
-- SM (309th) chooses SN (live) nominally.
-- SN (310th) chooses SO (live) nominally.
-- SO (311th) chooses SR (live) nominally.
-- SR (312th) chooses ST (live) nominally.
-- ST (313th) chooses SJ (live) nominally.
-- SJ (314th) chooses SK (live) nominally.
-- SK (315th) chooses SL (live) nominally.
-- SL (316th) chooses SM (live) nominally.
-- SM (317th) chooses SN (live) nominally.
-- SN (318th) chooses SO (live) nominally.
-- SO (319th) chooses SR (live) nominally.
-- SR (320th) chooses ST (live) nominally.
-- ST (321st) chooses SJ (live) nominally.
-- SJ (322nd) chooses SK (live) nominally.
-- SK (323rd) chooses SL (live) nominally.
-- SL (324th) chooses SM (live) nominally.
-- SM (325th) chooses SN (live) nominally.
-- SN (326th) chooses SO (live) nominally.
-- SO (327th) chooses SR (live) nominally.
-- SR (328th) chooses ST (live) nominally.
-- ST (329th) chooses SJ (live) nominally.
-- SJ (330th) chooses SK (live) nominally.
-- SK (331st) chooses SL (live) nominally.
-- SL (332nd) chooses SM (live) nominally.
-- SM (333rd) chooses SR (live) nominally.
-- SR (334th) chooses ST (live) nominally.
-- ST (335th) chooses SJ (live) nominally.
-- SJ (336th) chooses SK (live) nominally.
-- SK (337th) chooses SL (live) nominally.
-- SL (338th) chooses SM (live) nominally.
-- SM (339th) chooses SN (live) nominally.
-- SN (340th) chooses SO (live) nominally.
-- SO (341st) chooses SR (live) nominally.
-- SR (342nd) chooses ST (live) nominally.
-- ST (343rd) chooses SJ (live) nominally.
-- SJ (344th) chooses SK (live) nominally.
-- SK (345th) chooses SL (live) nominally.
-- SL (346th) chooses SM (live) nominally.
-- SM (347th) chooses SN (live) nominally.
-- SN (348th) chooses SO (live) nominally.
-- SO (349th) chooses SR (live) nominally.
-- SR (350th) chooses ST (live) nominally.
+- EG (137th) chooses EH (live).
+- EH (138th) chooses EI (live).
+- EI (139th) chooses EJ (live).
+- EJ (140th) chooses EK (live).
+- EK (141st) chooses EL (live).
+- EL (142nd) chooses EM (live).
+- EM (143rd) chooses EN (live).
+- EN (144th) chooses EO (live).
+- EO (145th) chooses EP (live).
+- EP (146th) chooses EQ (live).
+- EQ (147th) chooses ER (live).
+- ER (148th) chooses ES (live).
+- ES (149th) chooses ET (live).
+- ET (150th) chooses EU (live).
+- EU (151st) chooses EV (live).
+- EV (152nd) chooses EW (live).
+- EW (153rd) chooses EX (live).
+- EX (154th) chooses EY (live).
+- EY (155th) chooses EZ (live).
+- EZ (156th) chooses FA (live).
+- FA (157th) chooses FB (live).
+- FB (158th) chooses FC (live).
+- FC (159th) chooses FD (live).
+- FD (160th) chooses FE (live).
+- FE (161st) chooses FF (live).
+- FF (162nd) chooses FG (live).
+- FG (163rd) chooses FH (live).
+- FH (164th) chooses FI (live).
+- FI (165th) chooses FJ (live).
+- FJ (166th) chooses FK (live).
+- FK (167th) chooses FL (live).
+- FL (168th) chooses FM (live).
+- FM (169th) chooses FN (live).
+- FN (170th) chooses FO (live).
+- FO (171st) chooses FP (live).
+- FP (172nd) chooses FQ (live).
+- FQ (173rd) chooses FR (live).
+- FR (174th) chooses FS (live).
+- FS (175th) chooses FT (live).
+- FT (176th) chooses FU (live).
+- FU (177th) chooses FV (live).
+- FV (178th) chooses FW (live).
+- FW (179th) chooses FX (live).
+- FX (180th) chooses FY (live).
+- FY (181st) chooses FZ (live).
+- FZ (182nd) chooses GA (live).
+- GA (183rd) chooses GB (live).
+- GB (184th) chooses GC (live).
+- GC (185th) chooses GD (live).
+- GD (186th) chooses GE (live).
+- GE (187th) chooses GF (live).
+- GF (188th) chooses GG (live).
+- GG (189th) chooses GH (live).
+- GH (190th) chooses GI (live).
+- GI (191st) chooses GJ (live).
+- GJ (192nd) chooses GK (live).
+- GK (193rd) chooses GL (live).
+- GL (194th) chooses GM (live).
+- GM (195th) chooses GN (live).
+- GN (196th) chooses GO (live).
+- GO (197th) chooses GP (live).
+- GP (198th) chooses GQ (live).
+- GQ (199th) chooses GR (live).
+- GR (200th) chooses GS (live).
+- GS (201st) chooses GT (live).
+- GT (202nd) chooses GU (live).
+- GU (203rd) chooses GV (live).
+- GV (204th) chooses GW (live).
+- GW (205th) chooses GX (live).
+- GX (206th) chooses GY (live).
+- GY (207th) chooses GZ (live).
+- GZ (208th) chooses HA (live).
+- HA (209th) chooses HB (live).
+- HB (210th) chooses HC (live).
+- HC (211th) chooses HD (live).
+- HD (212th) chooses HE (live).
+- HE (213th) chooses HF (live).
+- HF (214th) chooses HG (live).
+- HG (215th) chooses HH (live).
+- HH (216th) chooses HI (live).
+- HI (217th) chooses HJ (live).
+- HJ (218th) chooses HK (live).
+- HK (219th) chooses HL (live).
+- HL (220th) chooses HM (live).
+- HM (221st) chooses HN (live).
+- HN (222nd) chooses HO (live).
+- HO (223rd) chooses HP (live).
+- HP (224th) chooses HQ (live).
+- HQ (225th) chooses HR (live).
+- HR (226th) chooses HS (live).
+- HS (227th) chooses HT (live).
+- HT (228th) chooses HU (live).
+- HU (229th) chooses HV (live).
+- HV (230th) chooses HW (live).
+- HW (231st) chooses HX (live).
+- HX (232nd) chooses HY (live).
+- HY (233rd) chooses HZ (live).
+- HZ (234th) chooses IA (live).
+- IA (235th) chooses IB (live).
+- IB (236th) chooses IC (live).
+- IC (237th) chooses ID (live).
+- ID (238th) chooses IE (live).
+- IE (239th) chooses IF (live).
+- IF (240th) chooses IG (live).
+- IG (241st) chooses IH (live).
+- IH (242nd) chooses II (live).
+- II (243rd) chooses IJ (live).
+- IJ (244th) chooses IK (live).
+- IK (245th) chooses IL (live).
+- IL (246th) chooses IM (live).
+- IM (247th) chooses IN (live).
+- IN (248th) chooses IO (live).
+- IO (249th) chooses IP (live).
+- IP (250th) chooses IQ (live).
+- IQ (251st) chooses IR (live).
+- IR (252nd) chooses IS (live).
+- IS (253rd) chooses IT (live).
+- IT (254th) chooses IU (live).
+- IU (255th) chooses IV (live).
+- IV (256th) chooses IW (live).
+- IW (257th) chooses IX (live).
+- IX (258th) chooses IY (live).
+- IY (259th) chooses IZ (live).
+- IZ (260th) chooses JA (live).
+- JA (261st) chooses JB (live).
+- JB (262nd) chooses JC (live).
+- JC (263rd) chooses JD (live).
+- JD (264th) chooses JE (live).
+- JE (265th) chooses JF (live).
+- JF (266th) chooses JG (live).
+- JG (267th) chooses JH (live).
+- JH (268th) chooses JI (live).
+- JI (269th) chooses JJ (live).
+- JJ (270th) chooses JK (live).
+- JK (271st) chooses JL (live).
+- JL (272nd) chooses JM (live).
+- JM (273rd) chooses JN (live).
+- JN (274th) chooses JO (live).
+- JO (275th) chooses JP (live).
+- JP (276th) chooses JQ (live).
+- JQ (277th) chooses JR (live).
+- JR (278th) chooses JS (live).
+- JS (279th) chooses JT (live).
+- JT (280th) chooses JU (live).
+- JU (281st) chooses JV (live).
+- JV (282nd) chooses JW (live).
+- JW (283rd) chooses JX (live).
+- JX (284th) chooses JY (live).
+- JY (285th) chooses JZ (live).
+- JZ (286th) chooses KA (live).
+- KA (287th) chooses KB (live).
+- KB (288th) chooses KC (live).
+- KC (289th) chooses KD (live).
+- KD (290th) chooses KE (live).
+- KE (291st) chooses KF (live).
+- KF (292nd) chooses KG (live).
+- KG (293rd) chooses KH (live).
+- KH (294th) chooses KI (live).
+- KI (295th) chooses KJ (live).
+- KJ (296th) chooses KK (live).
+- KK (297th) chooses KL (live).
+- KL (298th) chooses KM (live).
+- KM (299th) chooses KN (live).
+- KN (300th) chooses KO (live).
+- KO (301st) chooses KP (live).
+- KP (302nd) chooses KQ (live).
+- KQ (303rd) chooses KR (live).
+- KR (304th) chooses KS (live).
+- KS (305th) chooses KT (live).
+- KT (306th) chooses KU (live).
+- KU (307th) chooses KV (live).
+- KV (308th) chooses KW (live).
+- KW (309th) chooses KX (live).
+- KX (310th) chooses KY (live).
+- KY (311th) chooses KZ (live).
+- KZ (312th) chooses LA (live).
+- LA (313th) chooses LB (live).
+- LB (314th) chooses LC (live).
+- LC (315th) chooses LD (live).
+- LD (316th) chooses LE (live).
+- LE (317th) chooses LF (live).
+- LF (318th) chooses LG (live).
+- LG (319th) chooses LH (live).
+- LH (320th) chooses LI (live).
+- LI (321st) chooses LJ (live).
+- LJ (322nd) chooses LK (live).
+- LK (323rd) chooses LL (live).
+- LL (324th) chooses LM (live).
+- LM (325th) chooses LN (live).
+- LN (326th) chooses LO (live).
+- LO (327th) chooses LP (live).
+- LP (328th) chooses LQ (live).
+- LQ (329th) chooses LR (live).
+- LR (330th) chooses LS (live).
+- LS (331st) chooses LT (live).
+- LT (332nd) chooses LU (live).
+- LU (333rd) chooses LV (live).
+- LV (334th) chooses LW (live).
+- LW (335th) chooses LX (live).
+- LX (336th) chooses LY (live).
+- LY (337th) chooses LZ (live).
+- LZ (338th) chooses MA (live).
+- MA (339th) chooses MB (live).
+- MB (340th) chooses MC (live).
+- MC (341st) chooses MD (live).
+- MD (342nd) chooses ME (live).
+- ME (343rd) chooses MF (live).
+- MF (344th) chooses MG (live).
+- MG (345th) chooses MH (live).
+- MH (346th) chooses MI (live).
+- MI (347th) chooses MJ (live).
+- MJ (348th) chooses MK (live).
+- MK (349th) chooses ML (live).
+- ML (350th) chooses MM (live).
+- MM (351st) chooses MN (live).
+- MN (352nd) chooses MO (live).
+- MO (353rd) chooses MP (live).
+- MP (354th) chooses MQ (live).
+- MQ (355th) chooses MR (live).
+- MR (356th) chooses MS (live).
+- MS (357th) chooses MT (live).
+- MT (358th) chooses MU (live).
+- MU (359th) chooses MV (live).
+- MV (360th) chooses MW (live).
+- MW (361st) chooses MX (live).
+- MX (362nd) chooses MY (live).
+- MY (363rd) chooses MZ (live).
+- MZ (364th) chooses NA (live).
+- NA (365th) chooses NB (live).
+- NB (366th) chooses NC (live).
+- NC (367th) chooses ND (live).
+- ND (368th) chooses NE (live).
+- NE (369th) chooses NF (live).
+- NF (370th) chooses NG (live).
+- NG (371st) chooses NH (live).
+- NH (372nd) chooses NI (live).
+- NI (373rd) chooses NJ (live).
+- NJ (374th) chooses NK (live).
+- NK (375th) chooses NL (live).
+- NL (376th) chooses NM (live).
+- NM (377th) chooses NN (live).
+- NN (378th) chooses NO (live).
+- NO (379th) chooses NP (live).
+- NP (380th) chooses NQ (live).
+- NQ (381st) chooses NR (live).
+- NR (382nd) chooses NS (live).
+- NS (383rd) chooses NT (live).
+- NT (384th) chooses NU (live).
+- NU (385th) chooses NV (live).
+- NV (386th) chooses NW (live).
+- NW (387th) chooses NX (live).
+- NX (388th) chooses NY (live).
+- NY (389th) chooses NZ (live).
+- NZ (390th) chooses OA (live).
+- OA (391st) chooses OB (live).
+- OB (392nd) chooses OC (live).
+- OC (393rd) chooses OD (live).
+- OD (394th) chooses OE (live).
+- OE (395th) chooses OF (live).
+- OF (396th) chooses OG (live).
+- OG (397th) chooses OH (live).
+- OH (398th) chooses OI (live).
+- OI (399th) chooses OJ (live).
+- OJ (400th) chooses OK (live).
+- OK (401st) chooses OL (live).
+- OL (402nd) chooses OM (live).
+- OM (403rd) chooses ON (live).
+- ON (404th) chooses OO (live).
+- OO (405th) chooses OP (live).
+- OP (406th) chooses OQ (live).
+- OQ (407th) chooses OR (live).
+- OR (408th) chooses OS (live).
+- OS (409th) chooses OT (live).
+- OT (410th) chooses OU (live).
+- OU (411th) chooses OV (live).
+- OV (412th) chooses OW (live).
+- OW (413th) chooses OX (live).
+- OX (414th) chooses OY (live).
+- OY (415th) chooses OZ (live).
+- OZ (416th) chooses PA (live).
+- PA (417th) chooses PB (live).
+- PB (418th) chooses PC (live).
+- PC (419th) chooses PD (live).
+- PD (420th) chooses PE (live).
+- PE (421st) chooses PF (live).
+- PF (422nd) chooses PG (live).
+- PG (423rd) chooses PH (live).
+- PH (424th) chooses PI (live).
+- PI (425th) chooses PJ (live).
+- PJ (426th) chooses PK (live).
+- PK (427th) chooses PL (live).
+- PL (428th) chooses PM (live).
+- PM (429th) chooses PN (live).
+- PN (430th) chooses PO (live).
+- PO (431st) chooses PP (live).
+- PP (432nd) chooses PQ (live).
+- PQ (433rd) chooses PR (live).
+- PR (434th) chooses PS (live).
+- PS (435th) chooses PT (live).
+- PT (436th) chooses PU (live).
 - VI (436th) has VJ (chosen, dead) and X446 (live, non-chosen), and VI's pad favors VJ. VI's connect to VJ fails, so VI observes `Failed` on VJ, applies `exp(-0.1)` to VJ's slot, and writes the local A..VI request back unanswered. VJ…/VI and X446 are absent; X446 is never contacted; only VI observes `Failed` on VJ. The response is
 - VI (436th) has VJ (chosen, dead) and X446 (live, non-chosen), and VI's pad favors VJ. VI's connect to VJ fails, so VI observes `Failed` on VJ, applies `exp(-0.1)` to VJ's slot, and writes the local A..VI request back unanswered. VJ…/VI and X446 are absent; X446 is never contacted; only VI observes `Failed` on VJ. The response is  A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/
   AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AN/AO/AP/AQ/AR/AS/AT/AU/AV/
